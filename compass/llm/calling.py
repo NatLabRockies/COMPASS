@@ -241,7 +241,7 @@ class ChatLLMCaller(BaseLLMCaller):
 
         Notes
         -----
-        :obj:`PLAIN_TEXT_INSTRUCTIONS` is appended to the system
+        ``PLAIN_TEXT_INSTRUCTIONS`` is appended to the system
         message. Chat answers are read with checks such as
         ``response.lower().startswith("yes")``, which a Markdown answer
         like ``**Yes.**`` would fail.
