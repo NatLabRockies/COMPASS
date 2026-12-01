@@ -751,11 +751,10 @@ class COMPASSCrawler:
     async def _get_text_no_err(self, url):
         """Get all text from a page; return empty string if pw error"""
         try:
-            text = await self._get_text(url)
+            return await self._get_text(url)
         except (PlaywrightError, RBPlaywrightError):
-            text = ""
-
-        return text
+            logger.exception("Could not read HTML from %r", url)
+            return ""
 
     async def _get_text(self, url):
         """Get all html text from a page"""
