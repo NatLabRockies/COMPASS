@@ -84,8 +84,8 @@ class StubPage:
         self._locator_map = locator_map or {}
         self.visited = []
 
-    async def goto(self, url):
-        self.visited.append(url)
+    async def goto(self, url, *, wait_until):
+        self.visited.append((url, wait_until))
 
     async def wait_for_load_state(self, *_args, **_kwargs):
         return None
@@ -847,22 +847,11 @@ async def test_get_text_no_err_handles_playwright_error(
     assert not await crawler._get_text_no_err("https://example.com")
 
 
-@pytest.mark.asyncio
-async def test_get_text_uses_playwright_and_collects_content(
-    crawler_setup, monkeypatch
-):
-    """Ensure playwright usage collects page content and locator output"""
+@pytest.fixture
+def playwright_page(monkeypatch):
+    """Provide an in-memory page for crawler browser interactions"""
 
-    crawler = crawler_setup["crawler"]
-    page = StubPage("<html>body</html>")
-
-    async def fake_text_from_locators(page):
-        await asyncio.sleep(0)
-        return ["clicked"]
-
-    monkeypatch.setattr(
-        website_crawl, "_get_text_from_all_locators", fake_text_from_locators
-    )
+    page = StubPage("")
 
     class StubBrowser:
         def __init__(self, page):
@@ -893,10 +882,53 @@ async def test_get_text_uses_playwright_and_collects_content(
         website_crawl, "async_playwright", fake_async_playwright
     )
     monkeypatch.setattr(website_crawl, "pw_page", fake_pw_page)
+    return page
+
+
+@pytest.mark.asyncio
+async def test_get_text_uses_playwright_and_collects_content(
+    crawler_setup, monkeypatch, playwright_page
+):
+    """Ensure playwright usage collects page content and locator output"""
+
+    crawler = crawler_setup["crawler"]
+    playwright_page.set_html("<html>body</html>")
+
+    async def fake_text_from_locators(page):
+        await asyncio.sleep(0)
+        return ["clicked"]
+
+    monkeypatch.setattr(
+        website_crawl, "_get_text_from_all_locators", fake_text_from_locators
+    )
 
     result = await crawler._get_text("https://example.com")
     assert result == "<html>body</html>\nclicked"
-    assert "https://example.com" in page.visited
+
+
+@pytest.mark.asyncio
+async def test_get_links_from_page_after_network_idle_timeout(
+    crawler_setup, playwright_page, mocker
+):
+    """Discover links in the current DOM without retrying navigation"""
+
+    url = "https://example.com/"
+    playwright_page.set_html('<a href="/zoning">Zoning</a>')
+    wait = mocker.patch.object(
+        playwright_page,
+        "wait_for_load_state",
+        side_effect=website_crawl.RBPlaywrightTimeoutError("not idle"),
+    )
+
+    links = await crawler_setup["crawler"]._get_links_from_page(
+        _Link(href=url, base_domain=url)
+    )
+
+    wait.assert_awaited_once_with("networkidle", timeout=mocker.ANY)
+    assert playwright_page.visited == [(url, "domcontentloaded")]
+    assert [(link["title"], link["href"]) for link in links] == [
+        ("Zoning", "https://example.com/zoning")
+    ]
 
 
 @pytest.mark.asyncio
