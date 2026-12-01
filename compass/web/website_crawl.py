@@ -16,8 +16,11 @@ from urllib.parse import urljoin, urlsplit
 
 from crawl4ai.models import Link as c4AILink
 from bs4 import BeautifulSoup
-from rebrowser_playwright.async_api import async_playwright
-from rebrowser_playwright.async_api import Error as RBPlaywrightError
+from rebrowser_playwright.async_api import (
+    async_playwright,
+    Error as RBPlaywrightError,
+    TimeoutError as RBPlaywrightTimeoutError,
+)
 from playwright._impl._errors import Error as PlaywrightError  # ruff:ignore[import-private-name]
 from elm.web.utilities import pw_page, PWKwargs, get_redirected_url
 from elm.web.document import HTMLDocument
