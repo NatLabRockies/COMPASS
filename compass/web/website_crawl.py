@@ -768,7 +768,7 @@ class COMPASSCrawler:
         async with async_playwright() as p, self.browser_semaphore:
             browser = await p.chromium.launch(**self.pw_launch_kwargs)
             async with pw_page(browser, **pw_page_kwargs) as page:
-                await page.goto(url)
+                await page.goto(url, wait_until="domcontentloaded")
                 logger.debug(
                     "Waiting up to %d min for '%s' to load...",
                     math.ceil(timeout_ms / 60_000),
