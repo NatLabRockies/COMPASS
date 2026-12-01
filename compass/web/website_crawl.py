@@ -759,11 +759,10 @@ class COMPASSCrawler:
     async def _get_text(self, url):
         """Get all html text from a page"""
         all_text = []
-        timeout_ms = 180_000  # milliseconds
         pw_page_kwargs = {
             "intercept_routes": True,
             "ignore_https_errors": True,
-            "timeout": timeout_ms,
+            "timeout": 180_000,  # ms
         }
         async with async_playwright() as p, self.browser_semaphore:
             browser = await p.chromium.launch(**self.pw_launch_kwargs)
