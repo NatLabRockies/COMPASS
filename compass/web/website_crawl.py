@@ -774,9 +774,15 @@ class COMPASSCrawler:
                     math.ceil(timeout_ms / 60_000),
                     url,
                 )
-                await page.wait_for_load_state(
-                    "networkidle", timeout=timeout_ms
-                )
+                try:
+                    await page.wait_for_load_state(
+                        "networkidle", timeout=timeout_ms
+                    )
+                except RBPlaywrightTimeoutError:
+                    logger.debug(
+                        "Network did not go idle for %r; reading current DOM",
+                        url,
+                    )
 
                 all_text.append(await page.content())
                 all_text += await _get_text_from_all_locators(page)
