@@ -37,9 +37,23 @@ from compass.utilities.event_log import (
 
 logger = logging.getLogger(__name__)
 _DEPTH_KEY = "web_crawl_depth"
-_CLICKABLE_SELECTORS = [
-    "button",  # "a", "p"
-]
+_MENU_INTERACTIONS = (
+    (
+        "hover",
+        (
+            "nav li, [role='navigation'] li, "
+            "[aria-haspopup='menu'], [aria-haspopup='true']"
+        ),
+    ),
+    (
+        "click",
+        (
+            "button, summary, :is([role='button'], [aria-expanded], "
+            "[aria-haspopup='menu'], [aria-haspopup='true'])"
+            ":not(a[href]:not([href^='#']))"
+        ),
+    ),
+)
 _BLACKLIST_SUBSTRINGS = [
     "facebook",
     "twitter",
@@ -925,20 +939,26 @@ def _is_blacklisted(title, path, url, url_filter):
 
 async def _get_text_from_all_locators(page):
     """Go through locators on page and get text behind them"""
-    all_text = []
-    for selector in _CLICKABLE_SELECTORS:
-        logger.trace("Checking selector %r", selector)
+    all_text = {}
+    source = page.url.partition("#")[0]
+    for action, selector in _MENU_INTERACTIONS:
+        logger.trace("Checking selector %r for %s", selector, action)
         locators = page.locator(selector)
         locator_count = await locators.count()
         logger.trace("    - Found %d instances", locator_count)
         for index in range(locator_count):
             try:
-                text = await _get_locator_text(locators, index, page)
+                text = await _get_locator_text(locators, index, page, action)
             except (PlaywrightError, RBPlaywrightError):
-                continue
+                text = None
+            if page.url.partition("#")[0] != source:
+                logger.debug(
+                    "Menu interaction left %r; keeping prior snapshots", source
+                )
+                return list(all_text)
             if text:
-                all_text.append(text)
-    return all_text
+                all_text[text] = None
+    return list(all_text)
 
 
 async def _get_locator_text(locators, index, page, action="click"):
