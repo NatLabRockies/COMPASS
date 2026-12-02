@@ -468,7 +468,7 @@ class COMPASSCrawler:
         if self.max_depth is not None and depth >= self.max_depth:
             return
 
-        page_links = await self._get_links_from_page(link)
+        page_links = await self._get_links_from_page(link, depth)
         chosen = list(self._top_scored_links(page_links, link))
         with event_step("collect.crawler.links"):
             emit_event(
@@ -645,7 +645,7 @@ class COMPASSCrawler:
     async def _website_link_as_html_doc(self, link, depth, score):
         """Fetch page content as HTML doc"""
         logger.debug("Loading Link as HTML: %s", link)
-        html_text = await self._get_text_no_err(link.href)
+        html_text = await self._get_text_no_err(link.href, depth)
 
         attrs = {_DEPTH_KEY: depth, _SCORE_KEY: score, "source": link.href}
         doc = HTMLDocument([html_text], attrs=attrs)
@@ -696,13 +696,13 @@ class COMPASSCrawler:
         visit.source = str(source).casefold()
         return is_new
 
-    async def _get_links_from_page(self, link):
+    async def _get_links_from_page(self, link, depth):
         """Get all links from a page sorted by relevance score"""
         if not link.consistent_domain:
             logger.debug("Detected new domain, stopping link discovery")
             return []
 
-        html_text = await self._get_text_no_err(link.href)
+        html_text = await self._get_text_no_err(link.href, depth)
         page_links = []
         if html_text:
             page_links = _extract_links_from_html(
@@ -775,42 +775,34 @@ class COMPASSCrawler:
             )
         return True
 
-    async def _get_text_no_err(self, url):
+    async def _get_text_no_err(self, url, depth):
         """Get all text from a page; return empty string if pw error"""
         try:
-            return await self._get_text(url)
+            return await self._get_text(url, depth)
         except (PlaywrightError, RBPlaywrightError):
             logger.exception("Could not read HTML from %r", url)
             return ""
 
-    async def _get_text(self, url):
+    async def _get_text(self, url, depth):
         """Get all html text from a page"""
         all_text = []
-        timeout_ms = 180_000
+        render_seconds = max(15, 60 - 15 * depth)
         pw_page_kwargs = {
             "intercept_routes": True,
             "ignore_https_errors": True,
-            "timeout": timeout_ms,
+            "timeout": 180_000,
         }
         async with async_playwright() as p, self.browser_semaphore:
             browser = await p.chromium.launch(**self.pw_launch_kwargs)
             async with pw_page(browser, **pw_page_kwargs) as page:
                 await page.goto(url, wait_until="domcontentloaded")
                 logger.debug(
-                    "Waiting up to %d min for '%s' to load...",
-                    math.ceil(timeout_ms / 60_000),
+                    "Waiting %d s for JavaScript on %r at crawl depth %d",
+                    render_seconds,
                     url,
+                    depth,
                 )
-                try:
-                    await page.wait_for_load_state(
-                        "networkidle", timeout=timeout_ms
-                    )
-                except RBPlaywrightTimeoutError:
-                    logger.debug(
-                        "Network did not go idle for %r; reading current DOM",
-                        url,
-                    )
-
+                await page.wait_for_timeout(render_seconds * 1000)
                 all_text.append(await page.content())
                 all_text += await _get_text_from_all_locators(page)
 
