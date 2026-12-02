@@ -939,26 +939,44 @@ def _is_blacklisted(title, path, url, url_filter):
 
 async def _get_text_from_all_locators(page):
     """Go through locators on page and get text behind them"""
-    all_text = {}
+    all_text = set()
     source = page.url.partition("#")[0]
     for action, selector in _MENU_INTERACTIONS:
-        logger.trace("Checking selector %r for %s", selector, action)
-        locators = page.locator(selector)
-        locator_count = await locators.count()
-        logger.trace("    - Found %d instances", locator_count)
-        for index in range(locator_count):
-            try:
-                text = await _get_locator_text(locators, index, page, action)
-            except (PlaywrightError, RBPlaywrightError):
-                text = None
-            if page.url.partition("#")[0] != source:
-                logger.debug(
-                    "Menu interaction left %r; keeping prior snapshots", source
-                )
-                return list(all_text)
-            if text:
-                all_text[text] = None
+        text, abort = await _get_text_from_selector(
+            source, page, selector, action
+        )
+        all_text.update(text)
+        if abort:
+            return list(all_text)
+
     return list(all_text)
+
+
+async def _get_text_from_selector(source, page, selector, action):
+    """Get text from all elements matching the selector"""
+
+    logger.trace("Checking selector %r for %s", selector, action)
+    locators = page.locator(selector)
+    locator_count = await locators.count()
+    logger.trace("    - Found %d instances", locator_count)
+
+    all_text = set()
+    for index in range(locator_count):
+        try:
+            text = await _get_locator_text(locators, index, page, action)
+        except (PlaywrightError, RBPlaywrightError):
+            text = None
+
+        if page.url.partition("#")[0] != source:
+            logger.debug(
+                "Menu interaction left %r; keeping prior snapshots", source
+            )
+            return list(all_text), True
+
+        if text:
+            all_text.add(text)
+
+    return list(all_text), False
 
 
 async def _get_locator_text(locators, index, page, action="click"):
