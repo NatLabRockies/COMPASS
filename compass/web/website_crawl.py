@@ -806,7 +806,7 @@ class COMPASSCrawler:
                 all_text.append(await page.content())
                 all_text += await _get_text_from_all_locators(page)
 
-        return "\n".join(all_text)
+        return "\n".join(dict.fromkeys(all_text))
 
     async def _should_terminate_crawl(self):
         """Check if crawl should terminate"""
