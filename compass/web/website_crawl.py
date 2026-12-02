@@ -5,7 +5,6 @@ some links that Crawl4AI cannot (such as those behind a button
 interface).
 """
 
-import math
 import asyncio
 import logging
 import operator
@@ -16,11 +15,8 @@ from urllib.parse import urljoin, urlsplit
 
 from crawl4ai.models import Link as c4AILink
 from bs4 import BeautifulSoup
-from rebrowser_playwright.async_api import (
-    async_playwright,
-    Error as RBPlaywrightError,
-    TimeoutError as RBPlaywrightTimeoutError,
-)
+from rebrowser_playwright.async_api import async_playwright
+from rebrowser_playwright.async_api import Error as RBPlaywrightError
 from playwright._impl._errors import Error as PlaywrightError  # ruff:ignore[import-private-name]
 from elm.web.utilities import pw_page, PWKwargs, get_redirected_url
 from elm.web.document import HTMLDocument
@@ -30,7 +26,7 @@ from elm.web.website_crawl import ELMLinkScorer, _SCORE_KEY  # ruff:ignore[impor
 from compass.utilities.url import URLPartFilter, normalize_domain, sanitize_url
 from compass.services.threaded import TempFileCache
 from compass.web.file_loader import COMPASSWebFileLoader
-from compass.utilities.parsing import is_pdf_doc
+from compass.utilities.parsing import is_pdf_doc, poppler_can_open
 from compass.utilities.event_log import (
     document_summary,
     emit_branch,
