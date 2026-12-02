@@ -941,8 +941,8 @@ async def _get_text_from_all_locators(page):
     return all_text
 
 
-async def _get_locator_text(locators, index, page):
-    """Get text after clicking on one of the page locators"""
+async def _get_locator_text(locators, index, page, action="click"):
+    """Read the DOM after revealing a menu on the page"""
     locator = locators.nth(index)
 
     if not await locator.is_visible():
@@ -951,5 +951,8 @@ async def _get_locator_text(locators, index, page):
     if not await locator.is_enabled():
         return None
 
-    await locator.click(timeout=10_000)
+    if action == "hover":
+        await locator.hover(timeout=10_000)
+    else:
+        await locator.click(timeout=10_000)
     return await page.content()
