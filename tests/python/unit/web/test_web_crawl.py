@@ -8,7 +8,9 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pytest
+from bs4 import BeautifulSoup
 from crawl4ai.models import Link as TestLink
+from elm.web.document import PDFDocument
 
 from compass.utilities.event_log import EventLog, use_event_log
 from compass.scripts import download
@@ -59,6 +61,9 @@ class StubLocator:
         if self.content is not None and self.page is not None:
             self.page.set_html(self.content)
 
+    async def hover(self, timeout=10_000):
+        self.page.set_html(self.content)
+
 
 class StubLocators:
     """Container for Playwright locator collections"""
@@ -83,12 +88,15 @@ class StubPage:
         self._html = html
         self._locator_map = locator_map or {}
         self.visited = []
+        self.waits = []
+        self.url = "about:blank"
 
     async def goto(self, url, *, wait_until):
+        self.url = url
         self.visited.append((url, wait_until))
 
-    async def wait_for_load_state(self, *_args, **_kwargs):
-        return None
+    async def wait_for_timeout(self, timeout):
+        self.waits.append(timeout)
 
     async def content(self):
         return self._html
@@ -97,7 +105,12 @@ class StubPage:
         self._html = html
 
     def locator(self, selector):
-        locators = self._locator_map.get(selector, [])
+        locators = [
+            locator
+            for html, matches in self._locator_map.items()
+            if BeautifulSoup(html, "html.parser").select_one(selector)
+            for locator in matches
+        ]
         return StubLocators(self, locators)
 
 
@@ -160,7 +173,7 @@ def crawler_setup(monkeypatch):
             )
 
     monkeypatch.setattr(website_crawl, "HTMLDocument", DummyHTMLDocument)
-    monkeypatch.setattr(website_crawl, "AsyncWebFileLoader", DummyLoader)
+    monkeypatch.setattr(website_crawl, "_PDFOnlyLoader", DummyLoader)
     monkeypatch.setattr(website_crawl, "COMPASSWebFileLoader", DummyLoader)
 
     async def get_redirected_url(url, **_kwargs):  # ruff: ignore[unused-async]
@@ -489,7 +502,7 @@ async def test_get_text_from_all_locators_collects_text():
     page = StubPage(
         "<html>before</html>",
         locator_map={
-            "button": [StubLocator(content=updated_html)],
+            "<button></button>": [StubLocator(content=updated_html)],
         },
     )
     assert await _get_text_from_all_locators(page) == [updated_html]
@@ -502,7 +515,7 @@ async def test_get_text_from_all_locators_ignores_errors():
     page = StubPage(
         "<html>start</html>",
         locator_map={
-            "button": [
+            "<button></button>": [
                 StubLocator(
                     exc=website_crawl.PlaywrightError("error"),
                 )
@@ -606,7 +619,7 @@ async def test_website_link_is_doc_external_collects_html_doc(
         base_domain="https://example.com",
     )
 
-    async def fake_get_text_no_err(_url):  # ruff:ignore[unused-async]
+    async def fake_get_text_no_err(_url, _depth):  # ruff:ignore[unused-async]
         return "<html>external</html>"
 
     async def fake_tempfile_call(_doc, _text):  # ruff:ignore[unused-async]
@@ -636,7 +649,7 @@ async def test_website_link_is_doc_external_sets_cache_fn(
     )
     cache_fn = Path("/tmp/external-cache.html")  # ruff:ignore[hardcoded-temp-file]
 
-    async def fake_get_text_no_err(_url):  # ruff:ignore[unused-async]
+    async def fake_get_text_no_err(_url, _depth):  # ruff:ignore[unused-async]
         return "<html>external</html>"
 
     async def fake_tempfile_call(_doc, _text):  # ruff:ignore[unused-async]
@@ -650,6 +663,71 @@ async def test_website_link_is_doc_external_sets_cache_fn(
     assert await crawler._website_link_is_doc(link, 0, 0)
     assert len(crawler._out_docs) == 1
     assert crawler._out_docs[0].attrs["cache_fn"] == cache_fn
+
+
+@pytest.mark.asyncio
+async def test_crawl_pdf_probe_skips_html(mocker):
+    """A misleading PDF URL must not render HTML during the PDF probe"""
+    loader = website_crawl._PDFOnlyLoader(
+        pdf_read_coroutine=mocker.AsyncMock()
+    )
+    render = mocker.patch.object(loader.html_loader, "fetch")
+    mocker.patch.object(
+        loader.content_fetcher,
+        "fetch",
+        return_value=(b"<html>not a PDF</html>", "application/pdf", None, {}),
+    )
+    doc = await loader.fetch("https://example.com/download.pdf")
+
+    assert doc.empty
+    render.assert_not_awaited()
+    loader.pdf_read_coroutine.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("header", [b"archive copy\n%PDF-", b"xxxxx"])
+async def test_crawl_pdf_probe_recovers_nonstandard_header(
+    mocker, test_data_files_dir, header
+):
+    """Poppler-readable PDFs need no leading magic bytes or MIME hint"""
+    raw = (test_data_files_dir / "Caneadea New York.pdf").read_bytes()
+    raw = raw.replace(b"%PDF-", header, 1)
+    loader = website_crawl._PDFOnlyLoader()
+    mocker.patch.object(
+        loader.content_fetcher,
+        "fetch",
+        return_value=(raw, "text/html", None, {}),
+    )
+    doc = await loader.fetch("https://example.com/archive")
+
+    assert isinstance(doc, PDFDocument)
+    assert len(doc.pages) == 3
+    assert not doc.empty
+
+
+@pytest.mark.asyncio
+async def test_crawl_pdf_probe_preserves_ocr_and_cache(mocker):
+    """An extensionless scanned PDF is read, OCRed and cached"""
+    raw = b"%PDF-1.7\n"
+    scanned = PDFDocument(["A zoning permit is required before construction."])
+    loader = website_crawl._PDFOnlyLoader(
+        pdf_read_coroutine=mocker.AsyncMock(return_value=PDFDocument([])),
+        pdf_ocr_read_coroutine=mocker.AsyncMock(return_value=scanned),
+        file_cache_coroutine=mocker.AsyncMock(return_value="cached.pdf"),
+    )
+    mocker.patch.object(
+        loader.content_fetcher,
+        "fetch",
+        return_value=(raw, "application/octet-stream", None, {}),
+    )
+    url = "https://example.com/download"
+    doc = await loader.fetch(url)
+
+    assert doc is scanned
+    assert doc.attrs["source"] == url
+    assert doc.attrs["cache_fn"] == "cached.pdf"
+    loader.pdf_ocr_read_coroutine.assert_awaited_once_with(raw)
+    loader.file_cache_coroutine.assert_awaited_once_with(doc, raw)
 
 
 @pytest.mark.asyncio
@@ -727,7 +805,7 @@ async def test_website_link_as_html_doc_adds_document(
 
     crawler = crawler_setup["crawler"]
 
-    async def fake_get_text(self, url):
+    async def fake_get_text(self, url, depth):
         await asyncio.sleep(0)
         return "<html>keep content</html>"
 
@@ -765,7 +843,7 @@ async def test_get_links_from_page_skips_inconsistent_domain(
 
     crawler = crawler_setup["crawler"]
 
-    async def fail_get_text(self, url):
+    async def fail_get_text(self, url, depth):
         await asyncio.sleep(0)
         raise AssertionError("Should not fetch external domains")
 
@@ -780,7 +858,7 @@ async def test_get_links_from_page_skips_inconsistent_domain(
         href="https://other.com/page",
         base_domain="https://example.com",
     )
-    assert await crawler._get_links_from_page(link) == []
+    assert await crawler._get_links_from_page(link, depth=0) == []
 
 
 @pytest.mark.asyncio
@@ -791,7 +869,7 @@ async def test_get_links_from_page_returns_sorted_scores(
 
     crawler = crawler_setup["crawler"]
 
-    async def fake_get_text(self, url):
+    async def fake_get_text(self, url, depth):
         await asyncio.sleep(0)
         return """
         <a href="/keep.pdf">Keep</a>
@@ -822,7 +900,7 @@ async def test_get_links_from_page_returns_sorted_scores(
         href="https://example.com/index",
         base_domain="https://example.com",
     )
-    results = await crawler._get_links_from_page(link)
+    results = await crawler._get_links_from_page(link, depth=0)
     assert [item["score"] for item in results] == [30, 20, 10]
     assert results[0]["title"] == "Keep"
 
@@ -835,7 +913,7 @@ async def test_get_text_no_err_handles_playwright_error(
 
     crawler = crawler_setup["crawler"]
 
-    async def raise_error(self, url):
+    async def raise_error(self, url, depth):
         await asyncio.sleep(0)
         raise website_crawl.PlaywrightError("error")
 
@@ -844,7 +922,7 @@ async def test_get_text_no_err_handles_playwright_error(
         "_get_text",
         types.MethodType(raise_error, crawler),
     )
-    assert not await crawler._get_text_no_err("https://example.com")
+    assert not await crawler._get_text_no_err("https://example.com", depth=0)
 
 
 @pytest.fixture
@@ -902,33 +980,45 @@ async def test_get_text_uses_playwright_and_collects_content(
         website_crawl, "_get_text_from_all_locators", fake_text_from_locators
     )
 
-    result = await crawler._get_text("https://example.com")
+    result = await crawler._get_text("https://example.com", depth=0)
     assert result == "<html>body</html>\nclicked"
 
 
 @pytest.mark.asyncio
-async def test_get_links_from_page_after_network_idle_timeout(
-    crawler_setup, playwright_page, mocker
+@pytest.mark.parametrize(
+    "depth, seconds", [(0, 60), (1, 45), (2, 30), (3, 15), (4, 15), (8, 15)]
+)
+async def test_get_links_from_rendered_menus(
+    crawler_setup, playwright_page, caplog, depth, seconds
 ):
-    """Discover links in the current DOM without retrying navigation"""
+    """Capture initial, hover and click links in a single browser visit"""
 
     url = "https://example.com/"
-    playwright_page.set_html('<a href="/zoning">Zoning</a>')
-    wait = mocker.patch.object(
-        playwright_page,
-        "wait_for_load_state",
-        side_effect=website_crawl.RBPlaywrightTimeoutError("not idle"),
-    )
+    zoning = '<a href="/zoning">Zoning</a>'
+    playwright_page.set_html(zoning + '<a href="/login">Login</a>')
+    playwright_page._locator_map = {
+        "<nav><ul><li>Departments</li></ul></nav>": [
+            StubLocator(content=zoning + '<a href="/maps">Maps</a>')
+        ],
+        '<span role="button">Services</span>': [
+            StubLocator(content='<a href="/code">Code</a>')
+        ],
+    }
 
-    links = await crawler_setup["crawler"]._get_links_from_page(
-        _Link(href=url, base_domain=url)
-    )
+    with caplog.at_level(logging.DEBUG, logger=website_crawl.__name__):
+        links = await crawler_setup["crawler"]._get_links_from_page(
+            _Link(href=url, base_domain=url), depth
+        )
 
-    wait.assert_awaited_once_with("networkidle", timeout=mocker.ANY)
+    assert playwright_page.waits == [seconds * 1000]
     assert playwright_page.visited == [(url, "domcontentloaded")]
-    assert [(link["title"], link["href"]) for link in links] == [
-        ("Zoning", "https://example.com/zoning")
-    ]
+    assert {link["href"] for link in links} == {
+        f"{url}zoning",
+        f"{url}maps",
+        f"{url}code",
+    }
+    assert "found 5 anchors with href" in caplog.text
+    assert "kept 3 unique links after filtering" in caplog.text
 
 
 @pytest.mark.asyncio
@@ -987,7 +1077,7 @@ async def test_run_checks_top_scores_and_limits_links_per_score(
     async def fake_is_doc(_link, _depth, _score):  # ruff:ignore[unused-async]
         return False
 
-    async def fake_get_links(link):  # ruff:ignore[unused-async]
+    async def fake_get_links(link, depth):  # ruff:ignore[unused-async]
         if link.title == "Landing Page":
             return root_links
         return []
@@ -1028,7 +1118,7 @@ async def test_run_depth_is_inclusive_and_awaits_final_loader(
     final_doc.empty = False
     crawler.fast_afl.loader_docs[page_url] = pdf_doc
 
-    async def fake_get_links(link):
+    async def fake_get_links(link, depth):
         await asyncio.sleep(0)
         link_calls.append(link.href)
         if link.href == base_url:
@@ -1083,7 +1173,7 @@ async def test_run_revisits_page_at_shorter_depth(crawler_setup, monkeypatch):
     page_fetches = []
     discovered_docs = []
 
-    async def fake_get_links(link):
+    async def fake_get_links(link, depth):
         await asyncio.sleep(0)
         page_fetches.append(link.href)
         return links_by_url.get(link.href, [])
@@ -1162,7 +1252,7 @@ async def test_run_skips_known_pdf_at_shorter_depth(
     crawler.fast_afl.loader_docs[target] = pdf_doc
     crawler.final_afl.loader_docs[source] = pdf_doc
 
-    async def fake_get_text(url):
+    async def fake_get_text(url, depth):
         await asyncio.sleep(0)
         return page_files[url].read_text(encoding="utf-8")
 
@@ -1221,7 +1311,7 @@ async def test_run_revisits_only_with_depth_limit(
     link = _Link(href=f"{base_url}planning", base_domain=base_url)
     crawler._already_visited[link] = _PageVisit(3, 10)
 
-    async def fake_get_text(url):
+    async def fake_get_text(url, depth):
         await asyncio.sleep(0)
         return ""
 
@@ -1317,7 +1407,7 @@ async def test_blacklisted_redirect_does_not_consume_crawl_limit(
     async def fake_is_doc(_link, _depth, _score):  # ruff:ignore[unused-async]
         return False
 
-    async def fake_get_links(link):  # ruff:ignore[unused-async]
+    async def fake_get_links(link, depth):  # ruff:ignore[unused-async]
         return root_links if link.title == "Landing Page" else []
 
     async def fake_redirect(url, **_kwargs):  # ruff:ignore[unused-async]
