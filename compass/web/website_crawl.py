@@ -186,6 +186,30 @@ class _PageVisit:
         return not self.is_document and depth < self.depth
 
 
+class _PDFOnlyLoader(AsyncWebFileLoader):
+    """Check downloaded bytes for a PDF without rendering HTML"""
+
+    async def _fetch_doc(self, url):
+        """Parse and optionally OCR recognizable PDF responses"""
+        response = await self.content_fetcher.fetch(url)
+        if response is None:
+            return HTMLDocument(pages=[]), None
+
+        raw = response[0]
+        if not await asyncio.to_thread(poppler_can_open, raw):
+            logger.debug(
+                "Poppler did not recognize the response from %r as a PDF", url
+            )
+            return HTMLDocument(pages=[]), None
+
+        doc = await self.pdf_read_coroutine(raw, **self.pdf_read_kwargs)
+        if doc.empty and self.pdf_ocr_read_coroutine:
+            doc = await self.pdf_ocr_read_coroutine(
+                raw, **self.pdf_read_kwargs
+            )
+        return doc, raw
+
+
 class COMPASSCrawler:
     """A simple website crawler to search for ordinance documents"""
 
