@@ -12,6 +12,7 @@ from elm.web.document import HTMLDocument, MDDocument, PDFDocument
 
 import compass.pipeline.collection.steps as steps_module
 import compass.scripts.download as download_module
+from compass.web import website_crawl
 from compass.utilities.event_log import EventLog, use_event_log
 from compass.pipeline.collection.steps import (
     CompassWebsiteCrawlStep,
@@ -513,6 +514,38 @@ async def test_known_crawl_seeds_keep_distinct_paths_and_merge_documents(
     assert "search_crawl_seeds" not in docs[0].attrs
     assert docs[0].attrs["check_correct_jurisdiction"] is True
     assert docs[0].attrs["compass_crawl"] is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("seed_path", ["ordinance.pdf", "latest-ordinance"])
+async def test_known_crawl_seed_keeps_pdf_without_following_links(
+    mocker, seed_path
+):
+    """Keep a direct or redirected PDF without crawling it for links"""
+    workflow = _build_workflow()
+    seed = f"https://example.com/{seed_path}"
+    pdf_url = "https://example.com/ordinance.pdf"
+    workflow.known_crawl_seeds = [seed]
+    workflow.runtime.file_loader_kwargs = {}
+    workflow.extractor.get_heuristic = AsyncMock(
+        return_value=Mock(check=Mock(return_value=False))
+    )
+    pdf = PDFDocument(["County ordinance"], attrs={"source": pdf_url})
+    mocker.patch.object(download_module, "COMPASS_PB")
+    redirect = mocker.patch.object(
+        website_crawl, "get_redirected_url", return_value=pdf_url
+    )
+    fetch = mocker.patch.object(
+        website_crawl._PDFOnlyLoader, "fetch", return_value=pdf
+    )
+    discover_links = mocker.patch.object(
+        website_crawl.COMPASSCrawler, "_get_links_from_page", return_value=[]
+    )
+
+    assert await KnownCrawlSeedsStep().collect(workflow) == [pdf]
+    redirect.assert_awaited_once_with(seed, verify=False)
+    fetch.assert_awaited_once_with(pdf_url)
+    discover_links.assert_not_awaited()
 
 
 @pytest.mark.asyncio
