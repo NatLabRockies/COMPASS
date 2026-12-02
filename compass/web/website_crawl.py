@@ -714,6 +714,8 @@ class COMPASSCrawler:
             page_links = sorted(
                 page_links, key=operator.itemgetter("score"), reverse=True
             )
+        else:
+            logger.debug("No rendered HTML available for %r", link.href)
         _debug_info_on_links(page_links)
         return page_links
 
@@ -885,7 +887,15 @@ def _extract_links_from_html(text, base_url, url_filter=None):
         (a.get_text().strip(), a["href"])
         for a in soup.find_all("a", href=True)
     ]
-    return set(_sanitized_links(links, base_url, url_filter=url_filter))
+    kept = set(_sanitized_links(links, base_url, url_filter=url_filter))
+    logger.debug(
+        "%s: found %d anchors with href across DOM snapshots; "
+        "kept %d unique links after filtering",
+        base_url,
+        len(links),
+        len(kept),
+    )
+    return kept
 
 
 def _sanitized_links(links, base_url, url_filter=None):
