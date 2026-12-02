@@ -302,7 +302,7 @@ class COMPASSCrawler:
         flk.update(file_loader_kwargs or {})
 
         # Fast file loader that always uses poppler
-        self.fast_afl = AsyncWebFileLoader(**flk)
+        self.fast_afl = _PDFOnlyLoader(**flk)
 
         # best parsing file loader selected by user
         self.final_afl = COMPASSWebFileLoader(**flk)
