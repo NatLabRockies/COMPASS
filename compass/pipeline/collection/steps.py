@@ -264,7 +264,7 @@ class SearchResultsCrawlStep(CollectionStep):
 
 
 class KnownCrawlSeedsStep(CollectionStep):
-    """Crawl user-provided HTML seed URLs independently"""
+    """Crawl user-provided URLs independently"""
 
     STEP_NAME = COMPASSDocumentCollectionStep.KNOWN_CRAWL_SEEDS
     """Identifier for step"""
@@ -523,7 +523,7 @@ def _get_search_crawl_candidates(workflow, excluded=None):
 
 
 def _get_known_crawl_candidates(workflow, excluded):
-    """Load unique web seeds and exclude documents that are not HTML"""
+    """Select unique HTTP(S) seed URLs without preloading them"""
     candidates = []
     for url in workflow.known_crawl_seeds:
         reason = _source_based_crawl_exclusion(url, candidates)
@@ -673,7 +673,7 @@ async def _download_docs_using_se_results(workflow):
 async def _crawl_search_candidate(
     workflow, candidate, heuristic, keyword_points
 ):
-    """Crawl one HTML candidate as a PDF-only seed"""
+    """Crawl one seed URL for documents"""
     seed_url = candidate.get("url")
     if not seed_url:
         return []

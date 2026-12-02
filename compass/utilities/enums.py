@@ -219,7 +219,7 @@ class COMPASSDocumentCollectionStep(CaseInsensitiveEnum):
     """Collect known document URLs (e.g. from a pre-specified list)"""
 
     KNOWN_CRAWL_SEEDS = auto()
-    """Crawl user-provided HTML seed URLs"""
+    """Crawl user-provided seed URLs"""
 
     SEARCH_ENGINE = auto()
     """Collect documents discovered via search engine queries"""

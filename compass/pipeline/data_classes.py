@@ -201,7 +201,8 @@ class KnownSourcesInput:
             mapping. By default, ``None``.
         known_crawl_seeds : dict or path-like, optional
             Mapping of jurisdiction codes to lists of HTTP(S) URLs to
-            crawl independently. Only HTML pages are eligible seeds.
+            crawl independently. A seed that resolves to a PDF is
+            collected without following links.
             This can also be a path to a JSON file containing the
             mapping. By default, ``None``.
         """
@@ -658,7 +659,8 @@ class BaseRequest:
         known_crawl_seeds : dict or path-like, optional
             Mapping of jurisdiction codes to lists of HTTP(S) URLs to
             crawl independently, or a JSON file containing that
-            mapping. Duplicate URLs and non-HTML pages are excluded.
+            mapping. Duplicate URLs are skipped. A seed that resolves
+            to a PDF is collected without following links.
             Crawls use ``search_results_crawl_depth`` and
             ``website_crawl_timeout_seconds`` without requiring search
             or website discovery to be enabled. By default, ``None``.
@@ -1236,7 +1238,8 @@ class CollectionRequest(BaseRequest):
         known_crawl_seeds : dict or path-like, optional
             Mapping of jurisdiction codes to lists of HTTP(S) URLs to
             crawl independently, or a JSON file containing that
-            mapping. Duplicate URLs and non-HTML pages are excluded.
+            mapping. Duplicate URLs are skipped. A seed that resolves
+            to a PDF is collected without following links.
             Crawls use ``search_results_crawl_depth`` and
             ``website_crawl_timeout_seconds`` without requiring search
             or website discovery to be enabled. By default, ``None``.

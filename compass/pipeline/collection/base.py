@@ -127,7 +127,7 @@ class DocumentCollection:
 
             1. Process any/all known local documents
             2. Process any/all known document URLs
-            3. Crawl user-provided HTML seed URLs
+            3. Crawl user-provided seed URLs
             4. Search engine-based search for ordinance documents
             5. Crawl HTML pages among the ranked search results, when
                configured
