@@ -196,6 +196,7 @@ class PriorityCrawler:
         stop_score=10,
         stop_count=1,
         read_timeout=_READ_TIMEOUT,
+        min_candidate_score=1,
         url_filter=None,
         events=None,
     ):
@@ -211,6 +212,7 @@ class PriorityCrawler:
         self.stop_score = stop_score
         self.stop_count = stop_count
         self.read_timeout = read_timeout
+        self.min_candidate_score = min_candidate_score
         self.url_filter = url_filter
         self.entries = {}
         self.documents = {}
@@ -251,6 +253,7 @@ class PriorityCrawler:
                 "stop_score": self.stop_score,
                 "stop_count": self.stop_count,
                 "read_timeout": self.read_timeout,
+                "min_candidate_score": self.min_candidate_score,
             },
         )
         if not seeds:
@@ -655,6 +658,7 @@ class PriorityCrawler:
         accepted = bool(
             has_text
             and assessment.document_score
+            and assessment.document_score >= self.min_candidate_score
             and assessment.document_type in _CANDIDATE_DOCUMENT_TYPES
         )
         legal_text_confirmed = _confirms_legal_text(assessment)

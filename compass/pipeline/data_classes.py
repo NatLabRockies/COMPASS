@@ -316,9 +316,11 @@ class WebSearchParams:
             max_pages (15), max_depth (3), max_links (3),
             stop_score (10; ``None`` crawls until a limit is hit),
             stop_count (1; how many documents must reach stop_score
-            before the crawl stops), and read_timeout (600; seconds to
+            before the crawl stops), read_timeout (600; seconds to
             wait for a fetched page or PDF to be read before the visit
-            fails).
+            fails), and min_candidate_score (1; the lowest assessment
+            score that makes a document a candidate for the filters).
+            Low scores still let the crawl follow a page's links.
         pytesseract_exe_fp : path-like, optional
             Path to the `pytesseract` executable. If specified, OCR will
             be used to extract text from scanned PDFs using Google's
@@ -668,9 +670,11 @@ class BaseRequest:
             max_pages (15), max_depth (3), max_links (3),
             stop_score (10; ``None`` crawls until a limit is hit),
             stop_count (1; how many documents must reach stop_score
-            before the crawl stops), and read_timeout (600; seconds to
+            before the crawl stops), read_timeout (600; seconds to
             wait for a fetched page or PDF to be read before the visit
-            fails).
+            fails), and min_candidate_score (1; the lowest assessment
+            score that makes a document a candidate for the filters).
+            Low scores still let the crawl follow a page's links.
         pytesseract_exe_fp : path-like, optional
             Path to the `pytesseract` executable. If specified, OCR will
             be used to extract text from scanned PDFs using Google's
@@ -1239,9 +1243,11 @@ class CollectionRequest(BaseRequest):
             max_pages (15), max_depth (3), max_links (3),
             stop_score (10; ``None`` crawls until a limit is hit),
             stop_count (1; how many documents must reach stop_score
-            before the crawl stops), and read_timeout (600; seconds to
+            before the crawl stops), read_timeout (600; seconds to
             wait for a fetched page or PDF to be read before the visit
-            fails).
+            fails), and min_candidate_score (1; the lowest assessment
+            score that makes a document a candidate for the filters).
+            Low scores still let the crawl follow a page's links.
         pytesseract_exe_fp : path-like, optional
             Path to the `pytesseract` executable. If specified, OCR will
             be used to extract text from scanned PDFs using Google's
