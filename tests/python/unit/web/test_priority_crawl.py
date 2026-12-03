@@ -602,7 +602,7 @@ async def test_unreadable_pdf_is_unassessed(web, loader, tmp_path):
 
 
 async def test_pdf_that_takes_too_long_to_read_failed_to_load(
-    web, loader, tmp_path, monkeypatch
+    web, loader, tmp_path
 ):
     """A read that times out is a load failure, and says what timed out"""
     url = "https://city.gov/slow.pdf"
@@ -612,21 +612,32 @@ async def test_pdf_that_takes_too_long_to_read_failed_to_load(
         await asyncio.sleep(1)
 
     loader.pdf_read_coroutine = slow_read
-    monkeypatch.setattr(crawl, "_READ_TIMEOUT", 0.01)
     caller = SimpleNamespace(
         call=AsyncMock(return_value={"links": [rating(0, 10)]})
     )
     runner = _crawler(
-        caller, loader, {"technology": "data centers"}, events=_log(tmp_path)
+        caller,
+        loader,
+        {"technology": "data centers"},
+        read_timeout=0.01,
+        events=_log(tmp_path),
     )
     assert not await runner.run([{"url": url}])
     events = _events(tmp_path)
+    (started,) = [e for e in events if e["type"] == "run_started"]
+    assert started["limits"]["read_timeout"] == pytest.approx(0.01)
     (failed,) = [e for e in events if e["type"] == "visit_failed"]
     assert failed["stage"] == "load"
     assert failed["error"].startswith(
         "TimeoutError: Reading the PDF took longer than 0.01 seconds"
     )
     assert caller.call.await_count == 1  # ranking only, never assessed
+
+
+def test_read_timeout_defaults_to_ten_minutes(loader):
+    """Long documents get ten minutes to be read unless configured"""
+    runner = _crawler(None, loader, {"technology": "data centers"})
+    assert runner.read_timeout == 600
 
 
 async def test_ranking_tolerates_omitted_and_invented_links(

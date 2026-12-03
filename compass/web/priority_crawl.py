@@ -57,8 +57,9 @@ _MIN_PAGES_TO_SAMPLE = 2
 _MAX_TOPIC_WINDOWS = 5
 """Most technology passages taken from past a page's opening text"""
 _FETCH_TIMEOUT = 60
-_READ_TIMEOUT = 120
 """Seconds to wait for a page before retrying it in a browser"""
+_READ_TIMEOUT = 600
+"""Default seconds to wait for a fetched page or PDF to be read"""
 _HTTP_OK, _HTTP_REDIRECT = 200, 300
 _NOT_FOUND_STATUSES = {404, 410}
 """HTTP statuses meaning the page does not exist; never retried"""
@@ -194,6 +195,7 @@ class PriorityCrawler:
         max_ranked_links=10,
         stop_score=10,
         stop_count=1,
+        read_timeout=_READ_TIMEOUT,
         url_filter=None,
         events=None,
     ):
@@ -208,6 +210,7 @@ class PriorityCrawler:
         self.max_ranked_links = max_ranked_links
         self.stop_score = stop_score
         self.stop_count = stop_count
+        self.read_timeout = read_timeout
         self.url_filter = url_filter
         self.entries = {}
         self.documents = {}
@@ -247,6 +250,7 @@ class PriorityCrawler:
                 "max_ranked_links": self.max_ranked_links,
                 "stop_score": self.stop_score,
                 "stop_count": self.stop_count,
+                "read_timeout": self.read_timeout,
             },
         )
         if not seeds:
@@ -568,7 +572,9 @@ class PriorityCrawler:
             return _skip_duplicate(entry, fetched, self.hashes[digest])
         self.hashes.setdefault(digest, entry["id"])
         pdf = raw.lstrip().startswith(b"%PDF-")
-        doc, links, rendered, rendered_html = await _read_in_time(read, pdf)
+        doc, links, rendered, rendered_html = await _read_in_time(
+            read, pdf, self.read_timeout
+        )
         # Loaded means read: failing before here is failing to load
         entry["loaded"] = True
         entry["fetch_seconds"] = round(time.monotonic() - started, 3)
@@ -900,13 +906,13 @@ def _as_llm_input(content):
     return json.dumps(content, ensure_ascii=False)
 
 
-async def _read_in_time(read, pdf):
+async def _read_in_time(read, pdf, timeout):
     """Read fetched content, saying what took too long on a timeout"""
     try:
-        return await asyncio.wait_for(read(pdf), _READ_TIMEOUT)
+        return await asyncio.wait_for(read(pdf), timeout)
     except TimeoutError as exc:
         what = "the PDF" if pdf else "the page"
-        msg = f"Reading {what} took longer than {_READ_TIMEOUT} seconds"
+        msg = f"Reading {what} took longer than {timeout} seconds"
         raise TimeoutError(msg) from exc
 
 
