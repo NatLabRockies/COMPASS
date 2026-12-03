@@ -169,9 +169,14 @@ class OutputSettings:
 
 
 class KnownSourcesInput:
-    """Value Object for known documents and URL inputs"""
+    """Value Object for known documents, URLs, and crawl seeds"""
 
-    def __init__(self, known_local_docs=None, known_doc_urls=None):
+    def __init__(
+        self,
+        known_local_docs=None,
+        known_doc_urls=None,
+        known_crawl_seeds=None,
+    ):
         """
 
         Parameters
@@ -194,9 +199,16 @@ class KnownSourcesInput:
             copied onto the loaded document as attributes. This input
             can also be a path to a JSON file containing the same
             mapping. By default, ``None``.
+        known_crawl_seeds : dict or path-like, optional
+            Mapping of jurisdiction codes to lists of HTTP(S) URLs to
+            crawl independently. A seed that resolves to a PDF is
+            collected without following links.
+            This can also be a path to a JSON file containing the
+            mapping. By default, ``None``.
         """
         self.known_local_docs = known_local_docs
         self.known_doc_urls = known_doc_urls
+        self.known_crawl_seeds = known_crawl_seeds
 
 
 class WebSearchParams:
@@ -326,8 +338,8 @@ class WebSearchParams:
             pages. PDF results count toward this limit. Zero disables
             the extra crawl. By default, ``0``.
         search_results_crawl_depth : int, default=3
-            Maximum link depth from each HTML search result. The seed
-            is depth zero. By default, ``3``.
+            Maximum link depth from each HTML search result or known
+            crawl seed. The seed is depth zero. By default, ``3``.
         """
         self.num_urls_to_check_per_jurisdiction = max(
             1, int(num_urls_to_check_per_jurisdiction)
@@ -435,6 +447,7 @@ class BaseRequest:
         url_keep_substrings=None,
         known_local_docs=None,
         known_doc_urls=None,
+        known_crawl_seeds=None,
         file_loader_kwargs=None,
         search_engines=None,
         simple_se_result_sort=False,
@@ -565,9 +578,9 @@ class BaseRequest:
             limit. PDFs count toward the limit. Zero disables this step.
             By default, ``0``.
         search_results_crawl_depth : int, default=3
-            Maximum link depth from HTML search pages, counting the seed
-            as depth zero. Zero disables outgoing traversal. By default,
-            ``3``.
+            Maximum link depth from HTML search pages or known crawl
+            seeds, counting the seed as depth zero. Zero disables
+            outgoing traversal. By default, ``3``.
         max_num_docs_to_parse_per_jurisdiction : int, optional
             Maximum number of documents to parse for each jurisdiction
             (regardless of the collection method). If ``None``, all
@@ -643,6 +656,14 @@ class BaseRequest:
             copied onto the loaded document as attributes. This input
             can also be a path to a JSON file containing the same
             mapping. By default, ``None``.
+        known_crawl_seeds : dict or path-like, optional
+            Mapping of jurisdiction codes to lists of HTTP(S) URLs to
+            crawl independently, or a JSON file containing that
+            mapping. Duplicate URLs are skipped. A seed that resolves
+            to a PDF is collected without following links.
+            Crawls use ``search_results_crawl_depth`` and
+            ``website_crawl_timeout_seconds`` without requiring search
+            or website discovery to be enabled. By default, ``None``.
         file_loader_kwargs : dict, optional
             Dictionary of keyword argument pairs to initialize
             :class:`elm.web.file_loader.AsyncWebFileLoader`. If found,
@@ -821,6 +842,7 @@ class BaseRequest:
         self.known_sources = KnownSourcesInput(
             known_local_docs=known_local_docs,
             known_doc_urls=known_doc_urls,
+            known_crawl_seeds=known_crawl_seeds,
         )
         self.user_model_input = model
         self.llm_costs = llm_costs
@@ -1027,6 +1049,7 @@ class CollectionRequest(BaseRequest):
         url_keep_substrings=None,
         known_local_docs=None,
         known_doc_urls=None,
+        known_crawl_seeds=None,
         file_loader_kwargs=None,
         search_engines=None,
         simple_se_result_sort=False,
@@ -1138,9 +1161,9 @@ class CollectionRequest(BaseRequest):
             PDFs count toward the limit. Zero disables this step.
             By default, ``0``.
         search_results_crawl_depth : int, default=3
-            Maximum link depth from HTML search pages, counting the seed
-            as depth zero. Zero disables outgoing traversal. By default,
-            ``3``.
+            Maximum link depth from HTML search pages or known crawl
+            seeds, counting the seed as depth zero. Zero disables
+            outgoing traversal. By default, ``3``.
         max_num_concurrent_browsers : int, default=10
             Maximum number of browser instances to launch concurrently
             for retrieving information from the web. Increasing this
@@ -1212,6 +1235,14 @@ class CollectionRequest(BaseRequest):
             copied onto the loaded document as attributes. This input
             can also be a path to a JSON file containing the same
             mapping. By default, ``None``.
+        known_crawl_seeds : dict or path-like, optional
+            Mapping of jurisdiction codes to lists of HTTP(S) URLs to
+            crawl independently, or a JSON file containing that
+            mapping. Duplicate URLs are skipped. A seed that resolves
+            to a PDF is collected without following links.
+            Crawls use ``search_results_crawl_depth`` and
+            ``website_crawl_timeout_seconds`` without requiring search
+            or website discovery to be enabled. By default, ``None``.
         file_loader_kwargs : dict, optional
             Dictionary of keyword argument pairs to initialize
             :class:`elm.web.file_loader.AsyncWebFileLoader`. If found,
@@ -1373,6 +1404,7 @@ class CollectionRequest(BaseRequest):
             url_keep_substrings=url_keep_substrings,
             known_local_docs=known_local_docs,
             known_doc_urls=known_doc_urls,
+            known_crawl_seeds=known_crawl_seeds,
             file_loader_kwargs=file_loader_kwargs,
             search_engines=search_engines,
             simple_se_result_sort=simple_se_result_sort,

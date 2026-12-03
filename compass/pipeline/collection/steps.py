@@ -236,13 +236,15 @@ class SearchResultsCrawlStep(CollectionStep):
     STEP_NAME = COMPASSDocumentCollectionStep.SEARCH_RESULTS_CRAWL
     """Identifier for step"""
 
-    async def collect(self, workflow):  # ruff:ignore[no-self-use]
+    async def collect(self, workflow):
         """Crawl the configured prefix of HTML search candidates"""
         if not workflow.perform_search_based_crawl:
             return []
 
         excluded = []
         candidates = _get_search_crawl_candidates(workflow, excluded)
+        logger.debug("Search crawl exclusions: %s", excluded)
+        logger.debug("Search crawl candidates: %s", candidates)
         with event_step("collect.search_results_crawl.seeds"):
             emit_event(
                 "search_crawl_seeds",
@@ -256,25 +258,45 @@ class SearchResultsCrawlStep(CollectionStep):
             "collect.search_results_crawl.has_seeds",
             "yes" if candidates else "no",
         )
-        if not candidates:
+        return await _collect_crawl_docs(
+            workflow, candidates, step_name=self.STEP_NAME
+        )
+
+
+class KnownCrawlSeedsStep(CollectionStep):
+    """Crawl user-provided URLs independently"""
+
+    STEP_NAME = COMPASSDocumentCollectionStep.KNOWN_CRAWL_SEEDS
+    """Identifier for step"""
+
+    async def collect(self, workflow):
+        """Validate and crawl the known seeds for this jurisdiction"""
+        if not workflow.known_crawl_seeds:
             return []
 
-        heuristic = await workflow.extractor.get_heuristic()
-        keyword_points = await workflow.extractor.get_website_keywords()
-        docs_by_source = {}
-        for candidate in candidates:
-            with event_step("collect.search_results_crawl.crawl"):
-                docs = await _crawl_seed_and_record(
-                    workflow, candidate, heuristic, keyword_points
-                )
-            if docs is not None:
-                _merge_search_crawl_docs(docs_by_source, docs, candidate)
+        excluded = []
+        with event_step("collect.known_crawl_seeds.seeds"):
+            candidates = _get_known_crawl_candidates(workflow, excluded)
+            emit_event(
+                "known_crawl_seeds", seeds=candidates, excluded=excluded
+            )
 
-        docs = list(docs_by_source.values())
-        for doc in docs:
-            doc.attrs["compass_crawl"] = False
-            doc.attrs["check_correct_jurisdiction"] = True
-        return docs
+        for exclusion in excluded:
+            logger.warning(
+                "Skipping known crawl seed %r for %s: %s",
+                exclusion["url"],
+                workflow.jurisdiction.full_name,
+                exclusion["reason"],
+            )
+
+        logger.debug("Seeded crawl candidates: %s", candidates)
+        emit_branch(
+            "collect.known_crawl_seeds.has_seeds",
+            "yes" if candidates else "no",
+        )
+        return await _collect_crawl_docs(
+            workflow, candidates, step_name=self.STEP_NAME, seed_kind="known"
+        )
 
 
 class ElmWebsiteCrawlStep(CollectionStep):
@@ -479,7 +501,9 @@ def _get_search_crawl_candidates(workflow, excluded=None):
         attrs = info.doc.attrs
         rank = attrs.get("collection_step_rank")
         source = attrs.get("source")
-        reason = _search_crawl_exclusion(info, rank, source, workflow)
+        reason = _search_crawl_exclusion(
+            info, rank, source, workflow, candidates
+        )
         if reason:
             if excluded is not None:
                 excluded.append(
@@ -498,12 +522,33 @@ def _get_search_crawl_candidates(workflow, excluded=None):
     return sorted(candidates, key=itemgetter("overall_rank"))
 
 
-def _search_crawl_exclusion(info, rank, source, workflow):
+def _get_known_crawl_candidates(workflow, excluded):
+    """Select unique HTTP(S) seed URLs without preloading them"""
+    candidates = []
+    for url in workflow.known_crawl_seeds:
+        reason = _source_based_crawl_exclusion(url, candidates)
+        if reason:
+            if excluded is not None:
+                excluded.append({"url": url, "reason": reason})
+            continue
+
+        candidates.append({"url": url, "doc_type": "html"})
+    return candidates
+
+
+def _search_crawl_exclusion(info, rank, source, workflow, candidates):
     """Reason a search-engine document is not used as a crawl seed"""
     if _exceeds_rank_cutoff(rank, workflow):
         return "beyond rank cutoff"
-    if not _is_html_page(info):
+    if not _is_html_page(info.doc):
         return "not an HTML page"
+    return _source_based_crawl_exclusion(source, candidates)
+
+
+def _source_based_crawl_exclusion(source, candidates):
+    """Reason a source URL should be excluded from crawl candidates"""
+    if source in {candidate["url"] for candidate in candidates}:
+        return "duplicated url"
     if _is_local_filepath(source):
         return "local file"
     return None
@@ -514,14 +559,14 @@ def _exceeds_rank_cutoff(rank, workflow):
     return rank is None or not 0 < rank <= workflow.num_search_results_to_crawl
 
 
-def _is_html_page(info):
-    """Check if the given document info represents a HTML page"""
-    if is_pdf_doc(info.doc):
+def _is_html_page(doc):
+    """Check if the given document represents an HTML page"""
+    if is_pdf_doc(doc):
         return False
 
     return (
-        isinstance(info.doc, HTMLDocument)
-        or str(info.doc.attrs.get("doc_type", "")).casefold() == "html"
+        isinstance(doc, HTMLDocument)
+        or str(doc.attrs.get("doc_type", "")).casefold() == "html"
     )
 
 
@@ -532,10 +577,41 @@ def _is_local_filepath(source):
     return scheme_not_web or not parsed_source.netloc
 
 
-async def _crawl_seed_and_record(
-    workflow, candidate, heuristic, keyword_points
+async def _collect_crawl_docs(
+    workflow, candidates, *, step_name, seed_kind="search"
 ):
-    """Crawl one search-result seed, recording how it finished
+    """Crawl independent seeds and merge results with seed provenance"""
+    if not candidates:
+        return []
+
+    heuristic = await workflow.extractor.get_heuristic()
+    keyword_points = await workflow.extractor.get_website_keywords()
+    docs_by_source = {}
+    for candidate in candidates:
+        with event_step(f"collect.{step_name}.crawl"):
+            docs = await _crawl_seed_and_record(
+                workflow,
+                candidate,
+                heuristic,
+                keyword_points,
+                seed_kind=seed_kind,
+            )
+        if docs is not None:
+            _merge_search_crawl_docs(
+                docs_by_source, docs, candidate, seed_kind=seed_kind
+            )
+
+    docs = list(docs_by_source.values())
+    for doc in docs:
+        doc.attrs["compass_crawl"] = False
+        doc.attrs["check_correct_jurisdiction"] = True
+    return docs
+
+
+async def _crawl_seed_and_record(
+    workflow, candidate, heuristic, keyword_points, *, seed_kind="search"
+):
+    """Crawl one seed, recording how it finished
 
     Returns the documents found, or ``None`` if the crawl failed.
     """
@@ -545,17 +621,17 @@ async def _crawl_seed_and_record(
         )
     except Exception as exc:
         logger.exception(
-            "Error crawling search result seed %s", candidate.get("url")
+            "Error crawling %s seed %s", seed_kind, candidate.get("url")
         )
         emit_event(
-            "search_crawl_seed_finished",
+            f"{seed_kind}_crawl_seed_finished",
             url=candidate.get("url"),
             **error_details(exc),
         )
         return None
 
     emit_event(
-        "search_crawl_seed_finished",
+        f"{seed_kind}_crawl_seed_finished",
         url=candidate.get("url"),
         documents=[document_summary(doc) for doc in docs],
     )
@@ -597,7 +673,7 @@ async def _download_docs_using_se_results(workflow):
 async def _crawl_search_candidate(
     workflow, candidate, heuristic, keyword_points
 ):
-    """Crawl one ranked HTML candidate as a PDF-only seed"""
+    """Crawl one seed URL for documents"""
     seed_url = candidate.get("url")
     if not seed_url:
         return []
@@ -619,11 +695,14 @@ async def _crawl_search_candidate(
         )
 
 
-def _merge_search_crawl_docs(docs_by_source, docs, candidate):
-    """Merge duplicate crawl docs while retaining each search seed"""
+def _merge_search_crawl_docs(
+    docs_by_source, docs, candidate, *, seed_kind="search"
+):
+    """Merge duplicate crawl docs while retaining each seed"""
     provenance = dict(candidate)
+    seed_key = f"{seed_kind}_crawl_seeds"
     for doc in docs:
-        source_seeds = doc.attrs.setdefault("search_crawl_seeds", [])
+        source_seeds = doc.attrs.setdefault(seed_key, [])
         if provenance not in source_seeds:
             source_seeds.append(provenance)
         source_key = (
@@ -637,7 +716,7 @@ def _merge_search_crawl_docs(docs_by_source, docs, candidate):
         if existing is None:
             docs_by_source[source_key] = doc
             continue
-        existing_seeds = existing.attrs.setdefault("search_crawl_seeds", [])
+        existing_seeds = existing.attrs.setdefault(seed_key, [])
         if provenance not in existing_seeds:
             existing_seeds.append(provenance)
 

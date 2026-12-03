@@ -5,7 +5,6 @@ some links that Crawl4AI cannot (such as those behind a button
 interface).
 """
 
-import math
 import asyncio
 import logging
 import operator
@@ -27,7 +26,7 @@ from elm.web.website_crawl import ELMLinkScorer, _SCORE_KEY  # ruff:ignore[impor
 from compass.utilities.url import URLPartFilter, normalize_domain, sanitize_url
 from compass.services.threaded import TempFileCache
 from compass.web.file_loader import COMPASSWebFileLoader
-from compass.utilities.parsing import is_pdf_doc
+from compass.utilities.parsing import is_pdf_doc, poppler_can_open
 from compass.utilities.event_log import (
     document_summary,
     emit_branch,
@@ -38,9 +37,23 @@ from compass.utilities.event_log import (
 
 logger = logging.getLogger(__name__)
 _DEPTH_KEY = "web_crawl_depth"
-_CLICKABLE_SELECTORS = [
-    "button",  # "a", "p"
-]
+_MENU_INTERACTIONS = (
+    (
+        "hover",
+        (
+            "nav li, [role='navigation'] li, "
+            "[aria-haspopup='menu'], [aria-haspopup='true']"
+        ),
+    ),
+    (
+        "click",
+        (
+            "button, summary, :is([role='button'], [aria-expanded], "
+            "[aria-haspopup='menu'], [aria-haspopup='true'])"
+            ":not(a[href]:not([href^='#']))"
+        ),
+    ),
+)
 _BLACKLIST_SUBSTRINGS = [
     "facebook",
     "twitter",
@@ -183,6 +196,30 @@ class _PageVisit:
         return not self.is_document and depth < self.depth
 
 
+class _PDFOnlyLoader(AsyncWebFileLoader):
+    """Check downloaded bytes for a PDF without rendering HTML"""
+
+    async def _fetch_doc(self, url):
+        """Parse and optionally OCR recognizable PDF responses"""
+        response = await self.content_fetcher.fetch(url)
+        if response is None:
+            return HTMLDocument(pages=[]), None
+
+        raw = response[0]
+        if not await asyncio.to_thread(poppler_can_open, raw):
+            logger.debug(
+                "Poppler did not recognize the response from %r as a PDF", url
+            )
+            return HTMLDocument(pages=[]), None
+
+        doc = await self.pdf_read_coroutine(raw, **self.pdf_read_kwargs)
+        if doc.empty and self.pdf_ocr_read_coroutine:
+            doc = await self.pdf_ocr_read_coroutine(
+                raw, **self.pdf_read_kwargs
+            )
+        return doc, raw
+
+
 class COMPASSCrawler:
     """A simple website crawler to search for ordinance documents"""
 
@@ -275,7 +312,7 @@ class COMPASSCrawler:
         flk.update(file_loader_kwargs or {})
 
         # Fast file loader that always uses poppler
-        self.fast_afl = AsyncWebFileLoader(**flk)
+        self.fast_afl = _PDFOnlyLoader(**flk)
 
         # best parsing file loader selected by user
         self.final_afl = COMPASSWebFileLoader(**flk)
@@ -441,7 +478,7 @@ class COMPASSCrawler:
         if self.max_depth is not None and depth >= self.max_depth:
             return
 
-        page_links = await self._get_links_from_page(link)
+        page_links = await self._get_links_from_page(link, depth)
         chosen = list(self._top_scored_links(page_links, link))
         with event_step("collect.crawler.links"):
             emit_event(
@@ -618,7 +655,7 @@ class COMPASSCrawler:
     async def _website_link_as_html_doc(self, link, depth, score):
         """Fetch page content as HTML doc"""
         logger.debug("Loading Link as HTML: %s", link)
-        html_text = await self._get_text_no_err(link.href)
+        html_text = await self._get_text_no_err(link.href, depth)
 
         attrs = {_DEPTH_KEY: depth, _SCORE_KEY: score, "source": link.href}
         doc = HTMLDocument([html_text], attrs=attrs)
@@ -669,13 +706,13 @@ class COMPASSCrawler:
         visit.source = str(source).casefold()
         return is_new
 
-    async def _get_links_from_page(self, link):
+    async def _get_links_from_page(self, link, depth):
         """Get all links from a page sorted by relevance score"""
         if not link.consistent_domain:
             logger.debug("Detected new domain, stopping link discovery")
             return []
 
-        html_text = await self._get_text_no_err(link.href)
+        html_text = await self._get_text_no_err(link.href, depth)
         page_links = []
         if html_text:
             page_links = _extract_links_from_html(
@@ -687,6 +724,8 @@ class COMPASSCrawler:
             page_links = sorted(
                 page_links, key=operator.itemgetter("score"), reverse=True
             )
+        else:
+            logger.debug("No rendered HTML available for %r", link.href)
         _debug_info_on_links(page_links)
         return page_links
 
@@ -748,41 +787,38 @@ class COMPASSCrawler:
             )
         return True
 
-    async def _get_text_no_err(self, url):
+    async def _get_text_no_err(self, url, depth):
         """Get all text from a page; return empty string if pw error"""
         try:
-            text = await self._get_text(url)
+            return await self._get_text(url, depth)
         except (PlaywrightError, RBPlaywrightError):
-            text = ""
+            logger.exception("Could not read HTML from %r", url)
+            return ""
 
-        return text
-
-    async def _get_text(self, url):
+    async def _get_text(self, url, depth):
         """Get all html text from a page"""
         all_text = []
-        timeout_ms = 180_000  # milliseconds
+        render_seconds = max(15, 60 - 15 * depth)
         pw_page_kwargs = {
             "intercept_routes": True,
             "ignore_https_errors": True,
-            "timeout": timeout_ms,
+            "timeout": 180_000,
         }
         async with async_playwright() as p, self.browser_semaphore:
             browser = await p.chromium.launch(**self.pw_launch_kwargs)
             async with pw_page(browser, **pw_page_kwargs) as page:
-                await page.goto(url)
+                await page.goto(url, wait_until="domcontentloaded")
                 logger.debug(
-                    "Waiting up to %d min for '%s' to load...",
-                    math.ceil(timeout_ms / 60_000),
+                    "Waiting %d s for JavaScript on %r at crawl depth %d",
+                    render_seconds,
                     url,
+                    depth,
                 )
-                await page.wait_for_load_state(
-                    "networkidle", timeout=timeout_ms
-                )
-
+                await page.wait_for_timeout(render_seconds * 1000)
                 all_text.append(await page.content())
                 all_text += await _get_text_from_all_locators(page)
 
-        return "\n".join(all_text)
+        return "\n".join(dict.fromkeys(all_text))
 
     async def _should_terminate_crawl(self):
         """Check if crawl should terminate"""
@@ -861,7 +897,15 @@ def _extract_links_from_html(text, base_url, url_filter=None):
         (a.get_text().strip(), a["href"])
         for a in soup.find_all("a", href=True)
     ]
-    return set(_sanitized_links(links, base_url, url_filter=url_filter))
+    kept = set(_sanitized_links(links, base_url, url_filter=url_filter))
+    logger.debug(
+        "%s: found %d anchors with href across DOM snapshots; "
+        "kept %d unique links after filtering",
+        base_url,
+        len(links),
+        len(kept),
+    )
+    return kept
 
 
 def _sanitized_links(links, base_url, url_filter=None):
@@ -878,7 +922,7 @@ def _sanitized_links(links, base_url, url_filter=None):
         if _is_blacklisted(title, path, href, url_filter):
             continue
 
-        yield _Link(title=title, href=href, base_domain=base_url)
+        yield _Link(title=title, text=title, href=href, base_domain=base_url)
 
 
 def _is_blacklisted(title, path, url, url_filter):
@@ -895,24 +939,48 @@ def _is_blacklisted(title, path, url, url_filter):
 
 async def _get_text_from_all_locators(page):
     """Go through locators on page and get text behind them"""
-    all_text = []
-    for selector in _CLICKABLE_SELECTORS:
-        logger.trace("Checking selector %r", selector)
-        locators = page.locator(selector)
-        locator_count = await locators.count()
-        logger.trace("    - Found %d instances", locator_count)
-        for index in range(locator_count):
-            try:
-                text = await _get_locator_text(locators, index, page)
-            except (PlaywrightError, RBPlaywrightError):
-                continue
-            if text:
-                all_text.append(text)
-    return all_text
+    all_text = set()
+    source = page.url.partition("#")[0]
+    for action, selector in _MENU_INTERACTIONS:
+        text, abort = await _get_text_from_selector(
+            source, page, selector, action
+        )
+        all_text.update(text)
+        if abort:
+            return list(all_text)
+
+    return list(all_text)
 
 
-async def _get_locator_text(locators, index, page):
-    """Get text after clicking on one of the page locators"""
+async def _get_text_from_selector(source, page, selector, action):
+    """Get text from all elements matching the selector"""
+
+    logger.trace("Checking selector %r for %s", selector, action)
+    locators = page.locator(selector)
+    locator_count = await locators.count()
+    logger.trace("    - Found %d instances", locator_count)
+
+    all_text = set()
+    for index in range(locator_count):
+        try:
+            text = await _get_locator_text(locators, index, page, action)
+        except (PlaywrightError, RBPlaywrightError):
+            text = None
+
+        if page.url.partition("#")[0] != source:
+            logger.debug(
+                "Menu interaction left %r; keeping prior snapshots", source
+            )
+            return list(all_text), True
+
+        if text:
+            all_text.add(text)
+
+    return list(all_text), False
+
+
+async def _get_locator_text(locators, index, page, action="click"):
+    """Read the DOM after revealing a menu on the page"""
     locator = locators.nth(index)
 
     if not await locator.is_visible():
@@ -921,5 +989,8 @@ async def _get_locator_text(locators, index, page):
     if not await locator.is_enabled():
         return None
 
-    await locator.click(timeout=10_000)
+    if action == "hover":
+        await locator.hover(timeout=10_000)
+    else:
+        await locator.click(timeout=10_000)
     return await page.content()
