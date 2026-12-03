@@ -145,6 +145,22 @@ def test_runtime_passes_docling_pipeline_options_to_local_loader(tmp_path):
     }
 
 
+def test_runtime_passes_docling_to_md_kwargs_to_local_loader(tmp_path):
+    """Pass Docling Markdown export options to local document loaders"""
+    request = CollectionRequest(
+        out_dir=tmp_path / "outputs",
+        tech="solar",
+        jurisdiction_fp=tmp_path / "jurisdictions.csv",
+        file_loader_kwargs={"to_md_kwargs": {"image_placeholder": ""}},
+    )
+
+    runtime = PipelineRuntime(request)
+
+    assert runtime.local_file_loader_kwargs["to_md_kwargs"] == {
+        "image_placeholder": ""
+    }
+
+
 @pytest.mark.asyncio
 async def test_search_request_rejects_existing_output_dir(tmp_path):
     """Fresh programmatic searches must not overwrite existing output"""

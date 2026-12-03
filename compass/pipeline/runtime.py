@@ -193,6 +193,7 @@ class PipelineRuntime:
             "pdf_pipeline_options": self.file_loader_kwargs.get(
                 "pdf_pipeline_options"
             ),
+            "to_md_kwargs": self.file_loader_kwargs.get("to_md_kwargs"),
         }
         if self.search_params.pytesseract_exe_fp is not None:
             self._setup_pytesseract()
