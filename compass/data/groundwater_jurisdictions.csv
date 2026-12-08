@@ -1,0 +1,515 @@
+State,County,Subdivision,Jurisdiction Type,FIPS,Website
+California,,1-002.01 TULELAKE,Groundwater Basin,CA-GSP97,https://sgma.water.ca.gov/portal/gsp/preview/97
+California,,1-003 BUTTE VALLEY,Groundwater Basin,CA-GSP88,https://sgma.water.ca.gov/portal/gsp/preview/88
+California,,1-004 SHASTA VALLEY,Groundwater Basin,CA-GSP90,https://sgma.water.ca.gov/portal/gsp/preview/90
+California,,1-005 SCOTT RIVER VALLEY,Groundwater Basin,CA-GSP89,https://sgma.water.ca.gov/portal/gsp/preview/89
+California,,1-010 EEL RIVER VALLEY,Groundwater Basin,CA-GSP70,https://sgma.water.ca.gov/portal/gsp/preview/70
+California,,1-052 UKIAH VALLEY,Groundwater Basin,CA-GSP84,https://sgma.water.ca.gov/portal/gsp/preview/84
+California,,1-055.01 SANTA ROSA PLAIN,Groundwater Basin,CA-GSP136,https://sgma.water.ca.gov/portal/gsp/preview/136
+California,,2-001 PETALUMA VALLEY,Groundwater Basin,CA-GSP132,https://sgma.water.ca.gov/portal/gsp/preview/132
+California,,2-002.01 NAPA VALLEY,Groundwater Basin,CA-GSP124,https://sgma.water.ca.gov/portal/gsp/preview/124
+California,,2-002.02 SONOMA VALLEY,Groundwater Basin,CA-GSP101,https://sgma.water.ca.gov/portal/gsp/preview/101
+California,,2-009.04 EAST BAY PLAIN,Groundwater Basin,CA-GSP91,https://sgma.water.ca.gov/portal/gsp/preview/91
+California,,3-003.05 NORTH SAN BENITO,Groundwater Basin,CA-GSP105,https://sgma.water.ca.gov/portal/gsp/preview/105
+California,,3-004.02 EAST SIDE AQUIFER,Groundwater Basin,CA-GSP114,https://sgma.water.ca.gov/portal/gsp/preview/114
+California,,3-004.04 FOREBAY AQUIFER,Groundwater Basin,CA-GSP116,https://sgma.water.ca.gov/portal/gsp/preview/116
+California,,3-004.05 UPPER VALLEY AQUIFER,Groundwater Basin,CA-GSP115,https://sgma.water.ca.gov/portal/gsp/preview/115
+California,,3-004.09 LANGLEY AREA,Groundwater Basin,CA-GSP113,https://sgma.water.ca.gov/portal/gsp/preview/113
+California,,3-004.10 MONTEREY,Groundwater Basin,CA-GSP128,https://sgma.water.ca.gov/portal/gsp/preview/128
+California,,3-004.11 ATASCADERO AREA,Groundwater Basin,CA-GSP133,https://sgma.water.ca.gov/portal/gsp/preview/133
+California,,3-009 SAN LUIS OBISPO VALLEY,Groundwater Basin,CA-GSP118,https://sgma.water.ca.gov/portal/gsp/preview/118
+California,,3-014 SAN ANTONIO CREEK VALLEY,Groundwater Basin,CA-GSP87,https://sgma.water.ca.gov/portal/gsp/preview/87
+California,,3-015 SANTA YNEZ RIVER VALLEY,Groundwater Basin,CA-GSP79,https://sgma.water.ca.gov/portal/gsp/preview/79
+California,,3-015 SANTA YNEZ RIVER VALLEY,Groundwater Basin,CA-GSP78,https://sgma.water.ca.gov/portal/gsp/preview/78
+California,,3-015 SANTA YNEZ RIVER VALLEY,Groundwater Basin,CA-GSP80,https://sgma.water.ca.gov/portal/gsp/preview/80
+California,,3-018 CARPINTERIA,Groundwater Basin,CA-GSP157,https://sgma.water.ca.gov/portal/gsp/preview/157
+California,,3-027 SANTA MARGARITA,Groundwater Basin,CA-GSP74,https://sgma.water.ca.gov/portal/gsp/preview/74
+California,,3-049 MONTECITO,Groundwater Basin,CA-GSP155,https://sgma.water.ca.gov/portal/gsp/preview/155
+California,,4-002 OJAI VALLEY,Groundwater Basin,CA-GSP130,https://sgma.water.ca.gov/portal/gsp/preview/130
+California,,4-003.01 UPPER VENTURA RIVER,Groundwater Basin,CA-GSP77,https://sgma.water.ca.gov/portal/gsp/preview/77
+California,,4-004.03 MOUND,Groundwater Basin,CA-GSP19,https://sgma.water.ca.gov/portal/gsp/preview/19
+California,,4-004.05 FILLMORE,Groundwater Basin,CA-GSP73,https://sgma.water.ca.gov/portal/gsp/preview/73
+California,,4-004.06 PIRU,Groundwater Basin,CA-GSP72,https://sgma.water.ca.gov/portal/gsp/preview/72
+California,,4-004.07 SANTA CLARA RIVER VALLEY EAST,Groundwater Basin,CA-GSP131,https://sgma.water.ca.gov/portal/gsp/preview/131
+California,,4-007 ARROYO SANTA ROSA VALLEY,Groundwater Basin,CA-GSP156,https://sgma.water.ca.gov/portal/gsp/preview/156
+California,,4-011.01 SANTA MONICA,Groundwater Basin,CA-GSP129,https://sgma.water.ca.gov/portal/gsp/preview/129
+California,,4-013 SAN GABRIEL VALLEY,Groundwater Basin,CA-GSP149,https://sgma.water.ca.gov/portal/gsp/preview/149
+California,,5-004 BIG VALLEY,Groundwater Basin,CA-GSP95,https://sgma.water.ca.gov/portal/gsp/preview/95
+California,,5-006.01 BOWMAN,Groundwater Basin,CA-GSP137,https://sgma.water.ca.gov/portal/gsp/preview/137
+California,,5-006.03 ANDERSON,Groundwater Basin,CA-GSP83,https://sgma.water.ca.gov/portal/gsp/preview/83
+California,,5-006.04 ENTERPRISE,Groundwater Basin,CA-GSP82,https://sgma.water.ca.gov/portal/gsp/preview/82
+California,,5-012.01 SIERRA VALLEY,Groundwater Basin,CA-GSP125,https://sgma.water.ca.gov/portal/gsp/preview/125
+California,,5-015 BIG VALLEY,Groundwater Basin,CA-GSP127,https://sgma.water.ca.gov/portal/gsp/preview/127
+California,,5-021.50 RED BLUFF,Groundwater Basin,CA-GSP140,https://sgma.water.ca.gov/portal/gsp/preview/140
+California,,5-021.51 CORNING,Groundwater Basin,CA-GSP94,https://sgma.water.ca.gov/portal/gsp/preview/94
+California,,5-021.52 COLUSA,Groundwater Basin,CA-GSP92,https://sgma.water.ca.gov/portal/gsp/preview/92
+California,,5-021.54 ANTELOPE,Groundwater Basin,CA-GSP134,https://sgma.water.ca.gov/portal/gsp/preview/134
+California,,5-021.56 LOS MOLINOS,Groundwater Basin,CA-GSP139,https://sgma.water.ca.gov/portal/gsp/preview/139
+California,,5-021.57 VINA,Groundwater Basin,CA-GSP86,https://sgma.water.ca.gov/portal/gsp/preview/86
+California,,5-021.62 SUTTER,Groundwater Basin,CA-GSP112,https://sgma.water.ca.gov/portal/gsp/preview/112
+California,,5-021.64 NORTH AMERICAN,Groundwater Basin,CA-GSP100,https://sgma.water.ca.gov/portal/gsp/preview/100
+California,,5-021.65 SOUTH AMERICAN,Groundwater Basin,CA-GSP111,https://sgma.water.ca.gov/portal/gsp/preview/111
+California,,5-021.66 SOLANO,Groundwater Basin,CA-GSP117,https://sgma.water.ca.gov/portal/gsp/preview/117
+California,,5-021.67 YOLO,Groundwater Basin,CA-GSP96,https://sgma.water.ca.gov/portal/gsp/preview/96
+California,,5-021.69 WYANDOTTE CREEK,Groundwater Basin,CA-GSP99,https://sgma.water.ca.gov/portal/gsp/preview/99
+California,,5-021.70 BUTTE,Groundwater Basin,CA-GSP98,https://sgma.water.ca.gov/portal/gsp/preview/98
+California,,5-022.02 MODESTO,Groundwater Basin,CA-GSP85,https://sgma.water.ca.gov/portal/gsp/preview/85
+California,,5-022.03 TURLOCK,Groundwater Basin,CA-GSP110,https://sgma.water.ca.gov/portal/gsp/preview/110
+California,,5-022.10 PLEASANT VALLEY,Groundwater Basin,CA-GSP145,https://sgma.water.ca.gov/portal/gsp/preview/145
+California,,5-022.15 TRACY,Groundwater Basin,CA-GSP122,https://sgma.water.ca.gov/portal/gsp/preview/122
+California,,5-022.16 COSUMNES,Groundwater Basin,CA-GSP106,https://sgma.water.ca.gov/portal/gsp/preview/106
+California,,5-022.18 WHITE WOLF,Groundwater Basin,CA-GSP123,https://sgma.water.ca.gov/portal/gsp/preview/123
+California,,5-022.19 EAST CONTRA COSTA,Groundwater Basin,CA-GSP120,https://sgma.water.ca.gov/portal/gsp/preview/120
+California,,7-021.04 SAN GORGONIO PASS,Groundwater Basin,CA-GSP121,https://sgma.water.ca.gov/portal/gsp/preview/121
+California,,8-002.07 YUCAIPA,Groundwater Basin,CA-GSP104,https://sgma.water.ca.gov/portal/gsp/preview/104
+California,,8-002.09 TEMESCAL,Groundwater Basin,CA-GSP81,https://sgma.water.ca.gov/portal/gsp/preview/81
+California,,8-004.01 ELSINORE VALLEY,Groundwater Basin,CA-GSP119,https://sgma.water.ca.gov/portal/gsp/preview/119
+California,,8-004.02 BEDFORD-COLDWATER,Groundwater Basin,CA-GSP93,https://sgma.water.ca.gov/portal/gsp/preview/93
+California,,8-005 SAN JACINTO,Groundwater Basin,CA-GSP71,https://sgma.water.ca.gov/portal/gsp/preview/71
+California,,8-009 BEAR VALLEY,Groundwater Basin,CA-GSP138,https://sgma.water.ca.gov/portal/gsp/preview/138
+California,,9-007.01 UPPER SAN LUIS REY VALLEY,Groundwater Basin,CA-GSP76,https://sgma.water.ca.gov/portal/gsp/preview/76
+California,,9-010 SAN PASQUAL VALLEY,Groundwater Basin,CA-GSP75,https://sgma.water.ca.gov/portal/gsp/preview/75
+New Mexico,,Animas Valley,Declared Groundwater Basin,NM-DB1,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Bluewater,Declared Groundwater Basin,NM-DB2,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Canadian River,Declared Groundwater Basin,NM-DB3,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Capitan,Declared Groundwater Basin,NM-DB4,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Carlsbad,Declared Groundwater Basin,NM-DB5,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Causey-Lingo,Declared Groundwater Basin,NM-DB6,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Clayton,Declared Groundwater Basin,NM-DB7,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Cloverdale,Declared Groundwater Basin,NM-DB8,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Curry County,Declared Groundwater Basin,NM-DB9,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Estancia,Declared Groundwater Basin,NM-DB10,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Fort Sumner,Declared Groundwater Basin,NM-DB11,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Gallup,Declared Groundwater Basin,NM-DB12,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Gila-San Francisco,Declared Groundwater Basin,NM-DB13,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Hachita,Declared Groundwater Basin,NM-DB14,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Hondo,Declared Groundwater Basin,NM-DB15,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Hot Springs,Declared Groundwater Basin,NM-DB16,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Hueco,Declared Groundwater Basin,NM-DB17,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Jal,Declared Groundwater Basin,NM-DB18,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Las Animas Creek Underground Water Basin,Declared Groundwater Basin,NM-DB19,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Lea County,Declared Groundwater Basin,NM-DB20,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Lordsburg,Declared Groundwater Basin,NM-DB21,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Lower Rio Grande,Declared Groundwater Basin,NM-DB22,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Mimbres Valley,Declared Groundwater Basin,NM-DB23,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Mount Riley,Declared Groundwater Basin,NM-DB24,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Nutt-Hockett Underground Water Basin,Declared Groundwater Basin,NM-DB25,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Penasco,Declared Groundwater Basin,NM-DB26,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Playas,Declared Groundwater Basin,NM-DB27,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Portales,Declared Groundwater Basin,NM-DB28,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Rio Grande,Declared Groundwater Basin,NM-DB29,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Roswell,Declared Groundwater Basin,NM-DB30,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Salt,Declared Groundwater Basin,NM-DB31,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,San Juan,Declared Groundwater Basin,NM-DB32,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Sandia,Declared Groundwater Basin,NM-DB33,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,San Simon Underground Water Basin,Declared Groundwater Basin,NM-DB34,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Tucumcari,Declared Groundwater Basin,NM-DB35,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Tularosa,Declared Groundwater Basin,NM-DB36,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Upper Pecos,Declared Groundwater Basin,NM-DB37,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Virden Valley,Declared Groundwater Basin,NM-DB38,https://www.ose.nm.gov/Orders/orders.php#groundwater
+New Mexico,,Yaqui,Declared Groundwater Basin,NM-DB39,https://www.ose.nm.gov/Orders/orders.php#groundwater
+Nevada,,Pueblo Valley,Groundwater Basin,NV-GWB001,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=001
+Nevada,,Continental Lake Valley,Groundwater Basin,NV-GWB002,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=002
+Nevada,,Gridley Lake Valley,Groundwater Basin,NV-GWB003,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=003
+Nevada,,Virgin Valley,Groundwater Basin,NV-GWB004,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=004
+Nevada,,Sage Hen Valley,Groundwater Basin,NV-GWB005,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=005
+Nevada,,Guano Valley,Groundwater Basin,NV-GWB006,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=006
+Nevada,,Swan Lake Valley,Groundwater Basin,NV-GWB007,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=007
+Nevada,,Massacre Lake Valley,Groundwater Basin,NV-GWB008,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=008
+Nevada,,Long Valley,Groundwater Basin,NV-GWB009,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=009
+Nevada,,Macy Flat,Groundwater Basin,NV-GWB010,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=010
+Nevada,,Coleman Valley,Groundwater Basin,NV-GWB011,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=011
+Nevada,,Mosquito Valley,Groundwater Basin,NV-GWB012,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=012
+Nevada,,Warner Valley,Groundwater Basin,NV-GWB013,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=013
+Nevada,,Surprise Valley,Groundwater Basin,NV-GWB014,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=014
+Nevada,,Boulder Valley,Groundwater Basin,NV-GWB015,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=015
+Nevada,,Duck Lake Valley,Groundwater Basin,NV-GWB016,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=016
+Nevada,,Pilgrim Flat,Groundwater Basin,NV-GWB017,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=017
+Nevada,,Painter Flat,Groundwater Basin,NV-GWB018,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=018
+Nevada,,Dry Valley - 019,Groundwater Basin,NV-GWB019,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=019
+Nevada,,Sano Valley,Groundwater Basin,NV-GWB020,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=020
+Nevada,,Smoke Creek Desert,Groundwater Basin,NV-GWB021,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=021
+Nevada,,San Emidio Desert,Groundwater Basin,NV-GWB022,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=022
+Nevada,,Granite Basin,Groundwater Basin,NV-GWB023,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=023
+Nevada,,Hualapai Flat,Groundwater Basin,NV-GWB024,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=024
+Nevada,,High Rock Lake Valley,Groundwater Basin,NV-GWB025,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=025
+Nevada,,Mud Meadow,Groundwater Basin,NV-GWB026,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=026
+Nevada,,Summit Lake Valley,Groundwater Basin,NV-GWB027,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=027
+Nevada,,Black Rock Desert,Groundwater Basin,NV-GWB028,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=028
+Nevada,,Pine Forest Valley,Groundwater Basin,NV-GWB029,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=029
+Nevada,,Kings River Valley-Rio King Sub-Area,Groundwater Basin,NV-GWB030A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=030A
+Nevada,,Kings River Valley-Sod House Sub-Area,Groundwater Basin,NV-GWB030B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=030B
+Nevada,,Desert Valley,Groundwater Basin,NV-GWB031,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=031
+Nevada,,Silver State Valley,Groundwater Basin,NV-GWB032,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=032
+Nevada,,Quinn River Valley-Orovada Sub-Area,Groundwater Basin,NV-GWB033A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=033A
+Nevada,,Quinn River Valley-McDermitt Sub-Area,Groundwater Basin,NV-GWB033B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=033B
+Nevada,,Little Owyhee River Area,Groundwater Basin,NV-GWB034,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=034
+Nevada,,South Fork Owyhee River Area,Groundwater Basin,NV-GWB035,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=035
+Nevada,,Independence Valley,Groundwater Basin,NV-GWB036,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=036
+Nevada,,Owyhee River Area,Groundwater Basin,NV-GWB037,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=037
+Nevada,,Bruneau River Area,Groundwater Basin,NV-GWB038,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=038
+Nevada,,Jarbidge River Area,Groundwater Basin,NV-GWB039,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=039
+Nevada,,Salmon Creek Area,Groundwater Basin,NV-GWB040,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=040
+Nevada,,Goose Creek Area,Groundwater Basin,NV-GWB041,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=041
+Nevada,,Marys River Area,Groundwater Basin,NV-GWB042,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=042
+Nevada,,Starr Valley,Groundwater Basin,NV-GWB043,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=043
+Nevada,,North Fork Area,Groundwater Basin,NV-GWB044,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=044
+Nevada,,Lamoille Valley,Groundwater Basin,NV-GWB045,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=045
+Nevada,,South Fork Area,Groundwater Basin,NV-GWB046,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=046
+Nevada,,Huntington Valley,Groundwater Basin,NV-GWB047,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=047
+Nevada,,Dixie Creek Area-Tenmile Creek Area,Groundwater Basin,NV-GWB048,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=048
+Nevada,,Elko Segment,Groundwater Basin,NV-GWB049,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=049
+Nevada,,Susie Creek Area,Groundwater Basin,NV-GWB050,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=050
+Nevada,,Maggie Creek Area,Groundwater Basin,NV-GWB051,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=051
+Nevada,,Marys Creek Area,Groundwater Basin,NV-GWB052,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=052
+Nevada,,Pine Valley,Groundwater Basin,NV-GWB053,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=053
+Nevada,,Crescent Valley,Groundwater Basin,NV-GWB054,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=054
+Nevada,,Carico Lake Valley,Groundwater Basin,NV-GWB055,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=055
+Nevada,,Upper Reese River Valley,Groundwater Basin,NV-GWB056,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=056
+Nevada,,Antelope Valley - 057,Groundwater Basin,NV-GWB057,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=057
+Nevada,,Middle Reese River Valley,Groundwater Basin,NV-GWB058,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=058
+Nevada,,Lower Reese River Valley,Groundwater Basin,NV-GWB059,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=059
+Nevada,,Whirlwind Valley,Groundwater Basin,NV-GWB060,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=060
+Nevada,,Boulder Flat,Groundwater Basin,NV-GWB061,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=061
+Nevada,,Rock Creek Valley,Groundwater Basin,NV-GWB062,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=062
+Nevada,,Willow Creek,Groundwater Basin,NV-GWB063,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=063
+Nevada,,Clovers Area,Groundwater Basin,NV-GWB064,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=064
+Nevada,,Pumpernickel Valley,Groundwater Basin,NV-GWB065,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=065
+Nevada,,Kelley Creek Valley,Groundwater Basin,NV-GWB066,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=066
+Nevada,,Little Humboldt Valley,Groundwater Basin,NV-GWB067,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=067
+Nevada,,Hardscrabble Area,Groundwater Basin,NV-GWB068,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=068
+Nevada,,Paradise Valley,Groundwater Basin,NV-GWB069,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=069
+Nevada,,Winnemucca Segment,Groundwater Basin,NV-GWB070,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=070
+Nevada,,Grass Valley - 071,Groundwater Basin,NV-GWB071,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=071
+Nevada,,Imlay Area,Groundwater Basin,NV-GWB072,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=072
+Nevada,,Lovelock Valley,Groundwater Basin,NV-GWB073,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=073
+Nevada,,Lovelock Valley-Oreana Sub-Area,Groundwater Basin,NV-GWB073A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=073A
+Nevada,,White Plains,Groundwater Basin,NV-GWB074,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=074
+Nevada,,Brady Hot Springs Area,Groundwater Basin,NV-GWB075,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=075
+Nevada,,Fernley Area,Groundwater Basin,NV-GWB076,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=076
+Nevada,,Fireball Valley,Groundwater Basin,NV-GWB077,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=077
+Nevada,,Granite Springs Valley,Groundwater Basin,NV-GWB078,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=078
+Nevada,,Kumiva Valley,Groundwater Basin,NV-GWB079,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=079
+Nevada,,Winnemucca Lake Valley,Groundwater Basin,NV-GWB080,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=080
+Nevada,,Pyramid Lake Valley,Groundwater Basin,NV-GWB081,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=081
+Nevada,,Dodge Flat,Groundwater Basin,NV-GWB082,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=082
+Nevada,,Tracy Segment,Groundwater Basin,NV-GWB083,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=083
+Nevada,,Warm Springs Valley,Groundwater Basin,NV-GWB084,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=084
+Nevada,,Spanish Springs Valley,Groundwater Basin,NV-GWB085,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=085
+Nevada,,Sun Valley,Groundwater Basin,NV-GWB086,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=086
+Nevada,,Truckee Meadows,Groundwater Basin,NV-GWB087,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=087
+Nevada,,Pleasant Valley - 088,Groundwater Basin,NV-GWB088,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=088
+Nevada,,Washoe Valley,Groundwater Basin,NV-GWB089,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=089
+Nevada,,Lake Tahoe Basin,Groundwater Basin,NV-GWB090,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=090
+Nevada,,Truckee Canyon Segment,Groundwater Basin,NV-GWB091,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=091
+Nevada,,Lemmon Valley-Western Part,Groundwater Basin,NV-GWB092A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=092A
+Nevada,,Lemmon Valley-Eastern Part,Groundwater Basin,NV-GWB092B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=092B
+Nevada,,Antelope Valley - 093,Groundwater Basin,NV-GWB093,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=093
+Nevada,,Bedell Flat,Groundwater Basin,NV-GWB094,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=094
+Nevada,,Dry Valley - 095,Groundwater Basin,NV-GWB095,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=095
+Nevada,,Newcomb Lake Valley,Groundwater Basin,NV-GWB096,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=096
+Nevada,,Honey Lake Valley,Groundwater Basin,NV-GWB097,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=097
+Nevada,,Skedaddle Creek Valley,Groundwater Basin,NV-GWB098,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=098
+Nevada,,Red Rock Valley,Groundwater Basin,NV-GWB099,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=099
+Nevada,,Cold Springs Valley,Groundwater Basin,NV-GWB100,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=100
+Nevada,,Cold Springs Valley-Long Valley,Groundwater Basin,NV-GWB100A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=100A
+Nevada,,Carson Desert,Groundwater Basin,NV-GWB101,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=101
+Nevada,,Carson Desert-Parkard Valley,Groundwater Basin,NV-GWB101A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=101A
+Nevada,,Churchill Valley,Groundwater Basin,NV-GWB102,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=102
+Nevada,,Dayton Valley,Groundwater Basin,NV-GWB103,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=103
+Nevada,,Eagle Valley - 104,Groundwater Basin,NV-GWB104,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=104
+Nevada,,Carson Valley,Groundwater Basin,NV-GWB105,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=105
+Nevada,,Antelope Valley-106,Groundwater Basin,NV-GWB106,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=106
+Nevada,,Smith Valley,Groundwater Basin,NV-GWB107,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=107
+Nevada,,Mason Valley,Groundwater Basin,NV-GWB108,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=108
+Nevada,,East Walker Area,Groundwater Basin,NV-GWB109,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=109
+Nevada,,Walker Lake Valley-Schurz Sub-Area,Groundwater Basin,NV-GWB110A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=110A
+Nevada,,Walker Lake Valley-Lake Sub-Area,Groundwater Basin,NV-GWB110B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=110B
+Nevada,,Walker Lake Valley-Whiskey Flat-Hawthorne Sub-Area,Groundwater Basin,NV-GWB110C,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=110C
+Nevada,,Alkali Valley-Northern Part,Groundwater Basin,NV-GWB111A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=111A
+Nevada,,Alkali Valley-Southern Part,Groundwater Basin,NV-GWB111B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=111B
+Nevada,,Mono Valley,Groundwater Basin,NV-GWB112,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=112
+Nevada,,Huntoon Valley,Groundwater Basin,NV-GWB113,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=113
+Nevada,,Teels Marsh Valley,Groundwater Basin,NV-GWB114,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=114
+Nevada,,Adobe Valley,Groundwater Basin,NV-GWB115,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=115
+Nevada,,Queen Valley,Groundwater Basin,NV-GWB116,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=116
+Nevada,,Fish Lake Valley,Groundwater Basin,NV-GWB117,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=117
+Nevada,,Columbus Salt Marsh Valley,Groundwater Basin,NV-GWB118,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=118
+Nevada,,Rhodes Salt Marsh Valley,Groundwater Basin,NV-GWB119,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=119
+Nevada,,Garfield Flat,Groundwater Basin,NV-GWB120,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=120
+Nevada,,Soda Springs Valley-Eastern Part,Groundwater Basin,NV-GWB121A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=121A
+Nevada,,Soda Springs Valley-Western Part,Groundwater Basin,NV-GWB121B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=121B
+Nevada,,Gabbs Valley,Groundwater Basin,NV-GWB122,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=122
+Nevada,,Rawhide Flats,Groundwater Basin,NV-GWB123,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=123
+Nevada,,Fairview Valley,Groundwater Basin,NV-GWB124,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=124
+Nevada,,Stingaree Valley,Groundwater Basin,NV-GWB125,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=125
+Nevada,,Cowkick Valley,Groundwater Basin,NV-GWB126,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=126
+Nevada,,Eastgate Valley Area,Groundwater Basin,NV-GWB127,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=127
+Nevada,,Dixie Valley,Groundwater Basin,NV-GWB128,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=128
+Nevada,,Buena Vista Valley,Groundwater Basin,NV-GWB129,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=129
+Nevada,,Pleasant Valley - 130,Groundwater Basin,NV-GWB130,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=130
+Nevada,,Buffalo Valley,Groundwater Basin,NV-GWB131,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=131
+Nevada,,Jersey Valley,Groundwater Basin,NV-GWB132,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=132
+Nevada,,Edwards Creek Valley,Groundwater Basin,NV-GWB133,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=133
+Nevada,,Smith Creek,Groundwater Basin,NV-GWB134,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=134
+Nevada,,Ione Valley,Groundwater Basin,NV-GWB135,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=135
+Nevada,,Monte Cristo Valley,Groundwater Basin,NV-GWB136,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=136
+Nevada,,Big Smoky Valley-Tonopah Flat,Groundwater Basin,NV-GWB137A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=137A
+Nevada,,Big Smoky Valley-Northern Part,Groundwater Basin,NV-GWB137B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=137B
+Nevada,,Grass Valley  - 138,Groundwater Basin,NV-GWB138,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=138
+Nevada,,Kobeh Valley,Groundwater Basin,NV-GWB139,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=139
+Nevada,,Monitor Valley-Northern Part,Groundwater Basin,NV-GWB140A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=140A
+Nevada,,Monitor Valley-Southern Part,Groundwater Basin,NV-GWB140B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=140B
+Nevada,,Ralston Valley,Groundwater Basin,NV-GWB141,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=141
+Nevada,,Alkali Spring Valley,Groundwater Basin,NV-GWB142,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=142
+Nevada,,Clayton Valley,Groundwater Basin,NV-GWB143,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=143
+Nevada,,Lida Valley,Groundwater Basin,NV-GWB144,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=144
+Nevada,,Stonewall Flat,Groundwater Basin,NV-GWB145,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=145
+Nevada,,Sarcobatus Flat,Groundwater Basin,NV-GWB146,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=146
+Nevada,,Gold Flat,Groundwater Basin,NV-GWB147,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=147
+Nevada,,Cactus Flat,Groundwater Basin,NV-GWB148,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=148
+Nevada,,Stone Cabin Valley,Groundwater Basin,NV-GWB149,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=149
+Nevada,,Little Fish Lake Valley,Groundwater Basin,NV-GWB150,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=150
+Nevada,,Antelope Valley - 151,Groundwater Basin,NV-GWB151,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=151
+Nevada,,Stevens Basin,Groundwater Basin,NV-GWB152,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=152
+Nevada,,Diamond Valley,Groundwater Basin,NV-GWB153,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=153
+Nevada,,Newark Valley,Groundwater Basin,NV-GWB154,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=154
+Nevada,,Little Smoky Valley-Northern Part,Groundwater Basin,NV-GWB155A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=155A
+Nevada,,Little Smoky Valley-Central Part,Groundwater Basin,NV-GWB155B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=155B
+Nevada,,Little Smoky Valley-Southern Part,Groundwater Basin,NV-GWB155C,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=155C
+Nevada,,Hot Creek,Groundwater Basin,NV-GWB156,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=156
+Nevada,,Kawich Valley,Groundwater Basin,NV-GWB157,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=157
+Nevada,,Emigrant Valley-Groom Lake Valley,Groundwater Basin,NV-GWB158A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=158A
+Nevada,,Emigrant Valley-Papoose Valley,Groundwater Basin,NV-GWB158B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=158B
+Nevada,,Yucca Flat,Groundwater Basin,NV-GWB159,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=159
+Nevada,,Frenchman Flat,Groundwater Basin,NV-GWB160,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=160
+Nevada,,Indian Springs Valley,Groundwater Basin,NV-GWB161,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=161
+Nevada,,Pahrump Valley,Groundwater Basin,NV-GWB162,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=162
+Nevada,,Mesquite Valley (Sandy Valley),Groundwater Basin,NV-GWB163,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=163
+Nevada,,Ivanpah Valley-Northern Part,Groundwater Basin,NV-GWB164A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=164A
+Nevada,,Ivanpah Valley-Southern Part,Groundwater Basin,NV-GWB164B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=164B
+Nevada,,Jean Lake Valley,Groundwater Basin,NV-GWB165,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=165
+Nevada,,Hidden Valley - 166,Groundwater Basin,NV-GWB166,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=166
+Nevada,,Eldorado Valley,Groundwater Basin,NV-GWB167,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=167
+Nevada,,Three Lakes Valley-Northern Part,Groundwater Basin,NV-GWB168,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=168
+Nevada,,Tikapoo Valley-Northern Part,Groundwater Basin,NV-GWB169A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=169A
+Nevada,,Tikapoo Valley-Southern Part,Groundwater Basin,NV-GWB169B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=169B
+Nevada,,Penoyer Valley (Sand Spring Valley),Groundwater Basin,NV-GWB170,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=170
+Nevada,,Coal Valley,Groundwater Basin,NV-GWB171,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=171
+Nevada,,Garden Valley,Groundwater Basin,NV-GWB172,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=172
+Nevada,,Railroad Valley-Southern Part,Groundwater Basin,NV-GWB173A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=173A
+Nevada,,Railroad Valley-Northern Part,Groundwater Basin,NV-GWB173B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=173B
+Nevada,,Jakes Valley,Groundwater Basin,NV-GWB174,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=174
+Nevada,,Long Valley Central,Groundwater Basin,NV-GWB175,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=175
+Nevada,,Ruby Valley,Groundwater Basin,NV-GWB176,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=176
+Nevada,,Clover Valley - 177,Groundwater Basin,NV-GWB177,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=177
+Nevada,,Butte Valley-Northern Part,Groundwater Basin,NV-GWB178A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=178A
+Nevada,,Butte Valley-Southern Part,Groundwater Basin,NV-GWB178B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=178B
+Nevada,,Steptoe Valley,Groundwater Basin,NV-GWB179,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=179
+Nevada,,Cave Valley,Groundwater Basin,NV-GWB180,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=180
+Nevada,,Dry Lake Valley,Groundwater Basin,NV-GWB181,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=181
+Nevada,,Delamar Valley,Groundwater Basin,NV-GWB182,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=182
+Nevada,,Lake Valley,Groundwater Basin,NV-GWB183,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=183
+Nevada,,Spring Valley - 184,Groundwater Basin,NV-GWB184,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=184
+Nevada,,Tippett Valley,Groundwater Basin,NV-GWB185,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=185
+Nevada,,Antelope Valley-Southern Part,Groundwater Basin,NV-GWB186A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=186A
+Nevada,,Antelope Valley-Northern Part,Groundwater Basin,NV-GWB186B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=186B
+Nevada,,Goshute Valley,Groundwater Basin,NV-GWB187,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=187
+Nevada,,Independence Valley (Pequop Valley),Groundwater Basin,NV-GWB188,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=188
+Nevada,,Thousand Springs Valley- Herrill Siding-Brush Creek Area,Groundwater Basin,NV-GWB189A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=189A
+Nevada,,Thousand Springs Valley- Toano-Rock Spring Area,Groundwater Basin,NV-GWB189B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=189B
+Nevada,,Thousand Springs Valley- Rocky Butte Area,Groundwater Basin,NV-GWB189C,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=189C
+Nevada,,Thousand Springs Valley- Montello-Crittenden Creek Area,Groundwater Basin,NV-GWB189D,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=189D
+Nevada,,Grouse Creek Valley,Groundwater Basin,NV-GWB190,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=190
+Nevada,,Pilot Creek Valley,Groundwater Basin,NV-GWB191,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=191
+Nevada,,Great Salt Lake Desert,Groundwater Basin,NV-GWB192,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=192
+Nevada,,Deep Creek Valley,Groundwater Basin,NV-GWB193,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=193
+Nevada,,Pleasant Valley - 194,Groundwater Basin,NV-GWB194,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=194
+Nevada,,Snake Valley,Groundwater Basin,NV-GWB195,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=195
+Nevada,,Hamlin,Groundwater Basin,NV-GWB196,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=196
+Nevada,,Escalante Desert,Groundwater Basin,NV-GWB197,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=197
+Nevada,,Dry Valley - 198,Groundwater Basin,NV-GWB198,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=198
+Nevada,,Rose Valley,Groundwater Basin,NV-GWB199,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=199
+Nevada,,Eagle Valley - 200,Groundwater Basin,NV-GWB200,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=200
+Nevada,,Spring Valley - 201,Groundwater Basin,NV-GWB201,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=201
+Nevada,,Patterson Valley,Groundwater Basin,NV-GWB202,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=202
+Nevada,,Panaca Valley,Groundwater Basin,NV-GWB203,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=203
+Nevada,,Clover Valley - 204,Groundwater Basin,NV-GWB204,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=204
+Nevada,,Lower Meadow Valley Wash,Groundwater Basin,NV-GWB205,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=205
+Nevada,,Kane Springs Valley,Groundwater Basin,NV-GWB206,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=206
+Nevada,,White River Valley,Groundwater Basin,NV-GWB207,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=207
+Nevada,,Pahroc Valley,Groundwater Basin,NV-GWB208,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=208
+Nevada,,Pahranagat Valley,Groundwater Basin,NV-GWB209,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=209
+Nevada,,Coyote Springs Valley,Groundwater Basin,NV-GWB210,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=210
+Nevada,,Three Lakes Valley-Southern Part,Groundwater Basin,NV-GWB211,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=211
+Nevada,,Las Vegas Valley,Groundwater Basin,NV-GWB212,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=212
+Nevada,,ado River Valley,Groundwater Basin,NV-GWB213,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=213
+Nevada,,Piute Valley,Groundwater Basin,NV-GWB214,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=214
+Nevada,,Black Mountains Area,Groundwater Basin,NV-GWB215,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=215
+Nevada,,Garnet Valley,Groundwater Basin,NV-GWB216,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=216
+Nevada,,Hidden Valley - 217,Groundwater Basin,NV-GWB217,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=217
+Nevada,,California Wash,Groundwater Basin,NV-GWB218,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=218
+Nevada,,Muddy River Springs Area,Groundwater Basin,NV-GWB219,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=219
+Nevada,,Lower Moapa Valley,Groundwater Basin,NV-GWB220,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=220
+Nevada,,Tule Desert,Groundwater Basin,NV-GWB221,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=221
+Nevada,,Virgin River Valley,Groundwater Basin,NV-GWB222,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=222
+Nevada,,Gold Butte Area,Groundwater Basin,NV-GWB223,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=223
+Nevada,,Greasewood Area,Groundwater Basin,NV-GWB224,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=224
+Nevada,,Mercury Valley,Groundwater Basin,NV-GWB225,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=225
+Nevada,,Rock Valley,Groundwater Basin,NV-GWB226,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=226
+Nevada,,Fortymile Canyon-Jackass Flats,Groundwater Basin,NV-GWB227A,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=227A
+Nevada,,Fortymile Canyon-Buckboard Mesa,Groundwater Basin,NV-GWB227B,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=227B
+Nevada,,Oasis Valley,Groundwater Basin,NV-GWB228,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=228
+Nevada,,Crater Flat,Groundwater Basin,NV-GWB229,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=229
+Nevada,,Amargosa Desert,Groundwater Basin,NV-GWB230,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=230
+Nevada,,Grapevine Canyon,Groundwater Basin,NV-GWB231,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=231
+Nevada,,Oriental Wash,Groundwater Basin,NV-GWB232,https://tools.water.nv.gov/DisplayHydrographicGeneralReport.aspx?basin=232
+Nevada,,,state,NV-GWB32000,
+Texas,,Bandera County River,Authority & Groundwater District,TX-GWCD1,
+Texas,,Barton Springs/Edwards,Aquifer Conservation District,TX-GWCD2,
+Texas,,Bee,Groundwater Conservation District,TX-GWCD3,
+Texas,,Blanco Pedernales,Groundwater Conservation District,TX-GWCD4,
+Texas,,Bluebonnet,Groundwater Conservation District,TX-GWCD5,
+Texas,,Brazoria County,Groundwater Conservation District,TX-GWCD6,
+Texas,,Brazos Valley,Groundwater Conservation District,TX-GWCD7,
+Texas,,Brewster County,Groundwater Conservation District,TX-GWCD8,
+Texas,,Brush Country,Groundwater Conservation District,TX-GWCD9,
+Texas,,Calhoun County,Groundwater Conservation District,TX-GWCD10,
+Texas,,Central Texas,Groundwater Conservation District,TX-GWCD11,
+Texas,,Clear Fork,Groundwater Conservation District,TX-GWCD12,
+Texas,,Clearwater,Underground Water Conservation District,TX-GWCD13,
+Texas,,Coastal Bend,Groundwater Conservation District,TX-GWCD14,
+Texas,,Coastal Plains,Groundwater Conservation District,TX-GWCD15,
+Texas,,Coke County,Underground Water Conservation District,TX-GWCD16,
+Texas,,Colorado County,Groundwater Conservation District,TX-GWCD17,
+Texas,,Comal Trinity,Groundwater Conservation District,TX-GWCD18,
+Texas,,Corpus Christi,ASRConservation District,TX-GWCD19,
+Texas,,Cow Creek,Groundwater Conservation District,TX-GWCD20,
+Texas,,Crockett County,Groundwater Conservation District,TX-GWCD21,
+Texas,,Culberson County,Groundwater Conservation District,TX-GWCD22,
+Texas,,Duval County,Groundwater Conservation District,TX-GWCD23,
+Texas,,Evergreen,Underground Water Conservation District,TX-GWCD24,
+Texas,,Fayette County,Groundwater Conservation District,TX-GWCD25,
+Texas,,Garza County,Underground Water Conservation District,TX-GWCD26,
+Texas,,Gateway,Groundwater Conservation District,TX-GWCD27,
+Texas,,Glasscock,Groundwater Conservation District,TX-GWCD28,
+Texas,,Goliad County,Groundwater Conservation District,TX-GWCD29,
+Texas,,Gonzales County,Underground Water Conservation District,TX-GWCD30,
+Texas,,Guadalupe County,Groundwater Conservation District,TX-GWCD31,
+Texas,,Hays Trinity,Groundwater Conservation District,TX-GWCD32,
+Texas,,Headwaters,Groundwater Conservation District,TX-GWCD33,
+Texas,,Hemphill County,Underground Water Conservation District,TX-GWCD34,
+Texas,,Hickory,Underground Water Conservation District,TX-GWCD35,
+Texas,,High Plains,Underground Water Conservation District,TX-GWCD36,
+Texas,,Hill Country,Underground Water Conservation District,TX-GWCD37,
+Texas,,Hudspeth County,Underground Water Conservation District,TX-GWCD38,
+Texas,,Irion County,WConservation District,TX-GWCD39,
+Texas,,Jeff Davis County,Underground Water Conservation District,TX-GWCD40,
+Texas,,Kenedy County,Groundwater Conservation District,TX-GWCD41,
+Texas,,Kimble County,Groundwater Conservation District,TX-GWCD42,
+Texas,,Kinney County,Groundwater Conservation District,TX-GWCD43,
+Texas,,Lipan Kickapoo,WConservation District,TX-GWCD44,
+Texas,,Live Oak,Underground Water Conservation District,TX-GWCD45,
+Texas,,Llano Estacado,Underground Water Conservation District,TX-GWCD46,
+Texas,,Lone Star,Groundwater Conservation District,TX-GWCD47,
+Texas,,Lone Wolf,Groundwater Conservation District,TX-GWCD48,
+Texas,,Lost Pines,Groundwater Conservation District,TX-GWCD49,
+Texas,,Lower Trinity,Groundwater Conservation District,TX-GWCD50,
+Texas,,McMullen,Groundwater Conservation District,TX-GWCD51,
+Texas,,Medina County,Groundwater Conservation District,TX-GWCD52,
+Texas,,Menard County,UWD,TX-GWCD53,
+Texas,,Mesa,Underground Water Conservation District,TX-GWCD54,
+Texas,,Mesquite,Groundwater Conservation District,TX-GWCD55,
+Texas,,Mid East Texas,Groundwater Conservation District,TX-GWCD56,
+Texas,,Middle Pecos,Groundwater Conservation District,TX-GWCD57,
+Texas,,Middle Trinity,Groundwater Conservation District,TX-GWCD58,
+Texas,,Neches & Trinity Valleys,Groundwater Conservation District,TX-GWCD59,
+Texas,,North Plains,Groundwater Conservation District,TX-GWCD60,
+Texas,,North Texas,Groundwater Conservation District,TX-GWCD61,
+Texas,,Northern,Trinity Groundwater Conservation District,TX-GWCD62,
+Texas,,Panhandle,Groundwater Conservation District,TX-GWCD63,
+Texas,,Panola County,Groundwater Conservation District,TX-GWCD64,
+Texas,,Pecan Valley,Groundwater Conservation District,TX-GWCD65,
+Texas,,Permian Basin,Underground Water Conservation District,TX-GWCD66,
+Texas,,Pineywoods,Groundwater Conservation District,TX-GWCD67,
+Texas,,Plateau,UWC and Supply District,TX-GWCD68,
+Texas,,Plum Creek,Conservation District,TX-GWCD69,
+Texas,,Post Oak Savannah,Groundwater Conservation District,TX-GWCD70,
+Texas,,Prairielands,Groundwater Conservation District,TX-GWCD71,
+Texas,,Presidio County,Underground Water Conservation District,TX-GWCD72,
+Texas,,Real Edwards,C and R District,TX-GWCD73,
+Texas,,Red River,Groundwater Conservation District,TX-GWCD74,
+Texas,,Red Sands,Groundwater Conservation District,TX-GWCD75,
+Texas,,Reeves County,Groundwater Conservation District,TX-GWCD76,
+Texas,,Refugio,Groundwater Conservation District,TX-GWCD77,
+Texas,,Rolling Plains,Groundwater Conservation District,TX-GWCD78,
+Texas,,Rusk County,Groundwater Conservation District,TX-GWCD79,
+Texas,,San Patricio County,Groundwater Conservation District,TX-GWCD80,
+Texas,,Sandy Land,Underground Water Conservation District,TX-GWCD81,
+Texas,,Santa Rita,Underground Water Conservation District,TX-GWCD82,
+Texas,,Saratoga,Underground Water Conservation District,TX-GWCD83,
+Texas,,South Plains,Underground Water Conservation District,TX-GWCD84,
+Texas,,Southeast Texas,Groundwater Conservation District,TX-GWCD85,
+Texas,,Southern Trinity,Groundwater Conservation District,TX-GWCD86,
+Texas,,Southwestern Travis County,Groundwater Conservation District,TX-GWCD87,
+Texas,,Starr County,Groundwater Conservation District,TX-GWCD88,
+Texas,,Sterling County,Underground Water Conservation District,TX-GWCD89,
+Texas,,Sutton County,Underground Water Conservation District,TX-GWCD90,
+Texas,,Terrell County,Groundwater Conservation District,TX-GWCD91,
+Texas,,Texana,Groundwater Conservation District,TX-GWCD92,
+Texas,,Trinity Glen Rose,Groundwater Conservation District,TX-GWCD93,
+Texas,,Upper Trinity,Groundwater Conservation District,TX-GWCD94,
+Texas,,Uvalde County,Underground Water Conservation District,TX-GWCD95,
+Texas,,Victoria County,Groundwater Conservation District,TX-GWCD96,
+Texas,,Wes Tex,Groundwater Conservation District,TX-GWCD97,
+Texas,,Wintergarden,Groundwater Conservation District,TX-GWCD98,
+Utah,,Western Moab Vicinity,Water Rights Area,UT-WRA01,https://waterrights.utah.gov/wrinfo/policy/wrareas/area01.asp
+Utah,,Moab Vicinity,Water Rights Area,UT-WRA05,https://waterrights.utah.gov/wrinfo/policy/wrareas/area05.asp
+Utah,,San Juan River,Water Rights Area,UT-WRA09,https://waterrights.utah.gov/wrinfo/policy/wrareas/area09.asp
+Utah,,Snake River Tributaries,Water Rights Area,UT-WRA11,https://waterrights.utah.gov/wrinfo/policy/wrareas/area11.asp
+Utah,,Great Salt Lake Desert,Water Rights Area,UT-WRA13,https://waterrights.utah.gov/wrinfo/policy/wrareas/area13.asp
+Utah,,Pine Valley,Water Rights Area,UT-WRA14,https://waterrights.utah.gov/wrinfo/policy/wrareas/area14.asp
+Utah,,Tooele And Rush Valleys,Water Rights Area,UT-WRA15,https://waterrights.utah.gov/wrinfo/policy/wrareas/area15.asp
+Utah,,"Southern Great Salt Lake Desert, Skull Valley, And Dugway Valley",Water Rights Area,UT-WRA16,https://waterrights.utah.gov/wrinfo/policy/wrareas/area16.asp
+Utah,,Deep Creek,Water Rights Area,UT-WRA17,https://waterrights.utah.gov/wrinfo/policy/wrareas/area17.asp
+Utah,,Snake Valley,Water Rights Area,UT-WRA18,https://waterrights.utah.gov/wrinfo/policy/wrareas/area18.asp
+Utah,,Hamlin Valley,Water Rights Area,UT-WRA19,https://waterrights.utah.gov/wrinfo/policy/wrareas/area19.asp
+Utah,,Upper Bear River,Water Rights Area,UT-WRA21,https://waterrights.utah.gov/wrinfo/policy/wrareas/area21.asp
+Utah,,Bear River-Rich County,Water Rights Area,UT-WRA23,https://waterrights.utah.gov/wrinfo/policy/wrareas/area23.asp
+Utah,,Bear River-Cache Valley,Water Rights Area,UT-WRA25,https://waterrights.utah.gov/wrinfo/policy/wrareas/area25.asp
+Utah,,Bear River-Box Elder County,Water Rights Area,UT-WRA29,https://waterrights.utah.gov/wrinfo/policy/wrareas/area29.asp
+Utah,,Davis County,Water Rights Area,UT-WRA31,https://waterrights.utah.gov/wrinfo/policy/wrareas/area31.asp
+Utah,,Weber And Ogden Rivers,Water Rights Area,UT-WRA35,https://waterrights.utah.gov/wrinfo/policy/wrareas/area35.asp
+Utah,,North Slope Of The Uinta Mountains,Water Rights Area,UT-WRA41,https://waterrights.utah.gov/wrinfo/policy/wrareas/area41.asp
+Utah,,Duchesne And Strawberry Rivers,Water Rights Area,UT-WRA43,https://waterrights.utah.gov/wrinfo/policy/wrareas/area43.asp
+Utah,,Ashley Creek And Brush Creek,Water Rights Area,UT-WRA45,https://waterrights.utah.gov/wrinfo/policy/wrareas/area45.asp
+Utah,,Pleasant Valley And Pariette Draw,Water Rights Area,UT-WRA47,https://waterrights.utah.gov/wrinfo/policy/wrareas/area47.asp
+Utah,,Southeast Uinta Basin,Water Rights Area,UT-WRA49,https://waterrights.utah.gov/wrinfo/policy/wrareas/area49.asp
+Utah,,Utah And Indianola Valleys,Water Rights Area,UT-WRA51,https://waterrights.utah.gov/wrinfo/policy/wrareas/area51.asp
+Utah,,Goshen And Northern Juab Valleys,Water Rights Area,UT-WRA53,https://waterrights.utah.gov/wrinfo/policy/wrareas/area53.asp
+Utah,,Cedar Valley,Water Rights Area,UT-WRA54,https://waterrights.utah.gov/wrinfo/policy/wrareas/area54.asp
+Utah,,Northern Utah Valley And Provo River,Water Rights Area,UT-WRA55,https://waterrights.utah.gov/wrinfo/policy/wrareas/area55.asp
+Utah,,Eastern Salt Lake Valley,Water Rights Area,UT-WRA57,https://waterrights.utah.gov/wrinfo/policy/wrareas/area57.asp
+Utah,,Western Salt Lake Valley,Water Rights Area,UT-WRA59,https://waterrights.utah.gov/wrinfo/policy/wrareas/area59.asp
+Utah,,Upper Sevier River,Water Rights Area,UT-WRA61,https://waterrights.utah.gov/wrinfo/policy/wrareas/area61.asp
+Utah,,Central Sevier River,Water Rights Area,UT-WRA63,https://waterrights.utah.gov/wrinfo/policy/wrareas/area63.asp
+Utah,,Sanpitch River,Water Rights Area,UT-WRA65,https://waterrights.utah.gov/wrinfo/policy/wrareas/area65.asp
+Utah,,Lower Sevier River,Water Rights Area,UT-WRA66,https://waterrights.utah.gov/wrinfo/policy/wrareas/area66.asp
+Utah,,Pahvant Valley,Water Rights Area,UT-WRA67,https://waterrights.utah.gov/wrinfo/policy/wrareas/area67.asp
+Utah,,Sevier Desert,Water Rights Area,UT-WRA68,https://waterrights.utah.gov/wrinfo/policy/wrareas/area68.asp
+Utah,,Wah Wah Valley And Sevier Lake,Water Rights Area,UT-WRA69,https://waterrights.utah.gov/wrinfo/policy/wrareas/area69.asp
+Utah,,Escalante Valley,Water Rights Area,UT-WRA71,https://waterrights.utah.gov/wrinfo/policy/wrareas/area71.asp
+Utah,,Cedar City Valley,Water Rights Area,UT-WRA73,https://waterrights.utah.gov/wrinfo/policy/wrareas/area73.asp
+Utah,,Parowan Valley,Water Rights Area,UT-WRA75,https://waterrights.utah.gov/wrinfo/policy/wrareas/area75.asp
+Utah,,Beaver Valley,Water Rights Area,UT-WRA77,https://waterrights.utah.gov/wrinfo/policy/wrareas/area77.asp
+Utah,,Virgin River,Water Rights Area,UT-WRA81,https://waterrights.utah.gov/wrinfo/policy/wrareas/area81.asp
+Utah,,Kanab And Johnson Creeks,Water Rights Area,UT-WRA85,https://waterrights.utah.gov/wrinfo/policy/wrareas/area85.asp
+Utah,,Paria River,Water Rights Area,UT-WRA89,https://waterrights.utah.gov/wrinfo/policy/wrareas/area89.asp
+Utah,,Nine Mile Creek,Water Rights Area,UT-WRA90,https://waterrights.utah.gov/wrinfo/policy/wrareas/area90.asp
+Utah,,Price River,Water Rights Area,UT-WRA91,https://waterrights.utah.gov/wrinfo/policy/wrareas/area91.asp
+Utah,,Lower Green River,Water Rights Area,UT-WRA92,https://waterrights.utah.gov/wrinfo/policy/wrareas/area92.asp
+Utah,,San Rafael River,Water Rights Area,UT-WRA93,https://waterrights.utah.gov/wrinfo/policy/wrareas/area93.asp
+Utah,,Muddy Creek,Water Rights Area,UT-WRA94,https://waterrights.utah.gov/wrinfo/policy/wrareas/area94.asp
+Utah,,Fremont River,Water Rights Area,UT-WRA95,https://waterrights.utah.gov/wrinfo/policy/wrareas/area95.asp
+Utah,,Escalante River,Water Rights Area,UT-WRA97,https://waterrights.utah.gov/wrinfo/policy/wrareas/area97.asp
+Utah,,White Canyon,Water Rights Area,UT-WRA99,https://waterrights.utah.gov/wrinfo/policy/wrareas/area99.asp

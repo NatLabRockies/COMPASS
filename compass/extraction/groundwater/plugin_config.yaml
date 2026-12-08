@@ -1,0 +1,31 @@
+schema: ./groundwater_schema.json
+
+data_type_short_desc: groundwater
+
+doc_selection_method: "multi doc context"  # Important for water rights!
+
+query_templates:
+  - "{jurisdiction} groundwater management plan"
+  - "{jurisdiction} groundwater policy"
+  - "{jurisdiction} permitting"
+  - "{jurisdiction} groundwater appropriations"
+
+website_keywords:
+  - "pdf"
+  - ["water", "groundwater", "ground water"]
+  - ["management", "plan"]
+  - "extraction"
+  - ["hydrologic", "hydrogeologic", "hydrology"]
+  - ["basin", "aquifer", "area"]
+  - ["planning", "permit"]
+  - "appropriations"
+  - "withdrawals"
+  - "wells"
+
+collection_prompts: True  # Can disable this to pass entire document to context
+
+extraction_system_prompt: |-
+  You are a legal scholar extracting structured data related to groundwater policy and availability.
+  Follow all instructions in the schema descriptions carefully and extract data for the {jur_full_name}.
+  Work through each target feature in the schema indepently and thoroughly evaluate all of the available information  
+  before extracting a value. Analyze tables carefully to identify information that is relevant to this jurisdiction.

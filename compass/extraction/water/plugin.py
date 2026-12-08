@@ -69,7 +69,7 @@ class TexasWaterRightsExtractor(BaseExtractionPlugin):
     JURISDICTION_DATA_FP = (
         importlib.resources.files("compass")
         / "data"
-        / "tx_water_districts.csv"
+        / "groundwater_jurisdictions.csv"
     )
     """:term:`path-like <path-like object>`: Path to Texas GCW names"""
 

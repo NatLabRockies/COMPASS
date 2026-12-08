@@ -1,0 +1,267 @@
+{
+  "title": "Groundwater Rights Extraction Schema",
+  "description": "Single-shot structured extraction schema for groundwater ordinances and groundwater management agencies. This schema guides an LLM to extract all relevant features in one call and returns an outputs array where each object represents one row in the extracted long-form table.",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["outputs"],
+  "additionalProperties": false,
+  "properties": {
+    "outputs": {
+      "type": "array",
+      "description": "Sparse long-form extraction table. Include only features with an enacted, explicit requirement and emit **at most one row per feature**. Never infer, imply, or guess a requirement from related context.",
+      "items": {
+        "type": "object",
+        "required": [
+          "feature",
+          "value",
+          "units",
+          "section",
+          "summary",
+          "explanation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "feature": {
+            "type": "string",
+            "description": "The feature being extracted. Must be one of the enumerated feature IDs exactly as written.",
+            "enum": [
+              "groundwater management plans",
+              "exempt wells",
+              "export restrictions",
+              "available groundwater",
+              "groundwater extraction",
+              "limitations on new applications",
+              "metering device",
+              "geothermal operations",
+              "production reporting",
+              "preferred use",
+              "well spacing",
+              "surface water definition",
+              "groundwater definition",
+              "water property right",
+              "groundwater reserves",
+              "beneficial use",
+              "public good",
+              "public use",
+              "consumptive use",
+              "non-consumptive use",
+              "management agency responsibilities"
+            ]
+          },
+          "value": {
+            "description": "The extracted ordinance value. For numerical yield/appropriation/limits, use a number. For categorical outcomes, use a string. For fields that list multiple named items, use an array of strings. Use null only for qualitative features, and only when an explicit requirement for that feature is present. Null must never be used to indicate absence. If a feature has no enacted, explicit requirement in the text, omit that feature from outputs.",
+            "anyOf": [
+              {"type": "number"},
+              {"type": "string"},
+              {"type": "array", "items": {"type": "string"}, "additionalProperties": false},
+              {"type": "null"}
+            ]
+          },
+          "units": {
+            "type": ["string", "null"],
+            "description": "Units for the extracted value. Preserve the unit wording exactly whenever possible. For extraction limits: 'gallons per acre', 'acre-feet', 'acre-feet per acre', 'acre-feet per year', etc. For distance restrictions: 'feet' or 'meters'. For cost figures: 'dollars per gallon', 'cents per gallon', 'dollars per acre-foot', 'cents per acre foot'. Can be null if no value or if value is qualitative text."
+          },
+          "section": {
+            "type": ["string", "null"],
+            "description": "The section title or number from the ordinance where this requirement is found (e.g., 'Rule 3.1 General Provisions'). Include numerical labels if provided. Null if no section identifier is available."
+          },
+          "summary": {
+            "type": ["string", "null"],
+            "description": "A short summary of the relevant ordinance requirement using direct text excerpts and quotes as much as possible. For qualitative features (water reserves, exempt wells, export restrictions, limitations on new applications, metering device, geothermal operations, production reporting), this is the primary output field and should contain a direct ordinance excerpt. For numeric features, summary must support the same requirement used to extract value and units. Must be a non-null, non-empty string. Do not output absence placeholders (for example, 'No explicit ... found'); omit the feature instead when no requirement is present."
+          },
+          "explanation": {
+            "type": "string",
+            "description": "Brief rationale explaining why this row matches the selected feature under this schema. Reference the specific evidence in summary and how it supports the extracted value and units or, for qualitative features, the inclusion criteria. Must be a non-null, non-empty string and must not use absence placeholders."
+          }
+        }
+      }
+    }
+  },
+  "$core_principles": {
+    "strict_evidence_gate": {
+      "description": "Extract a feature only when the text explicitly states a requirement, definition, or prohibition for that same feature. Never infer, assume, extrapolate, or guess from related context, implications, headings, or nearby provisions. If the text points to an outside document or standard without restating the controlling requirement in the text itself, do not import missing values from that outside source."
+    },
+    "data_omission": {
+      "description": "Emit only positively matched features. If a feature is not explicitly present, omit it entirely rather than returning placeholder text. For qualitative features, use value=null and units=null only when an enacted, explicit requirement or definition for that same feature is present. For numeric features, extract only when an explicit numeric threshold is stated in the text; otherwise omit the feature instead of returning null, empty, or qualitative-only values. Never emit absence placeholders such as 'not found', 'no explicit requirement', 'none', or similar text in any field."
+    },
+    "definition fields": {
+      "description": "When a field requires a definition (for example, surface water definition, groundwater definition, or water property right), extract the definition text exactly as written in the ordinance. Do not infer or paraphrase."
+    }
+  },
+  "$definitions": {
+    "qualitative restrictions": {
+      "description": "Groundwater access requirements detailing permitting and operating requirements.",
+      "properties": {
+        "groundwater management plans": {
+          "description": "If a groundwater management plan has been implemented in this area, extract a summary."
+        },
+        "exempt wells": {
+          "description": "A summary of well types (irrigation, industrial, etc.) that are exempt from permitting restrictions. If exclusions are strictly residential/domestic wells, omit this value. This should include any exceptions for applications to appropriate water."
+        },
+        "export restrictions": {
+          "description": "The restrictions imposed on the export, diversion, or transfer of water outside the boundaries of a jurisdiction to other basins, jurisdictions, or states."
+        },
+        "metering device": {
+          "description": "A summary indicating whether the jurisdiction implements a requirement for metering, measuring, or production monitoring devices for well users/owners."
+        },
+        "limitations on new applications": {
+          "description": "A summary indicating whether the jurisdiction explicitly curtails or preemptively denies **new** applications to appropriate groundwater for use other than irrigation."
+        },
+        "preferred use": {
+          "description": "Extract the preferred use of water as specified by the jurisdiction, including any prioritization or allocation rules."
+        },
+        "geothermal operations": {
+          "description": "A summary indicating the requirements, exceptions, and special conditions the jurisdiction specifies for geothermal operations or geothermal water access."
+        },
+        "production reporting": {
+          "description": "Requirements for well owners/operators to report their water production/extraction. Do not include reporting requirements for public utilities or other entities that are not well owners/operators."
+        },
+        "surface water definition": {
+          "description": "The definition of surface water as written in the ordinance text."
+        },
+        "groundwater definition": {
+          "description": "The definition of groundwater as written in the ordinance text, this may include 'underground water(s)'."
+        },
+        "water property right": {
+          "description": "The common law or statutory principle that defines water access in the jurisdiction, this is likely one of the following: 'prior appropriation', 'rule of capture', 'correlative rights', or 'reasonable use'."
+        },
+        "groundwater reserves": {
+          "description": "A summary detailing the governing body's right or requirement to reserve a portion of unappropriated groundwater."
+        },
+        "beneficial use": {
+          "description": "Text from the ordinance that describes the 'beneficial use' of water."
+        },
+        "public good": {
+          "description": "Text from the ordinance that describes the 'public good' related to water use."
+        },
+        "public resource": {
+          "description": "Text from the ordinance that describes the 'public resource' related to water use."
+        },
+        "consumptive use": {
+          "description": "A list or description of water use types that are considered 'consumptive' as defined in the ordinance text."
+        },
+        "non-consumptive use": {
+          "description": "A list or description of water use types that are considered 'non-consumptive' as defined in the ordinance text."
+        },
+        "management agency responsibilities": {
+          "description": "A summary of the responsibilities and duties assigned to the agency that manages water resources in the jurisdiction (ex: State Engineer, Division of Water Resources, Water Resources Board, Water Master, Groundwater Conservation District, etc.)."
+        },
+        "water right transfer": {
+          "description": "The jurisdiction's requirements for selling, leasing, or transferring water rights to another party."
+        }
+      }
+    },
+    "numerical_restrictions": {
+      "description": "Numerical restriction features",
+      "properties": {
+        "available groundwater": {
+          "description": "This field captures the quantity of available groundwater on an annual basis in the management area. The text may refer to this feature as one of the following: 'perennial yield', 'annual yield', 'safe yield', 'recharge', or a similar term. Extract the corresponding numeric value paying close attention to units, if applicable."
+        },
+        "groundwater extraction": {
+          "description": "This field captures the total amount of water that is extracted or has been appropriated or permitted annually. This value should include approved applications and may be referred to as 'total committments', 'total extractions', 'total appropriations', 'average depletions', or a similar term. Extract the corresponding numeric value paying close attention to units, if applicable."
+        },
+        "well spacing": {
+          "description": "The numeric value specifying the minimum required distance between a new well and **another well**. DO NOT extract values related to distances between a well and other features such as property lines, boundaries, or buildings. Units are typically 'feet' or 'meters'."
+        }
+      }
+    }
+  },
+  "$examples": [
+    {
+      "feature": "available groundwater",
+      "value": 34000,
+      "units": "acre-feet",
+      "section": "Introduction",
+      "summary": "The State Engineer estimates the safe yield to be 34,000 acre-feet annually."
+    },
+    {
+      "feature": "available groundwater",
+      "value": 6,
+      "units": "acre-feet",
+      "section": "Table I",
+      "summary": "The State Engineer estimates the safe yield to be 6 acre-feet annually."
+    },
+    {
+      "feature": "metering device",
+      "value": true,
+      "units": null,
+      "section": "Section 4.1 - Metering Permitted Wells",
+      "summary": "The text explicitly requires the installation and use of water meters meeting AWWA standards on permitted wells to monitor groundwater usage, with limited exceptions. The District may also require meters in critical areas and enforces accuracy, reporting, and anti-tampering provisions."
+    },
+    {
+      "feature": "groundwater extraction",
+      "value": 65000,
+      "units": "acre-feet",
+      "section": "#1314",
+      "summary": "The State Engineer estimates the average annual depletion to be 65,000 acre-feet annually for the Beryl Enterprise Groundwater basin."
+    },
+    {
+      "feature": "limitations on new applications",
+      "value": true,
+      "units": null,
+      "section": "#1290",
+      "summary": "The text explicitly mentions that the State Engineer's findings warrant the curtailment of new appropriations, indicating that limitations on new applications are in place."
+    }
+  ],
+  "$instructions": {
+    "general": [
+      "Use direct text excerpts and quotes in the summary field whenever possible.", 
+      "Each feature may appear **at most once** in outputs; do not emit multiple rows for the same feature.",
+      "For any numeric feature, the summary must support the same requirement that produced value and units for that row. If both an explicit numeric threshold and related qualitative language are present, emit one consolidated row using the numeric threshold for value/units and include the qualitative language only as supplemental context in summary. Never pair a numeric value from one clause with qualitative-only language from another clause that has no numeric threshold.",
+      "Summary is the primary data carrier for all features in this schema; every row must have a non-null, non-empty string for summary.",
+      "Every row must include an explanation that briefly justifies why the cited summary evidence matches the selected feature under this schema's rules.",
+      "If you cannot find an explicit feature, justify your answer in the summary field." ,
+      "The outputs array is a sparse long-form extraction table and does not need to contain every enumerated feature.",
+      "Tables, table footnotes, and labeled graphics count as valid evidence when they state the controlling requirement; preserve the relevant table cell or footnote context in summary.",
+      "If ordinance text shows an amended or superseding requirement, extract the current operative requirement as written rather than a superseded historical value unless the ordinance text clearly keeps both rules active.",
+      "If text is suggestive but not explicit for the target feature, omit the feature."
+    ],
+    "limitations on new applications": [
+      "For limitations on new applications, only extract if the text explicitly mentions a curtailment on **new** groundwater appropriations.",
+      "Do not extract if the text only references limitations that apply to existing appropriations, water rights, specific well operators, or irrigation.",
+      "Do not infer or assume limitations are implied, values should be extracted only when the text explicitly states a limitation on new applications.",
+      "The presence of water reserves in a basin does not suggest limitations on new applications."
+    ],
+    "available groundwater": [
+      "The available groundwater value is the total groundwater available for use in the basin on an annual basis, typically measured in acre-feet.",
+      "This information may be represented in a table in which case, careful consideration is required to determine the value the corresponds with the area of interest.",
+      "Pay special attention to text that references annual recharge, safe yield, sustainable yield, or perennial yield."
+    ],
+    "groundwater extraction": [
+      "The groundwater extraction value is the total groundwater extracted, used, appropriated, or commited for use in the basin on an annual basis, typically measured in acre-feet.",
+      "This information may be represented in a table in which case, careful consideration is required to determine the value the corresponds with the area of interest.",
+      "Pay special attention to text that references committed groundwater, appropriated groundwater, or total extraction."
+    ]
+  },
+  "$qa_checklist": [
+    "Ensure that the values extracted apply to the basin of interest.",
+    "Enforce uniqueness by feature with len(outputs) == len(unique(feature values)); if duplicates exist, merge or drop invalid rows until equality is true.",
+    "Every row must have non-null, non-empty strings for summary and explanation.",
+    "Explanation must explicitly tie summary evidence to the selected feature and must not contradict feature inclusion/exclusion criteria.",
+    "For every numeric feature row, require a numeric value and units may be null if not explicitly mentioned in the text.",
+    "Remove any numeric-feature row derived only from qualitative language (for example 'shall not encroach' or 'comply with standards') when no numeric threshold is quoted.",
+    "For qualitative features, set value and units to null.",
+    "If summary or explanation indicates the feature is not applicable, omit the row.",
+    "If a feature fails any check, omit it rather than returning a partial row."
+  ],
+  "$qualitative_features": [
+      "groundwater management plans",
+      "exempt wells",
+      "export restrictions",
+      "limitations on new applications",
+      "metering device",
+      "geothermal operations",
+      "preferred use",
+      "production reporting",
+      "surface water definition",
+      "groundwater definition",
+      "water property right",
+      "groundwater reserves",
+      "beneficial use",
+      "public good",
+      "public use",
+      "consumptive use",
+      "non-consumptive use",
+      "management agency responsibilities"
+  ]
+}
