@@ -11,6 +11,8 @@ query_templates:
   - "{jurisdiction} groundwater appropriations"
 
 website_keywords:
+  - "wrinfo"
+  - "mmplan"
   - "pdf"
   - ["water", "groundwater", "ground water"]
   - ["management", "plan"]

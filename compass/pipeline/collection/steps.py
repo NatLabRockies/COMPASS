@@ -409,8 +409,8 @@ class CompassWebsiteCrawlStep(CollectionStep):
         if not workflow.perform_website_search:
             return []
 
-        with event_step("collect.website_search_compass.website"):
-            await _resolve_jurisdiction_website(workflow)
+        # with event_step("collect.website_search_compass.website"):
+        #     await _resolve_jurisdiction_website(workflow)
         if not workflow.jurisdiction_website:
             logger.debug(
                 "No jurisdiction website found for %r; skipping "
