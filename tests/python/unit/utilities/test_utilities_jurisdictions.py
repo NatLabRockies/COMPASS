@@ -158,6 +158,16 @@ def test_load_jurisdictions_from_fp_single_county(tmp_path):
     assert {type(val) for val in jurisdictions["FIPS"]} == {str}
 
 
+def test_load_jurisdictions_from_fp_preserves_leading_zero_in_fips(tmp_path):
+    """Keep Riverside County's leading zero when loading its FIPS code"""
+    jurisdiction_fp = tmp_path / "jurisdictions.csv"
+    jurisdiction_fp.write_text("County,State\nRiverside,California\n")
+
+    jurisdictions = load_jurisdictions_from_fp(jurisdiction_fp)
+
+    assert jurisdictions["FIPS"].tolist() == ["06065"]
+
+
 def test_load_jurisdictions_no_repeated_counties(tmp_path):
     """Test that `load_jurisdictions_from_fp` doesn't have repeats"""
 
