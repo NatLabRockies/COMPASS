@@ -1,6 +1,6 @@
 {
-  "title": "Natural Gas Pipeline and Compressor Station Ordinance Extraction Schema (collection v2)",
-  "description": "Siting and permitting requirements for natural gas pipelines and associated stations in operative local law. Return an empty outputs array if no requirement has direct gas-facility evidence.",
+  "title": "Natural Gas Pipeline and Compressor Station Ordinance Extraction Schema",
+  "description": "Siting and permitting requirements for natural gas pipelines and associated stations.",
   "version": "3.1.0",
   "type": "object",
   "required": ["outputs"],
