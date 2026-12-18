@@ -33,6 +33,7 @@ from compass.utilities.parsing import (
     clean_backticks_from_llm_response,
     extract_year_from_doc_attrs,
     merge_overlapping_texts,
+    ordinances_bool_index,
 )
 from compass.utilities import num_ordinances_dataframe
 from compass.warn import COMPASSWarning
@@ -1508,11 +1509,15 @@ async def _merge_candidates(candidates, extraction_context, out_stem):
         if data_df is None or data_df.empty or "feature" not in data_df:
             continue
 
+        has_values = ordinances_bool_index(data_df)
+        if not has_values.any():
+            continue
+
         feature_keys = data_df["feature"].map(_feature_key)
-        keep_mask = feature_keys.notna()
+        keep_mask = feature_keys.notna() & has_values
         if merged_features:
             keep_mask &= ~feature_keys.isin(merged_features)
-        keep_mask &= ~feature_keys.duplicated()
+        keep_mask &= ~feature_keys.where(keep_mask).duplicated()
         if not keep_mask.any():
             continue
 
