@@ -146,9 +146,20 @@ Example: Add a helper to print current package version.
 
 ## 13. Contribution & Style Extensions
 - Follow Development Guidelines in `docs/source/dev/README.rst` for deeper details.
-- Keep functions small; prefer pure helpers in `utilities/` with focused responsibilities.
+- Prefer pure helpers in `utilities/` for shared logic.
 - Prefer simple dicts over dataclasses.
 - Avoid complex inheritance unless mirroring existing pattern in `services/` or `extraction/`.
+
+### Function design self-review
+
+After writing or refactoring a function, review it for one responsibility at one level of abstraction. Length can signal a problem, but reducing the line count is not the goal.
+
+1. **Check abstraction levels.** If most of the function describes *what* steps to take but one block spells out *how* to perform a step, extract that block into a focused helper.
+2. **Review each helper in turn.** Apply the same check to every extracted helper. Moving a block into a new function can leave several responsibilities tangled together.
+3. **Read the function as prose.** Follow the calls and conditions from top to bottom without opening their definitions. Can you explain the sequence of operations and when each branch runs?
+4. **Challenge each name.** Name the specific action, condition, or transformation. Prefer `_raise_if_search_error` over `_raise_for_search_error`. Do not start function names with `get` or `set`, even after a leading underscore. Use a descriptive verb such as `_redact_api_key_from_error` instead of `_get_error_message_without_api_key`.
+5. **Stop when the function is cohesive.** Keep related steps together when they serve one responsibility at the same level of abstraction. Do not extract helpers just to shorten a function.
+6. **Arrange helpers for top-to-bottom reading.** After refactoring, place module-level helpers near the bottom of the file, after the public API. Keep helper methods near the end of their class. Within each group, prefer the order in which calls first appear when reading from top to bottom.
 
 ## 14. Quick Triage Guide for the Agent
 - Need data extraction change? Inspect `extraction/<domain>/parse.py` and corresponding `validation/` modules.
