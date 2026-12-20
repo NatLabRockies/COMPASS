@@ -172,7 +172,7 @@ The contract
 
 ``BaseExtractionPlugin`` requires you to implement:
 
-``get_query_templates()``
+``search_engine_query_templates()``
     Return a list of search query templates for document discovery. Use
     ``{jurisdiction}`` for the jurisdiction's full name. A template may use
     ``{jurisdiction_website}`` for the known jurisdiction website URL;
@@ -242,9 +242,8 @@ for data centers:
             "generator": 800,
         }
 
-        @classmethod
-        def get_query_templates(cls):
-            return cls.QUESTION_TEMPLATES
+        async def search_engine_query_templates(self):
+            return self.QUESTION_TEMPLATES
 
         @classmethod
         def get_website_keywords(cls):
@@ -792,9 +791,8 @@ parsing, and output. Here is the complete plugin class:
            "cooling": 850,
        }
 
-       @classmethod
-       def get_query_templates(cls):
-           return cls.QUESTION_TEMPLATES
+       async def search_engine_query_templates(self):
+           return self.QUESTION_TEMPLATES
 
        @classmethod
        def get_website_keywords(cls):

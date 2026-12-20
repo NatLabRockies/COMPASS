@@ -95,7 +95,7 @@ def _update_to_best_metadata(doc_info, doc, step_name):
         return
 
     _merge_search_engines(doc_info, doc)
-    _set_best_collection_rank(doc_info, doc, step_name)
+    _record_best_collection_rank(doc_info, doc, step_name)
 
 
 def _merge_search_engines(doc_info, doc):
@@ -111,8 +111,8 @@ def _merge_search_engines(doc_info, doc):
     )
 
 
-def _set_best_collection_rank(doc_info, doc, step_name):
-    """Set the best collection rank for the document"""
+def _record_best_collection_rank(doc_info, doc, step_name):
+    """Record the best collection rank for the document"""
     rank = doc.attrs.get("collection_step_rank")
     existing_rank = doc_info.doc.attrs.get("collection_step_rank")
     if (

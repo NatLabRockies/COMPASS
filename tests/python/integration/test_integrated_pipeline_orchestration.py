@@ -67,7 +67,7 @@ class _RoundtripTestPlugin(BaseExtractionPlugin):
 
     IDENTIFIER = "roundtrip-test"
 
-    async def get_query_templates(self):
+    async def search_engine_query_templates(self):
         """Return deterministic query templates for round-trip tests"""
         return ["{jurisdiction} ordinance"]
 
@@ -441,7 +441,9 @@ async def test_search_then_replay(
         web_search_module, "search_with_fallback_with_attrs", unexpected_search
     )
     monkeypatch.setattr(
-        _RoundtripTestPlugin, "get_query_templates", unexpected_search
+        _RoundtripTestPlugin,
+        "search_engine_query_templates",
+        unexpected_search,
     )
     monkeypatch.setattr(
         download_module.COMPASSWebFileLoader, "_fetch_doc", fetch_doc
@@ -529,7 +531,9 @@ async def test_replay_missing_empty_and_disabled(
         web_search_module, "search_with_fallback_with_attrs", unexpected_search
     )
     monkeypatch.setattr(
-        _RoundtripTestPlugin, "get_query_templates", unexpected_search
+        _RoundtripTestPlugin,
+        "search_engine_query_templates",
+        unexpected_search,
     )
     output = tmp_path / "output"
     await run_compass(

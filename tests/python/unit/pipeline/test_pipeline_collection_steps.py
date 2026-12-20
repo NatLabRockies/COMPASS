@@ -125,7 +125,7 @@ def _build_workflow(
 
 
 class _SearchExtractor(_DummyExtractor):
-    async def get_query_templates(self):
+    async def search_engine_query_templates(self):
         return ["{jurisdiction} ordinance"]
 
 
@@ -810,7 +810,7 @@ async def test_standard_search_does_not_expand_links(monkeypatch, settings):
     workflow = _build_workflow()
     workflow.perform_se_search = True
     workflow.runtime.search_params = WebSearchParams(**settings)
-    workflow.extractor.get_query_templates = AsyncMock(
+    workflow.extractor.search_engine_query_templates = AsyncMock(
         return_value=["{jurisdiction} ordinance"]
     )
     doc = SimpleNamespace(attrs={"source": "https://example.com/ordinance"})

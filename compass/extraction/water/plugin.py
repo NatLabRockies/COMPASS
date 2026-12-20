@@ -73,7 +73,7 @@ class TexasWaterRightsExtractor(BaseExtractionPlugin):
     )
     """:term:`path-like <path-like object>`: Path to Texas GCW names"""
 
-    async def get_query_templates(self):  # ruff:ignore[no-self-use]
+    async def search_engine_query_templates(self):  # ruff:ignore[no-self-use]
         """Get a list of search engine query templates for extraction
 
         Query templates can contain the placeholder ``{jurisdiction}``

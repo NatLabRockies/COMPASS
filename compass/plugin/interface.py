@@ -298,7 +298,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
         )
         await self._write_cleaned_text(doc)
 
-    async def get_query_templates(self):
+    async def search_engine_query_templates(self):
         """Get a list of search engine query templates for extraction
 
         Query templates can contain the placeholder ``{jurisdiction}``

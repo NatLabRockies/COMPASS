@@ -565,7 +565,7 @@ async def _crawl_seed_and_record(
 async def _download_docs_using_se(workflow):
     """Download documents using the search engine"""
     runtime = workflow.runtime
-    query_templates = await workflow.extractor.get_query_templates()
+    query_templates = await workflow.extractor.search_engine_query_templates()
     return await download_jurisdiction_ordinance_using_search_engine(
         query_templates,
         workflow.jurisdiction,

@@ -559,7 +559,7 @@ async def download_jurisdiction_ordinances_from_website_compass_crawl(
 async def download_prioritized_ordinances(workflow):
     """Search both engines and follow one queue per jurisdiction."""
     runtime = workflow.runtime
-    templates = await workflow.extractor.get_query_templates()
+    templates = await workflow.extractor.search_engine_query_templates()
     options = dict(runtime.search_params.priority_search)
     num_search_results = options.pop("num_search_results", 10)
     found = await _priority_search(workflow, templates, num_search_results)

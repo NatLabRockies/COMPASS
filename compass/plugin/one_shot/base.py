@@ -305,7 +305,7 @@ def create_schema_based_one_shot_extraction_plugin(config, tech):
             self.__class__.HEURISTIC = SchemaBasedHeuristic
             return self.HEURISTIC()
 
-        async def get_query_templates(self):
+        async def search_engine_query_templates(self):
             """Get a list of query templates for document retrieval
 
             Returns
