@@ -1,4 +1,4 @@
-"""Calibration and command-line tests for advisory function design lint."""
+"""Calibration and command-line tests for function design lint."""
 
 import asyncio
 import importlib
@@ -62,10 +62,11 @@ def scan(cli, capsys):
 
     def run(source):
         Path("sample.py").write_text(dedent(source).lstrip(), encoding="utf-8")
-        assert cli(["sample.py"]) == 0
+        status = cli(["sample.py"])
         output = capsys.readouterr()
         assert not output.err
         *findings, totals = output.out.splitlines()
+        assert status == (1 if findings else 0)
         if not findings:
             assert totals == CLEAN
         return findings
@@ -444,9 +445,9 @@ def test_discovery_and_reporting(cli, capsys):
     (package / "example.py").write_text(
         "def get(): pass\ndef set(): pass", encoding="utf-8"
     )
-    assert cli([]) == 0
+    assert cli([]) == 1
     output = capsys.readouterr().out
-    assert cli(["compass/last.py", "compass", "compass/first"]) == 0
+    assert cli(["compass/last.py", "compass", "compass/first"]) == 1
     assert capsys.readouterr().out == output
     first, second, last, totals = output.splitlines()
     assert first.startswith("compass/first/example.py:1:1: CMP001 get ")
@@ -515,7 +516,7 @@ def test_semantic_review(cli, review, capsys, rule):
     """Use one request for all four rules and keep the AST diagnostics."""
     Path("sample.py").write_text("def get():\n    return 1", encoding="utf-8")
     review.return_value = {"findings": [_suggestion(rule)]}
-    assert cli(["--llm-config", "run.json5", "sample.py"]) == 0
+    assert cli(["--llm-config", "run.json5", "sample.py"]) == 1
     review.assert_awaited_once()
     prompt, content, schema = review.await_args.args
     assert all(f"CMP00{number}" in prompt for number in range(5, 9))
@@ -614,7 +615,7 @@ def test_diff_scope(cli, review, monkeypatch, capsys):
         ]
     )
     monkeypatch.setattr("lint_design_llm._git", git)
-    assert cli(["--llm-config", "run.json5"]) == 0
+    assert cli(["--llm-config", "run.json5"]) == 1
     assert "HEAD^{commit}" in git.call_args_list[0].args
     assert review.await_count == 2
     assert "2: @decorator" in review.await_args_list[0].args[1]
@@ -677,7 +678,7 @@ def test_diff_review(cli, review, monkeypatch, capsys):
         "worker.py",
         "settings.py",
     ]
-    assert cli(args) == 0
+    assert cli(args) == 1
     diff.assert_called_once_with("main")
     function, change = review.await_args_list
     assert "Target: poll" in function.args[1]
@@ -819,7 +820,7 @@ def test_concurrent_review(cli, review_service, capsys, patched_clock):
         "def first(): pass\ndef second(): pass\ndef third(): pass",
         encoding="utf-8",
     )
-    assert cli(["--llm-config", "run.json5", "sample.py"]) == 0
+    assert cli(["--llm-config", "run.json5", "sample.py"]) == 1
     assert started == [("first", 20), ("second", 40), ("third", 20)]
     output = capsys.readouterr()
     assert "LLM 1/3: reviewed sample.py:3 third" in output.err

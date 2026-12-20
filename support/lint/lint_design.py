@@ -51,7 +51,7 @@ class Finding(NamedTuple):
 
 
 def main(argv=None):
-    """Print advisory findings or return 2 for an incomplete scan."""
+    """Return 0 for a clean scan, 1 for findings, or 2 for errors"""
     args = _arguments(argv)
     try:
         reviewer = _reviewer(args) if args.llm_config else None
@@ -73,7 +73,7 @@ def main(argv=None):
         return 2
     extra = reviewer.rules if reviewer and not args.dry_run else ()
     _report(findings, [*_RULES, *extra])
-    return 0
+    return 1 if findings else 0
 
 
 def _report(findings, rules):
