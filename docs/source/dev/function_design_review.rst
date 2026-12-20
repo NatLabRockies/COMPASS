@@ -1,7 +1,7 @@
 Function design review
 ======================
 
-Run the advisory check from the repository root, or pass specific Python
+Run the design check from the repository root, or pass specific Python
 files and directories to narrow the review:
 
 .. code-block:: shell
@@ -11,8 +11,9 @@ files and directories to narrow the review:
 
 The default scan reads ``compass/`` without importing it and skips the
 generated ``compass/_version.py``. It requires only Python 3.12 or later.
-The Python workflow runs the same scan, with locations in the log and
-rule totals in the job summary. For example::
+The Python lint job runs the same scan.
+It reports locations in the log and rule totals in the job summary.
+For example::
 
     compass/example.py:8:5: CMP001 Client._get_value starts with get/set. Name the specific action.
 
@@ -59,9 +60,9 @@ or a complete control-flow analysis. They cannot prove that an extraction
 is safe. Check mutations, captured variables, exceptions and early returns
 before moving code. A short, cohesive operation may be clearer inline.
 
-Findings exit successfully, including naming suggestions. A bad path,
-unreadable or invalid source, or empty scan exits with status 2 and fails
-the scan job. No findings are enforced. Use the
+The linter exits with status 0 for a clean scan or 1 for any finding,
+including a naming suggestion. A bad path, unreadable or invalid source,
+or empty scan results in status 2. Use the
 `function design self-review <https://github.com/NatLabRockies/COMPASS/blob/main/.github/copilot-instructions.md#function-design-self-review>`_
 to decide whether a named helper would clarify the caller. Keep cohesive
 code together and preserve required interface names.
@@ -164,6 +165,6 @@ function changed. If there are no added lines, no diff request is made.
 
 CMP009 findings point to added lines. Function findings give a line range.
 Both include evidence, impact and a proposed fix.
-Local context is incomplete and responses can vary. Findings remain
-advisory; a failed request or invalid response exits with status 2 rather
+Local context is incomplete and responses can vary. Model findings also
+fail lint. A failed request or invalid response exits with status 2 rather
 than reporting a clean review. The model never edits the code.

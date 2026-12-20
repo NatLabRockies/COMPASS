@@ -125,7 +125,7 @@ Note that ``ruff`` will monitor and enforce some style rules such as ordering of
 Function design review
 ^^^^^^^^^^^^^^^^^^^^^^
 
-See :doc:`function_design_review` for instructions on running the advisory
+See :doc:`function_design_review` for instructions on running the design
 checks, interpreting findings, and enabling optional LLM reviews.
 
 Test coverage
