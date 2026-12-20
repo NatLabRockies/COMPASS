@@ -259,8 +259,8 @@ class SearchResultsCrawlStep(CollectionStep):
         if not candidates:
             return []
 
-        heuristic = await workflow.extractor.get_heuristic()
-        keyword_points = await workflow.extractor.get_website_keywords()
+        heuristic = await workflow.extractor.build_heuristic()
+        keyword_points = await workflow.extractor.website_crawl_keywords()
         docs_by_source = {}
         for candidate in candidates:
             with event_step("collect.search_results_crawl.crawl"):
@@ -341,7 +341,7 @@ class ElmWebsiteCrawlStep(CollectionStep):
                 with event_step("collect.website_search_elm.crawl"):
                     out = await download_jurisdiction_ordinances_from_website(
                         workflow.jurisdiction_website,
-                        heuristic=await workflow.extractor.get_heuristic(),
+                        heuristic=await workflow.extractor.build_heuristic(),
                         keyword_points=(
                             await workflow.extractor.website_crawl_keywords()
                         ),
@@ -436,7 +436,7 @@ class CompassWebsiteCrawlStep(CollectionStep):
                 with event_step("collect.website_search_compass.crawl"):
                     docs = await func(
                         workflow.jurisdiction_website,
-                        heuristic=await workflow.extractor.get_heuristic(),
+                        heuristic=await workflow.extractor.build_heuristic(),
                         keyword_points=(
                             await workflow.extractor.website_crawl_keywords()
                         ),

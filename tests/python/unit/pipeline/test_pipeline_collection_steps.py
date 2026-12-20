@@ -29,7 +29,7 @@ from compass.utilities.enums import LLMTasks, COMPASSDocumentCollectionStep
 class _DummyExtractor:
     """Provide async crawl inputs for collection-step tests"""
 
-    async def get_heuristic(self):
+    async def build_heuristic(self):
         """Return a placeholder heuristic"""
         return object()
 
@@ -834,7 +834,7 @@ async def test_standard_search_does_not_expand_links(monkeypatch, settings):
     workflow.extractor.website_crawl_keywords = AsyncMock(
         side_effect=AssertionError("Unexpected link expansion")
     )
-    workflow.extractor.get_heuristic = AsyncMock(
+    workflow.extractor.build_heuristic = AsyncMock(
         side_effect=AssertionError("Unexpected link expansion")
     )
 

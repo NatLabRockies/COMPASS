@@ -170,7 +170,8 @@ controlling each step.
 The contract
 ^^^^^^^^^^^^
 
-``BaseExtractionPlugin`` requires you to implement:
+``BaseExtractionPlugin`` requires the following methods. The first three
+are asynchronous.
 
 ``search_engine_query_templates()``
     Return a list of search query templates for document discovery. Use
@@ -181,7 +182,7 @@ The contract
 ``website_crawl_keywords()``
   Return dict of keywords→priority for web crawling.
 
-``get_heuristic()``
+``build_heuristic()``
   Return a heuristic instance for initial document screening.
 
 ``filter_docs(extraction_context, max_num_docs=None)``
@@ -248,8 +249,7 @@ for data centers:
         async def website_crawl_keywords(self):
             return self.WEBSITE_KEYWORDS
 
-        @classmethod
-        def get_heuristic(cls):
+        async def build_heuristic(self):
             return NoOpHeuristic()
 
         async def filter_docs(self, extraction_context, max_num_docs=None):
@@ -796,8 +796,7 @@ parsing, and output. Here is the complete plugin class:
        async def website_crawl_keywords(self):
            return self.WEBSITE_KEYWORDS
 
-       @classmethod
-       def get_heuristic(cls):
+       async def build_heuristic(self):
            return NoOpHeuristic()
 
        async def filter_docs(self, extraction_context, max_num_docs=None):

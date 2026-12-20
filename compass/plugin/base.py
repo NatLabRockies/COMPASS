@@ -103,7 +103,7 @@ class BaseExtractionPlugin(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def get_heuristic(self):
+    async def build_heuristic(self):
         """Get a `BaseHeuristic` instance with a `check()` method
 
         The ``check()`` method should accept a string of text and return

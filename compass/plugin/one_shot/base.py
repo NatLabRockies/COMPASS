@@ -277,7 +277,7 @@ def create_schema_based_one_shot_extraction_plugin(config, tech):
         POST_PROCESSING_STEPS = config.get("post_processing_steps")
         """list: Post-processing steps to apply to the extracted data"""
 
-        async def get_heuristic(self):
+        async def build_heuristic(self):
             """Get a `BaseHeuristic` instance with a `check()` method
 
             The ``check()`` method should accept a string of text and

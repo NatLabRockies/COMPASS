@@ -91,7 +91,7 @@ class TexasWaterRightsExtractor(BaseExtractionPlugin):
         """
         return BEST_WATER_RIGHTS_ORDINANCE_WEBSITE_URL_KEYWORDS
 
-    async def get_heuristic(self):  # ruff:ignore[no-self-use]
+    async def build_heuristic(self):  # ruff:ignore[no-self-use]
         """Get a `BaseHeuristic` instance with a `check()` method
 
         The ``check()`` method should accept a string of text and return

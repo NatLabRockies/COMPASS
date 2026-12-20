@@ -316,7 +316,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
         """
         return self.WEBSITE_KEYWORDS
 
-    async def get_heuristic(self):
+    async def build_heuristic(self):
         """Get a `BaseHeuristic` instance with a `check()` method
 
         The ``check()`` method should accept a string of text and return
@@ -361,7 +361,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
             ),
         )
 
-        heuristic = await self.get_heuristic()
+        heuristic = await self.build_heuristic()
         docs = await filter_ordinance_docs(
             docs,
             self.jurisdiction,

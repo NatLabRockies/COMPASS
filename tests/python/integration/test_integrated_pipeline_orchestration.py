@@ -75,7 +75,7 @@ class _RoundtripTestPlugin(BaseExtractionPlugin):
         """Return empty website keywords for local-doc tests"""
         return {}
 
-    async def get_heuristic(self):
+    async def build_heuristic(self):
         """Return a heuristic that keeps all docs"""
 
         class _KeepEverything:
