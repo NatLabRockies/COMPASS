@@ -11,5 +11,6 @@
    :maxdepth: 1
 
    README
+   function_design_review
    plugin_development
    advanced_plugin_development

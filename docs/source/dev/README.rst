@@ -111,7 +111,6 @@ before any code is committed to the repository.
 Both of these tools ensure that all code contributions meet the established quality standards,
 minimizing the chances of introducing formatting inconsistencies or potential issues.
 
-
 Imports
 ^^^^^^^
 
@@ -122,6 +121,12 @@ Use the following import conventions::
    import pandas as pd
 
 Note that ``ruff`` will monitor and enforce some style rules such as ordering of imports.
+
+Function design review
+^^^^^^^^^^^^^^^^^^^^^^
+
+See :doc:`function_design_review` for instructions on running the advisory
+checks, interpreting findings, and enabling optional LLM reviews.
 
 Test coverage
 -------------
