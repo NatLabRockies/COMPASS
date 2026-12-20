@@ -51,7 +51,7 @@ def main(argv=None):
     try:
         reviewer = None
         if args.llm_config:
-            reviewer = _lint_module("lint_design_llm").Reviewer(args)
+            reviewer = _import_sibling_module("lint_design_llm").Reviewer(args)
         findings = [
             finding
             for path in _discover(args.paths or [Path("compass")])
@@ -78,7 +78,7 @@ def _report(findings, args, extra_rules=()):
     findings = sorted(findings)
     counts = Counter(finding.rule for finding in findings)
     if not args.simple_print:
-        report = _lint_module("lint_design_report")
+        report = _import_sibling_module("lint_design_report")
         static_only = bool(args.llm_config and not extra_rules)
         if args.pr:
             report.print_pr_report(findings, static_only=static_only)
@@ -92,7 +92,7 @@ def _report(findings, args, extra_rules=()):
     print(" | ".join(f"{rule}: {counts[rule]}" for rule in rules))
 
 
-def _lint_module(name):
+def _import_sibling_module(name):
     """Load a sibling module for script or package execution"""
     if __package__:
         name = f"{__package__}.{name}"
