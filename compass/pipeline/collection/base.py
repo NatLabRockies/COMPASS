@@ -197,13 +197,13 @@ class DocumentCollection:
             await self.workflow.load_existing_collection_shard()
         ) or {}
 
-        self._set_num_search_results_to_crawl()
+        self._restore_crawl_budget()
         self._completed_steps |= set(
             self._collection_info.get("completed_step_document_counts", {})
         )
 
-    def _set_num_search_results_to_crawl(self):
-        """Set the number of results to crawl based on persisted info"""
+    def _restore_crawl_budget(self):
+        """Restore the search crawl budget from the shard"""
         num_to_crawl = self._collection_info.get("num_search_results_to_crawl")
         if num_to_crawl is not None:
             self.workflow.num_search_results_to_crawl = max(
