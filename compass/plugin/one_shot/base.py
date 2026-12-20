@@ -364,7 +364,7 @@ def create_schema_based_one_shot_extraction_plugin(config, tech):
 
             return qt
 
-        async def get_website_keywords(self):
+        async def website_crawl_keywords(self):
             """Get a dict of website search keyword scores
 
             Returns

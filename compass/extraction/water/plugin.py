@@ -82,7 +82,7 @@ class TexasWaterRightsExtractor(BaseExtractionPlugin):
         """
         return WATER_RIGHTS_QUERY_TEMPLATES
 
-    async def get_website_keywords(self):  # ruff:ignore[no-self-use]
+    async def website_crawl_keywords(self):  # ruff:ignore[no-self-use]
         """Get a dict of website search keyword scores
 
         Dictionary mapping keywords to scores that indicate links which

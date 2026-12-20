@@ -490,7 +490,7 @@ async def test_one_shot_plugin_loads_tiered_website_keywords(tmp_path):
         config_fp, tech=f"tiered-keywords-{tmp_path.name}"
     )
     with pytest.warns(COMPASSPluginConfigurationWarning):
-        keywords = await plugin_class(None, {}).get_website_keywords()
+        keywords = await plugin_class(None, {}).website_crawl_keywords()
 
     assert keywords == {
         "pdf": 8,

@@ -93,7 +93,7 @@ class BaseExtractionPlugin(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def get_website_keywords(self):
+    async def website_crawl_keywords(self):
         """Get a dict of website search keyword scores
 
         Dictionary mapping keywords to scores that indicate links which

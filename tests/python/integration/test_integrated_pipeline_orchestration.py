@@ -71,7 +71,7 @@ class _RoundtripTestPlugin(BaseExtractionPlugin):
         """Return deterministic query templates for round-trip tests"""
         return ["{jurisdiction} ordinance"]
 
-    async def get_website_keywords(self):
+    async def website_crawl_keywords(self):
         """Return empty website keywords for local-doc tests"""
         return {}
 

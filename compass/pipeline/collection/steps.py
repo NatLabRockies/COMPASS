@@ -343,7 +343,7 @@ class ElmWebsiteCrawlStep(CollectionStep):
                         workflow.jurisdiction_website,
                         heuristic=await workflow.extractor.get_heuristic(),
                         keyword_points=(
-                            await workflow.extractor.get_website_keywords()
+                            await workflow.extractor.website_crawl_keywords()
                         ),
                         file_loader_kwargs=workflow.runtime.file_loader_kwargs,
                         pb_jurisdiction_name=workflow.jurisdiction.full_name,
@@ -438,7 +438,7 @@ class CompassWebsiteCrawlStep(CollectionStep):
                         workflow.jurisdiction_website,
                         heuristic=await workflow.extractor.get_heuristic(),
                         keyword_points=(
-                            await workflow.extractor.get_website_keywords()
+                            await workflow.extractor.website_crawl_keywords()
                         ),
                         file_loader_kwargs=workflow.runtime.file_loader_kwargs,
                         already_visited=checked_urls,

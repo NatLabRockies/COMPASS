@@ -178,7 +178,7 @@ The contract
     ``{jurisdiction_website}`` for the known jurisdiction website URL;
     COMPASS discards that template when no website is known.
 
-``get_website_keywords()``
+``website_crawl_keywords()``
   Return dict of keywords→priority for web crawling.
 
 ``get_heuristic()``
@@ -245,9 +245,8 @@ for data centers:
         async def search_engine_query_templates(self):
             return self.QUESTION_TEMPLATES
 
-        @classmethod
-        def get_website_keywords(cls):
-            return cls.WEBSITE_KEYWORDS
+        async def website_crawl_keywords(self):
+            return self.WEBSITE_KEYWORDS
 
         @classmethod
         def get_heuristic(cls):
@@ -794,9 +793,8 @@ parsing, and output. Here is the complete plugin class:
        async def search_engine_query_templates(self):
            return self.QUESTION_TEMPLATES
 
-       @classmethod
-       def get_website_keywords(cls):
-           return cls.WEBSITE_KEYWORDS
+       async def website_crawl_keywords(self):
+           return self.WEBSITE_KEYWORDS
 
        @classmethod
        def get_heuristic(cls):

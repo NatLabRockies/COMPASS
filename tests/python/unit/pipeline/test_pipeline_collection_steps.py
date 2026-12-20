@@ -33,7 +33,7 @@ class _DummyExtractor:
         """Return a placeholder heuristic"""
         return object()
 
-    async def get_website_keywords(self):
+    async def website_crawl_keywords(self):
         """Return placeholder keyword points"""
         return {"ordinance": 1}
 
@@ -831,7 +831,7 @@ async def test_standard_search_does_not_expand_links(monkeypatch, settings):
     monkeypatch.setattr(
         steps_module, "download_prioritized_ordinances", prioritized
     )
-    workflow.extractor.get_website_keywords = AsyncMock(
+    workflow.extractor.website_crawl_keywords = AsyncMock(
         side_effect=AssertionError("Unexpected link expansion")
     )
     workflow.extractor.get_heuristic = AsyncMock(
