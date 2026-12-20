@@ -170,3 +170,13 @@ After writing or refactoring a function, review it for one responsibility at one
 ## 15. Security & Secrets
 - Never commit API keys. Use environment variables (`OPENAI_API_KEY`, etc.).
 - Review `Dockerfile` for production composition; builds wheels then copies source.
+
+## Learnings
+
+### Keep changes proportional to the request
+
+**YAGNI (You Aren't Gonna Need It).** Implement only what the current request requires. Don't add defensive checks, fallbacks, or configuration options for hypothetical cases. If you suspect a bug, first reproduce it with a failing test, then make the smallest fix that makes the test pass.
+
+Keep caller-specific behavior local. Before expanding a shared API or changing a shared policy, identify which requirement or failing test makes that necessary. Get approval before expanding the scope of the request.
+
+For example, if a rate-limited provider spins when no jobs are running, yield in that branch; don't also redesign timeouts, cancellation, or shutdown for every service.
