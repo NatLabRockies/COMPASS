@@ -100,7 +100,7 @@ async def build_search_manifest(
         URLs and filtering reasons.
     """
     ec = runtime.extractor_class(None, None)
-    qt = ec.search_engine_query_templates()
+    qt = await ec.search_engine_query_templates()
     se_kwargs = runtime.search_params.se_kwargs
     num_urls = runtime.search_params.num_urls_to_check_per_jurisdiction
     num_jurisdictions_searched = len(jur_results)
