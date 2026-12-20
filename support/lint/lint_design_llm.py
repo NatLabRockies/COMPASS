@@ -3,7 +3,6 @@
 import ast
 import asyncio
 import json
-import re
 import shutil
 import subprocess
 import sys
@@ -11,6 +10,11 @@ from contextlib import asynccontextmanager
 from typing import Literal, NamedTuple, get_args
 
 from pydantic import BaseModel, ConfigDict
+
+if __package__:
+    from . import lint_design_diff
+else:
+    import lint_design_diff
 
 
 _Rule = Literal["CMP005", "CMP006", "CMP007", "CMP008"]
@@ -32,13 +36,17 @@ be extracted. Computing several fields of one result is not by itself a
 shift in abstraction.
 CMP006: Multiple responsibilities. Identify two independent purposes even
 at the same level of abstraction. Explain why they should change separately
-and where to split them. A sequence of steps toward one goal is not enough.
-CMP007: Misleading name. State what a reasonable caller would expect from
-the name, what the code actually does, and how relying on that expectation
-could lead to incorrect use. For example, a validation function might
-unexpectedly persist changes. Do not flag an accurate name merely because
-it omits implementation details, edge cases or limitations. Prefer concise
-names that convey intent over names that spell out the implementation.
+and where to split them. Coordinating several operations toward one goal
+is one responsibility, even if some operations are optional or produce
+different outputs. If the issue is that one step is implemented inline
+while others are delegated, consider CMP005 instead.
+CMP007: Misleading name. Report only when the name creates a materially
+false expectation, not when a longer name would be more descriptive.
+Explain what the name implies, how the code contradicts it, and how that
+could lead to misuse. For example, a validation function might unexpectedly
+persist changes. A name need not list related steps, return types, tuple
+elements, implementation details or edge cases. Do not invent a caller
+who assumes a particular return shape from the name alone. If unsure, omit.
 Omit stylistic preferences, get/set prefixes, vague names alone and required
 interface names. Suggest a truthful name or separate the unexpected behavior.
 CMP008: Excessive fragmentation. Use the supplied helper definitions to
@@ -94,6 +102,42 @@ class _Target(NamedTuple):
     end: int
     content: str
 
+    prompt = _PROMPT
+    response_format = _FORMAT
+
+    @property
+    def label(self):
+        """str: Function location and qualified name"""
+        return f"{self.path}:{self.start} {self.name}"
+
+    def diagnostics(self, response, finding_type):
+        """Generate diagnostics from the function review"""
+        seen = set()
+        for item in _Review.model_validate(response).findings:
+            valid = (
+                self.start <= item.start <= item.end <= self.end
+                and item.rule not in seen
+                and item.evidence
+                and item.why
+                and item.fix
+            )
+            if not valid:
+                message = "invalid or duplicate LLM finding"
+                raise ValueError(message)
+            seen.add(item.rule)
+            detail = (
+                f"lines {item.start}-{item.end}: {item.evidence} "
+                f"{item.why} Suggestion: {item.fix}"
+            )
+            yield finding_type(
+                self.path,
+                item.start,
+                1,
+                item.rule,
+                self.name,
+                " ".join(detail.split()),
+            )
+
 
 class Reviewer:
     """Collect targets during the AST pass before sending any code"""
@@ -116,6 +160,10 @@ class Reviewer:
         """
         self.args = args
         self.targets = []
+        self.diff_review = None
+        if args.intent:
+            self.diff_review = lint_design_diff.DiffReview(args.intent)
+            self.rules = (*self.rules, self.diff_review.name)
         if not args.llm_config.is_file():
             message = f"LLM config not found: {args.llm_config}"
             raise ValueError(message)
@@ -124,28 +172,25 @@ class Reviewer:
             self.changes = _changes(args.diff or "HEAD")
 
     def collect(self, path, text, functions):
-        """Select whole functions, including changes to decorators"""
-        if self.changes is not None and path not in self.changes:
-            return
-        lines = text.split("\n")
-        definitions = dict(functions)
-        for name, node in functions:
-            start = _first_line(node)
-            if self.changes is not None and not any(
-                first <= node.end_lineno and last >= start
-                for first, last in self.changes[path]
-            ):
-                continue
-            content = _context(name, node, lines, definitions)
-            self.targets.append(
-                _Target(path, name, start, node.end_lineno, content)
-            )
+        """Collect diff and function review targets for one file"""
+        ranges = None
+        if self.changes is not None:
+            if path not in self.changes:
+                return
+            patch = self.changes[path]
+            ranges = lint_design_diff.changed_line_ranges(patch)
+            if self.diff_review:
+                self.diff_review.collect(path, patch)
+        self._collect_function_targets(path, text, functions, ranges)
 
     def run(self, finding_type):
-        """Preview or run one review per selected function"""
+        """Preview or run function and diff reviews"""
         count = len(self.targets)
-        if self.args.dry_run or not count:
-            _preview(self.targets)
+        targets = self.targets.copy()
+        if self.diff_review and self.diff_review.additions:
+            targets.append(self.diff_review)
+        if self.args.dry_run or not targets:
+            _preview(targets, count)
             return []
         limit = self.args.max_functions
         if limit and count > limit:
@@ -157,8 +202,24 @@ class Reviewer:
             )
             raise ValueError(message)
         return asyncio.run(
-            _review(self.args.llm_config, self.targets, finding_type)
+            _review(self.args.llm_config, targets, finding_type)
         )
+
+    def _collect_function_targets(self, path, text, functions, ranges):
+        """Select whole functions, including changes to decorators"""
+        lines = text.split("\n")
+        definitions = dict(functions)
+        for name, node in functions:
+            start = _first_line(node)
+            if ranges is not None and not any(
+                first <= node.end_lineno and last >= start
+                for first, last in ranges
+            ):
+                continue
+            content = _context(name, node, lines, definitions)
+            self.targets.append(
+                _Target(path, name, start, node.end_lineno, content)
+            )
 
 
 def _git(*args):
@@ -175,7 +236,7 @@ def _git(*args):
 
 
 def _changes(ref):
-    """Return a dictionary of changed line ranges via git"""
+    """Return zero-context Python patches by path"""
     commit = _git(
         "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"
     )
@@ -190,22 +251,10 @@ def _changes(ref):
         "--diff-filter=AM",
     )
     paths = _git(*diff, "--name-only", "-z", base, "--", "*.py")
-    changes = {}
-    for path in filter(None, paths.split("\0")):
-        patch = _git(*diff, "-U0", base, "--", f":(literal){path}")
-        changes[path] = _changed_line_ranges(patch)
-    return changes
-
-
-def _changed_line_ranges(patch):
-    """Return inclusive ranges with one line per deletion hunk."""
-    ranges = re.findall(
-        r"^@@ -[\d,]+ \+(\d+)(?:,(\d+))? @@", patch, re.MULTILINE
-    )
-    return [
-        (int(start), int(start) + max(1, int(size or 1)) - 1)
-        for start, size in ranges
-    ]
+    return {
+        path: _git(*diff, "-U0", base, "--", f":(literal){path}")
+        for path in filter(None, paths.split("\0"))
+    }
 
 
 def _first_line(node):
@@ -249,16 +298,17 @@ def _helpers(name, node, definitions):
             yield helper
 
 
-def _preview(targets):
+def _preview(targets, function_count):
     """Preview the LLM review for the given targets"""
     total = 0
-    overhead = len(_PROMPT) + len(json.dumps(_FORMAT))
     for target in targets:
+        overhead = len(target.prompt) + len(json.dumps(target.response_format))
         total += (len(target.content) + overhead) // 4
-        print(f"LLM target: {target.path}:{target.start} {target.name}")
-    print(
-        f"LLM: {len(targets)} functions, ~{total} input tokens; no calls made"
-    )
+        print(f"LLM target: {target.label}")
+    scope = f"{function_count} functions"
+    if len(targets) > function_count:
+        scope += ", 1 diff"
+    print(f"LLM: {scope}, ~{total} input tokens; no calls made")
 
 
 def _model(config_path):
@@ -288,71 +338,75 @@ async def _caller(config_path):
     model = _model(config_path)
     usage = LLMUsageTracker("code_review", usage_from_response)
     service = model.llm_service
-    async with service.client, RunningAsyncServices([service]):
+    timeout = model.llm_call_kwargs.get("timeout")
+    async with (
+        service.client,
+        RunningAsyncServices([service], job_timeout=timeout),
+    ):
         try:
             yield SchemaOutputLLMCaller(
                 service, usage, **model.llm_call_kwargs
             )
         finally:
-            totals = usage.totals.get(model.name, {})
-            print(
-                f"LLM: {totals.get('requests', 0)} requests, "
-                f"{totals.get('prompt_tokens', 0)} input tokens, "
-                f"{totals.get('response_tokens', 0)} output tokens",
-                file=sys.stderr,
-            )
+            _report_usage(usage, model.name)
+
+
+def _report_usage(usage, model_name):
+    """Report request and token counts for the review model"""
+    totals = usage.totals.get(model_name, {})
+    print(
+        f"LLM: {totals.get('requests', 0)} requests, "
+        f"{totals.get('prompt_tokens', 0)} input tokens, "
+        f"{totals.get('response_tokens', 0)} output tokens",
+        file=sys.stderr,
+    )
+
+
+class _TargetError(ValueError):
+    """A target-specific error without sensitive provider details."""
 
 
 async def _review(config_path, targets, finding_type):
-    """Run the LLM review for the given targets and return findings"""
-    stage = "loading COMPASS and the code_review or default model"
+    """Queue all targets on one rate-limited COMPASS service."""
     findings = []
     try:
-        async with _caller(config_path) as caller:
-            for index, target in enumerate(targets, start=1):
-                stage = f"reviewing {target.path}:{target.start} {target.name}"
-                response = await _request(
-                    caller, target, f"LLM {index}/{len(targets)}: {stage}"
+        async with (
+            _caller(config_path) as caller,
+            asyncio.TaskGroup() as group,
+        ):
+            tasks = [
+                group.create_task(_review_target(caller, target, finding_type))
+                for target in targets
+            ]
+            for index, completed in enumerate(asyncio.as_completed(tasks), 1):
+                target, diagnostics = await completed
+                findings.extend(diagnostics)
+                print(
+                    f"LLM {index}/{len(tasks)}: reviewed {target.label}",
+                    file=sys.stderr,
                 )
-                stage = f"validating the response for {target.name}"
-                findings.extend(_diagnostics(target, response, finding_type))
     except Exception as error:
-        message = f"LLM review failed while {stage} ({type(error).__name__})"
+        if isinstance(error, ExceptionGroup) and isinstance(
+            error.exceptions[0], _TargetError
+        ):
+            raise error.exceptions[0] from error
+        message = (
+            "LLM review failed while loading COMPASS and the code_review "
+            f"or default model ({type(error).__name__})"
+        )
         raise ValueError(message) from error
     return findings
 
 
-async def _request(caller, target, progress):
-    """Send a request to the LLM for the given target"""
-    print(progress, file=sys.stderr)
-    async with asyncio.timeout(caller.kwargs.get("timeout")):
-        return await caller.call(_PROMPT, target.content, _FORMAT)
-
-
-def _diagnostics(target, response, finding_type):
-    """Generate diagnostics from the LLM response"""
-    seen = set()
-    for item in _Review.model_validate(response).findings:
-        valid = (
-            target.start <= item.start <= item.end <= target.end
-            and item.rule not in seen
-            and item.evidence
-            and item.why
-            and item.fix
+async def _review_target(caller, target, finding_type):
+    """Validate each response with its own target and error context."""
+    stage = f"reviewing {target.label}"
+    try:
+        response = await caller.call(
+            target.prompt, target.content, target.response_format
         )
-        if not valid:
-            message = "invalid or duplicate LLM finding"
-            raise ValueError(message)
-        seen.add(item.rule)
-        detail = (
-            f"lines {item.start}-{item.end}: {item.evidence} "
-            f"{item.why} Suggestion: {item.fix}"
-        )
-        yield finding_type(
-            target.path,
-            item.start,
-            1,
-            item.rule,
-            target.name,
-            " ".join(detail.split()),
-        )
+        stage = f"validating the response for {target.name}"
+        return target, list(target.diagnostics(response, finding_type))
+    except Exception as error:
+        message = f"LLM review failed while {stage} ({type(error).__name__})"
+        raise _TargetError(message) from error

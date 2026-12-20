@@ -106,6 +106,12 @@ def _arguments(argv):
         help="review every function (default with explicit paths)",
     )
     parser.add_argument(
+        "--intent",
+        metavar="TEXT",
+        help="also review the selected diff against this goal (CMP009; "
+        "implies --diff HEAD unless another ref is supplied)",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="preview LLM inputs and estimated tokens without calling a model",
@@ -116,6 +122,12 @@ def _arguments(argv):
         help="abort above this count (default: 25 unless --all)",
     )
     args = parser.parse_args(argv)
+    if args.intent is not None:
+        if not args.intent.strip():
+            parser.error("--intent requires a nonempty goal")
+        if args.all:
+            parser.error("--intent cannot be used with --all")
+        args.diff = args.diff or "HEAD"
     if args.max_functions is not None and args.max_functions < 1:
         parser.error("--max-functions must be positive")
     if not args.llm_config and (
@@ -314,7 +326,7 @@ def _analyze_step(statement):
         statement,
         {node.id for node in names if isinstance(node.ctx, ast.Load)} - bound,
         {node.id for node in names if isinstance(node.ctx, ast.Store)} - bound,
-        sum(_is_transform(node) for node in nodes),
+        sum(_is_transform_candidate(node) for node in nodes),
         _workflow_step(statement),
         any(_embedded_detail(node) for node in nodes),
         sum(isinstance(node, ast.stmt) for node in nodes),
@@ -341,8 +353,8 @@ def _is_nonbuiltin_named_call(node):
     )
 
 
-def _is_transform(node):
-    """Check if the node represents a transform operation"""
+def _is_transform_candidate(node):
+    """Recognize possible transforms, including all attribute calls"""
     return isinstance(node, _TRANSFORMS) or (
         isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
     )
@@ -582,7 +594,7 @@ def _complex_test(test):
     return (
         any(isinstance(node, (ast.BoolOp, ast.Compare)) for node in nodes)
         and sum(
-            _is_transform(node) or _is_nonbuiltin_named_call(node)
+            _is_transform_candidate(node) or _is_nonbuiltin_named_call(node)
             for node in nodes
         )
         >= _MIN_TRANSFORMS
