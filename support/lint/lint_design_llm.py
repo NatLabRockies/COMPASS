@@ -189,7 +189,8 @@ class Reviewer:
         if self.diff_review and self.diff_review.additions:
             targets.append(self.diff_review)
         if self.args.dry_run or not targets:
-            _preview(targets, count)
+            stream = sys.stderr if self.args.pr else sys.stdout
+            _preview(targets, count, stream)
             return []
         limit = self.args.max_functions
         if limit and count > limit:
@@ -297,17 +298,17 @@ def _helpers(name, node, definitions):
             yield helper
 
 
-def _preview(targets, function_count):
+def _preview(targets, function_count, stream):
     """Preview the LLM review for the given targets"""
     total = 0
     for target in targets:
         overhead = len(target.prompt) + len(json.dumps(target.response_format))
         total += (len(target.content) + overhead) // 4
-        print(f"LLM target: {target.label}")
+        print(f"LLM target: {target.label}", file=stream)
     scope = f"{function_count} functions"
     if len(targets) > function_count:
         scope += ", 1 diff"
-    print(f"LLM: {scope}, ~{total} input tokens; no calls made")
+    print(f"LLM: {scope}, ~{total} input tokens; no calls made", file=stream)
 
 
 def _model(config_path):

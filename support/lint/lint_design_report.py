@@ -1,12 +1,16 @@
-"""Rich terminal output for function and diff design findings"""
+"""Terminal and pull request reports for function and diff findings"""
 
+import importlib.util
 import linecache
 from pathlib import Path
 
-from rich.console import Console
-from rich.syntax import Syntax
-from rich.table import Table
-from rich.text import Text
+
+RICH_AVAILABLE = importlib.util.find_spec("rich") is not None
+if RICH_AVAILABLE:
+    from rich.console import Console
+    from rich.syntax import Syntax
+    from rich.table import Table
+    from rich.text import Text
 
 
 _TITLES = {
@@ -47,6 +51,50 @@ def print_report(findings, counts, *, static_only):
         "  ·  ".join(f"{rule}: {counts[rule]}" for rule in sorted(counts)),
         style="dim",
     )
+
+
+def print_pr_report(findings, *, static_only):
+    """Print a Markdown review with actionable suggestions"""
+    print("## COMPASS design review\n")
+    if static_only:
+        print("> **Static checks only.** No LLM results are included.\n")
+    if not findings:
+        print("No findings from the completed checks.")
+        return
+
+    print(
+        "Please address each finding below. Verify it against the code, "
+        "make the smallest fix that preserves the intended behavior, and "
+        "run the relevant tests. If a finding doesn't apply, explain why "
+        "in your reply."
+    )
+    if any(finding.why for finding in findings):
+        print(
+            "\nFindings marked **LLM** come from a local review, not CI. "
+            "Use the reasoning below; no model access is required."
+        )
+    for finding in findings:
+        _print_pr_finding(finding)
+
+
+def _print_pr_finding(finding):
+    """Keep each finding and its proposed fix in one checklist item"""
+    title = f"**{finding.rule} — {_TITLES[finding.rule]}**"
+    if finding.why:
+        title += " (LLM)"
+    location = f"`{finding.location}`"
+    if finding.end_line > finding.line:
+        location += f" (lines {finding.line}-{finding.end_line})"
+    message = finding.message
+    if not finding.why:
+        message = f"`{finding.name}` {message}"
+    elif finding.end_line:
+        location += f" in `{finding.name}`"
+    print(f"\n- [ ] {title} · {location}")
+    print(f"  - **Issue:** {' '.join(message.split())}")
+    if finding.why:
+        print(f"  - **Why:** {' '.join(finding.why.split())}")
+    print(f"  - **Suggested fix:** {' '.join(finding.suggestion.split())}")
 
 
 def _print_finding(console, finding):

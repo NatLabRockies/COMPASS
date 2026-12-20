@@ -482,6 +482,17 @@ def test_clean_report(cli, capsys):
     assert capsys.readouterr().out.strip() == "All checks passed!"
 
 
+def test_clean_pr_report(cli, capsys):
+    """Don't ask for changes on a clean review."""
+    Path("sample.py").write_text("def calculate(): pass", encoding="utf-8")
+    assert cli(["--pr", "sample.py"]) == 0
+    output = capsys.readouterr().out
+    assert "No findings" in output and "Please address" not in output
+    with pytest.raises(SystemExit) as error:
+        cli(["--pr", "--simple-print", "sample.py"])
+    assert error.value.code == 2
+
+
 @pytest.mark.parametrize("path", ["missing", "empty", "bad.txt", "bad.py"])
 def test_broken_scan(cli, capsys, path):
     """Distinguish bad input and syntax errors from a clean scan."""
@@ -571,6 +582,43 @@ def test_rich_semantic_review(cli, review, capsys):
     assert "why: Readability impact." in output
     assert "help: Use [bold]a verb[/bold]." in output
     assert "2 findings in 1 file" in output
+
+
+def test_pr_report(cli, review, capsys):
+    """Print all findings as Markdown, keeping progress off stdout."""
+    Path("sample.py").write_text("def get():\n    return 1", encoding="utf-8")
+    review.return_value = {"findings": [_suggestion("CMP007")]}
+    assert cli(["--pr", "--llm-config", "run.json5", "sample.py"]) == 1
+    output = capsys.readouterr()
+    report = output.out
+    assert report.startswith("## COMPASS design review")
+    assert "Please address each finding" in report
+    assert "local review, not CI" in report
+    assert report.count("- [ ]") == 2
+    assert report.index("CMP001") < report.index("CMP007")
+    assert "`get` starts with get/set." in report
+    assert "**Suggested fix:** Name the specific action." in report
+    assert "**CMP007 — Misleading name** (LLM)" in report
+    assert "`sample.py:1:1` (lines 1-2) in `get`" in report
+    assert "**Issue:** Specific evidence." in report
+    assert "**Why:** Readability impact." in report
+    assert "**Suggested fix:** An actionable change." in report
+    assert "LLM 1/1" in output.err and "LLM 1/1" not in report
+    assert "\x1b" not in report and "run.json5" not in report
+
+
+def test_partial_pr_report(cli, review, capsys):
+    """Identify static-only results when previewing or after failure."""
+    Path("sample.py").write_text("def get(): pass", encoding="utf-8")
+    args = ["--pr", "--llm-config", "run.json5", "sample.py"]
+    assert cli([*args, "--dry-run"]) == 1
+    preview = capsys.readouterr()
+    assert "no calls made" in preview.err and "LLM target" not in preview.out
+    assert "Static checks only" in preview.out and "CMP001" in preview.out
+    review.assert_not_awaited()
+    review.side_effect = RuntimeError("private information")
+    assert cli(args) == 2
+    assert capsys.readouterr().out == preview.out
 
 
 def test_helper_context(cli, review, capsys):
@@ -683,7 +731,8 @@ def test_invalid_intent_options(cli, args):
     assert error.value.code == 2
 
 
-def test_diff_review(cli, review, monkeypatch, capsys):
+@pytest.mark.parametrize("output_flag", ["--simple-print", "--pr"])
+def test_diff_review(cli, review, monkeypatch, capsys, output_flag):
     """Add one scoped diff request without replacing function checks."""
     Path("worker.py").write_text(
         "def poll(): return 1\ndef unchanged(): pass\n", encoding="utf-8"
@@ -711,7 +760,7 @@ def test_diff_review(cli, review, monkeypatch, capsys):
         {"findings": [suggestion]},
     ]
     args = [
-        "--simple-print",
+        output_flag,
         "--llm-config",
         "run.json5",
         "--intent",
@@ -733,9 +782,15 @@ def test_diff_review(cli, review, monkeypatch, capsys):
     assert "File: worker.py" in content and "-def poll(): pass" in content
     assert "File: settings.py" in content and "+2: RETRIES = 3" in content
     output = capsys.readouterr().out
-    assert "settings.py:2:1: CMP009 diff Adds retries." in output
-    assert "Suggestion: Keep only the delay." in output
-    assert "CMP007: 1 | CMP008: 0 | CMP009: 1" in output
+    if output_flag == "--pr":
+        assert "**CMP009 — Unnecessary complexity (YAGNI)** (LLM)" in output
+        assert "`settings.py:2:1`" in output and "in `diff`" not in output
+        assert "**Why:** Retries change failure handling" in output
+        assert "**Suggested fix:** Keep only the delay." in output
+    else:
+        assert "settings.py:2:1: CMP009 diff Adds retries." in output
+        assert "Suggestion: Keep only the delay." in output
+        assert "CMP007: 1 | CMP008: 0 | CMP009: 1" in output
 
 
 def test_module_diff_preview(cli, review, monkeypatch, capsys):

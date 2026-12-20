@@ -3,7 +3,7 @@
 import argparse
 import ast
 import builtins
-import importlib.util
+import importlib
 import os
 import stat
 import sys
@@ -92,14 +92,18 @@ def main(argv=None):
 
 
 def _report(findings, args, extra_rules=()):
-    """Render findings with Rich or as one-line diagnostics"""
+    """Render findings as Markdown, terminal output or plain text"""
     findings = sorted(findings)
     counts = Counter(finding.rule for finding in findings)
-    if not args.simple_print and importlib.util.find_spec("rich"):
+    if not args.simple_print:
         report = _lint_module("lint_design_report")
         static_only = bool(args.llm_config and not extra_rules)
-        report.print_report(findings, counts, static_only=static_only)
-        return
+        if args.pr:
+            report.print_pr_report(findings, static_only=static_only)
+            return
+        if report.RICH_AVAILABLE:
+            report.print_report(findings, counts, static_only=static_only)
+            return
     for finding in findings:
         print(finding)
     rules = [*_RULES, *extra_rules]
@@ -117,10 +121,16 @@ def _arguments(argv):
     """Compile available arguments for lint CLI"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="*", type=Path)
-    parser.add_argument(
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument(
         "--simple-print",
         action="store_true",
         help="print one line per finding and rule totals without Rich",
+    )
+    output.add_argument(
+        "--pr",
+        action="store_true",
+        help="print a Markdown checklist for a pull request review",
     )
     parser.add_argument(
         "--llm-config",
