@@ -208,8 +208,8 @@ class TexasWaterRightsExtractor(BaseExtractionPlugin):
         )
 
         data_df = await parser.parse()
-        data_df = _set_data_year(data_df, extraction_context)
-        data_df = _set_data_sources(data_df, extraction_context)
+        data_df = _add_ordinance_year(data_df, extraction_context)
+        data_df = _add_document_sources(data_df, extraction_context)
         extraction_context.attrs["structured_data"] = data_df
         extraction_context.attrs["out_data_fn"] = (
             f"{self.jurisdiction.full_name} Water Rights.csv"
@@ -266,7 +266,7 @@ class TexasWaterRightsExtractor(BaseExtractionPlugin):
         return len(db["WCD_ID"].unique())
 
 
-def _set_data_year(data_df, extraction_context):
+def _add_ordinance_year(data_df, extraction_context):
     """Set the ordinance year column in the data DataFrame"""
     years = list(
         filter(
@@ -282,7 +282,7 @@ def _set_data_year(data_df, extraction_context):
     return data_df
 
 
-def _set_data_sources(data_df, extraction_context):
+def _add_document_sources(data_df, extraction_context):
     """Set the source  column in the data DataFrame"""
     sources = filter(
         None, [doc.attrs.get("source") for doc in extraction_context]

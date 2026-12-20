@@ -242,7 +242,7 @@ class SearchResultsCrawlStep(CollectionStep):
             return []
 
         excluded = []
-        candidates = _get_search_crawl_candidates(workflow, excluded)
+        candidates = _select_search_crawl_candidates(workflow, excluded)
         with event_step("collect.search_results_crawl.seeds"):
             emit_event(
                 "search_crawl_seeds",
@@ -465,12 +465,8 @@ class CompassWebsiteCrawlStep(CollectionStep):
         return docs
 
 
-def _get_search_crawl_candidates(workflow, excluded=None):
-    """Select collected HTML search docs using the saved rank cutoff
-
-    Search-engine documents that are not selected are appended to
-    `excluded`, if given, with the reason they were left out.
-    """
+def _select_search_crawl_candidates(workflow, excluded=None):
+    """Select ranked HTML crawl seeds and record requested exclusions"""
     candidates = []
     for info in workflow.collection.de_duplicator.values():
         if COMPASSDocumentCollectionStep.SEARCH_ENGINE not in info.from_steps:
@@ -645,7 +641,7 @@ def _merge_search_crawl_docs(docs_by_source, docs, candidate):
 async def _resolve_jurisdiction_website(workflow):
     """Try to set and resolve the website URL for this jurisdiction"""
     if workflow.jurisdiction_website:
-        workflow.jurisdiction_website = await _get_base_website(
+        workflow.jurisdiction_website = await _resolve_base_website(
             workflow.jurisdiction_website
         )
 
@@ -660,10 +656,10 @@ async def _resolve_jurisdiction_website(workflow):
 
     emit_branch("collect.website.known", "no")
     if website := await _find_jurisdiction_website_for_workflow(workflow):
-        workflow.jurisdiction_website = await _get_base_website(website)
+        workflow.jurisdiction_website = await _resolve_base_website(website)
 
 
-async def _get_base_website(website):
+async def _resolve_base_website(website):
     """Get the base URL for a website, following redirects if needed"""
     try:
         website = await get_redirected_url(website, timeout=30, verify=False)
