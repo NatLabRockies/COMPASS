@@ -441,7 +441,7 @@ class COMPASSCrawler:
         if self.max_depth is not None and depth >= self.max_depth:
             return
 
-        page_links = await self._get_links_from_page(link)
+        page_links = await self._rank_page_links(link)
         chosen = list(self._top_scored_links(page_links, link))
         with event_step("collect.crawler.links"):
             emit_event(
@@ -618,7 +618,7 @@ class COMPASSCrawler:
     async def _website_link_as_html_doc(self, link, depth, score):
         """Fetch page content as HTML doc"""
         logger.debug("Loading Link as HTML: %s", link)
-        html_text = await self._get_text_no_err(link.href)
+        html_text = await self._try_fetch_html(link.href)
 
         attrs = {_DEPTH_KEY: depth, _SCORE_KEY: score, "source": link.href}
         doc = HTMLDocument([html_text], attrs=attrs)
@@ -669,13 +669,13 @@ class COMPASSCrawler:
         visit.source = str(source).casefold()
         return is_new
 
-    async def _get_links_from_page(self, link):
+    async def _rank_page_links(self, link):
         """Get all links from a page sorted by relevance score"""
         if not link.consistent_domain:
             logger.debug("Detected new domain, stopping link discovery")
             return []
 
-        html_text = await self._get_text_no_err(link.href)
+        html_text = await self._try_fetch_html(link.href)
         page_links = []
         if html_text:
             page_links = _extract_links_from_html(
@@ -748,16 +748,16 @@ class COMPASSCrawler:
             )
         return True
 
-    async def _get_text_no_err(self, url):
+    async def _try_fetch_html(self, url):
         """Get all text from a page; return empty string if pw error"""
         try:
-            text = await self._get_text(url)
+            text = await self._fetch_html(url)
         except (PlaywrightError, RBPlaywrightError):
             text = ""
 
         return text
 
-    async def _get_text(self, url):
+    async def _fetch_html(self, url):
         """Get all html text from a page"""
         all_text = []
         timeout_ms = 180_000  # milliseconds
@@ -780,7 +780,7 @@ class COMPASSCrawler:
                 )
 
                 all_text.append(await page.content())
-                all_text += await _get_text_from_all_locators(page)
+                all_text += await _collect_click_results(page)
 
         return "\n".join(all_text)
 
@@ -893,7 +893,7 @@ def _is_blacklisted(title, path, url, url_filter):
     return url_filter.blacklist_match(url) is not None
 
 
-async def _get_text_from_all_locators(page):
+async def _collect_click_results(page):
     """Go through locators on page and get text behind them"""
     all_text = []
     for selector in _CLICKABLE_SELECTORS:
@@ -903,7 +903,7 @@ async def _get_text_from_all_locators(page):
         logger.trace("    - Found %d instances", locator_count)
         for index in range(locator_count):
             try:
-                text = await _get_locator_text(locators, index, page)
+                text = await _html_after_click(locators, index, page)
             except (PlaywrightError, RBPlaywrightError):
                 continue
             if text:
@@ -911,7 +911,7 @@ async def _get_text_from_all_locators(page):
     return all_text
 
 
-async def _get_locator_text(locators, index, page):
+async def _html_after_click(locators, index, page):
     """Get text after clicking on one of the page locators"""
     locator = locators.nth(index)
 

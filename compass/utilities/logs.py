@@ -525,7 +525,7 @@ class _JsonExceptionFileHandler(logging.Handler):
         exc_info = entry_dict.pop("exc_info", None)
 
         with self._lock:
-            records = self._get_existing_records()
+            records = self._read_existing_records()
             (
                 records.setdefault(module, {})
                 .setdefault(exc_info, [])
@@ -539,7 +539,7 @@ class _JsonExceptionFileHandler(logging.Handler):
             with self.filename.open("w", encoding=self.encoding) as f:
                 f.write(serialized_exception_info)
 
-    def _get_existing_records(self):
+    def _read_existing_records(self):
         """Get existing records from file"""
         with self.filename.open("r", encoding=self.encoding) as f:
             try:
@@ -588,7 +588,7 @@ def log_versions(logger):
         "numpy",
     ]
     for pkg in packages_to_log:
-        logger.debug_to_file("- %s version: %s", pkg, _get_version(pkg))
+        logger.debug_to_file("- %s version: %s", pkg, _package_version(pkg))
 
 
 def setup_logging_levels():
@@ -640,7 +640,7 @@ def configure_docling_subprocess_logging(sender):
     configure_subprocess_logging(_DoclingLogPipe(sender), None, ())
 
 
-def _get_version(pkg_name):
+def _package_version(pkg_name):
     """Get the version string for a package"""
     try:
         return version(pkg_name)

@@ -588,7 +588,7 @@ def _weighted_vote(out, raw_pages, doc_source):
         f"Validator weighted vote breakdown for doc from {doc_source} :"
     ]
     num_verdicts = 0
-    for verdict, text in _get_bool_verdicts(out, raw_pages):
+    for verdict, text in _iter_page_verdicts(out, raw_pages):
         weight = len(text)
         messages.append(f"\t- Weight={weight:,d}, Verdict={int(verdict)}")
         weights += weight
@@ -602,7 +602,7 @@ def _weighted_vote(out, raw_pages, doc_source):
     return total / weights, num_verdicts
 
 
-def _get_bool_verdicts(out, raw_pages):
+def _iter_page_verdicts(out, raw_pages):
     """Get only boolean verdicts from the output"""
     for verdict, text in zip(out, raw_pages, strict=True):
         if verdict is None:

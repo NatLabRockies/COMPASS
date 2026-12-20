@@ -241,14 +241,9 @@ async def find_jurisdiction_website(
     """
     kwargs.update(file_loader_kwargs or {})
 
-    name = jurisdiction.full_name_the_prefixed
-    name_no_the = name.removeprefix("the ")
-    query_1 = f"{name_no_the} website".casefold().replace(",", "")
-    query_2 = f"main website {name}".casefold().replace(",", "")
-
     with event_step("collect.website.search"):
         potential_website_links = await search_with_fallback(
-            queries=[query_1, query_2],
+            queries=_website_search_queries(jurisdiction),
             num_urls=3,
             url_ignore_substrings=url_ignore_substrings,
             browser_semaphore=search_semaphore,
@@ -997,6 +992,16 @@ def _relevance_result(doc, collector_labels):
             for label in collector_labels
         },
     }
+
+
+def _website_search_queries(jurisdiction):
+    """Build search queries for the jurisdiction's official website"""
+    name = jurisdiction.full_name_the_prefixed
+    short_name = name.removeprefix("the ")
+    return [
+        f"{short_name} website".casefold().replace(",", ""),
+        f"main website {name}".casefold().replace(",", ""),
+    ]
 
 
 def _normalize_website_candidates(urls):

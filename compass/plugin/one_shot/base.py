@@ -290,7 +290,7 @@ def create_schema_based_one_shot_extraction_plugin(config, tech):
             if not config.get("heuristic_keywords"):
                 return NoOpHeuristic()
 
-            hk = await self._get_heuristic_keywords()
+            hk = await self._resolve_heuristic_keywords()
 
             class SchemaBasedHeuristic(KeywordBasedHeuristic):
                 NOT_TECH_WORDS = hk["NOT_TECH_WORDS"]
@@ -427,7 +427,7 @@ def create_schema_based_one_shot_extraction_plugin(config, tech):
 
             return wk
 
-        async def _get_heuristic_keywords(self):
+        async def _resolve_heuristic_keywords(self):
             """Get keyword lists for the heuristic document filter"""
             if self.HEURISTIC_KEYWORDS:
                 return self.HEURISTIC_KEYWORDS
