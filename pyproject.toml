@@ -200,10 +200,13 @@ convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["unused-import"]
-"support/containers/container_checks.py" = [
-  "implicit-namespace-package",
+"support/**/*" = ["implicit-namespace-package"]
+"support/lint/lint_design_llm.py" = [
   "import-outside-top-level",
+  "suspicious-subprocess-import",
+  "subprocess-without-shell-equals-true",
 ]
+"support/containers/container_checks.py" = ["import-outside-top-level"]
 "{tests,evals}/**.py" = [
   "unused-function-argument",
   "unused-method-argument",
