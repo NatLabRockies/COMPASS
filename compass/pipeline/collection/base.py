@@ -150,21 +150,14 @@ class DocumentCollection:
             # extraction, saving) is tagged with the step
             with event_tags(collection=str(step.STEP_NAME)):
                 docs = await self._run_collection_step(step)
+                context = await self._handoff_documents(
+                    docs, eager_extract=eager_extract
+                )
+                if context is not None:
+                    emit_branch("next_step", "yes")
+                    return self._context_with_documented_steps(context)
+
                 more_steps = index + 1 < len(steps)
-                if eager_extract:
-                    context = await self.workflow.extraction.extract_from_docs(
-                        docs
-                    )
-                    if context is not None:
-                        emit_branch("next_step", "yes")
-                        return self._context_with_documented_steps(context)
-                else:
-                    emit_branch("handoff", "collection-only run")
-                    self._collection_info = (
-                        await self.workflow.write_collection_shard_no_fail(
-                            self.de_duplicator, self._completed_steps
-                        )
-                    )
                 emit_branch(
                     "next_step",
                     "no: next step" if more_steps else "no steps left",
@@ -298,6 +291,19 @@ class DocumentCollection:
         self.de_duplicator.add_docs(docs, step_name=str(step.STEP_NAME))
         self._completed_steps.add(step.STEP_NAME)
         return docs
+
+    async def _handoff_documents(self, docs, *, eager_extract):
+        """Extract immediately or save collection progress for later"""
+        if eager_extract:
+            return await self.workflow.extraction.extract_from_docs(docs)
+
+        emit_branch("handoff", "collection-only run")
+        self._collection_info = (
+            await self.workflow.write_collection_shard_no_fail(
+                self.de_duplicator, self._completed_steps
+            )
+        )
+        return None
 
     def _context_with_documented_steps(self, context):
         """Attach collection steps to each document in the context"""
