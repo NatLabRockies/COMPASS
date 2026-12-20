@@ -100,7 +100,7 @@ Use `pixi add --feature python-dev <package>` to add a dependency that is only u
 
 **Before finishing Python changes:**
 
-1. Read each changed function and helper from top to bottom. Can you follow the steps and decisions without opening every definition? Check the diff for work the request doesn't require.
+1. Read each changed function and helper from top to bottom. Can you follow the steps and decisions without opening every definition? Apply the [YAGNI rule](#keep-changes-proportional-to-the-request) to the diff: remove anything justified only by a hypothetical future need.
 2. Run `pixi run -e pdev lint-design <changed-python-files>` with the paths of the Python files you changed. Address findings introduced by your changes without refactoring unrelated code.
 3. Apply the semantic checks yourself even when the static scan is clean. [LLM review](../docs/source/dev/function_design_review.rst) is optional, not a prerequisite for handoff.
 
@@ -185,7 +185,9 @@ Example: Add a helper to print current package version.
 
 ### Keep changes proportional to the request
 
-**YAGNI (You Aren't Gonna Need It).** Implement only what the current request requires. Don't add defensive checks, fallbacks, or configuration options for hypothetical cases. If you suspect a bug, first reproduce it with a failing test, then make the smallest fix that makes the test pass.
+**YAGNI (You Aren't Gonna Need It).** Before adding behavior, ask: **What part of the current request would fail without this?** If the only answer is that someone might need it later, leave it out. This applies to abstractions, extension points, configuration options, defensive checks, and fallbacks. If you suspect a bug, first reproduce it with a failing test, then make the smallest fix that makes the test pass.
+
+**Do not add backward compatibility unless the user explicitly requests it.** When renaming an API, update its callers, tests, and documentation in the repository. Mention the breaking change at handoff rather than adding aliases, wrappers, or migration logic for hypothetical external callers. Don't write a test for an unrequested behavior and then use that test to justify the behavior.
 
 Keep caller-specific behavior local. Before expanding a shared API or changing a shared policy, identify which requirement or failing test makes that necessary. Get approval before expanding the scope of the request.
 
