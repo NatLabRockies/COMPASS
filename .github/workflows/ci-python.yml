@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - 'compass/**/*.py'
+      - 'support/lint/lint_design*.py'
       - 'tests/**/*.py'
       - .github/workflows/ci-python.yml
       - pyproject.toml
@@ -20,6 +21,7 @@ on:
   pull_request:
     paths:
       - 'compass/**/*.py'
+      - 'support/lint/lint_design*.py'
       - 'tests/**/*.py'
       - .github/workflows/ci-python.yml
       - pyproject.toml
@@ -54,6 +56,17 @@ jobs:
           failed: false  # true
           sort: desc
           ignore_complexity: false  # Set to true to ignore complexity checks
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Check Python Function Design
+        shell: bash
+        run: |
+          status=0
+          python support/lint/lint_design.py | tee "$RUNNER_TEMP/lint-design.txt" || status=$?
+          echo '### Function design' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 1 "$RUNNER_TEMP/lint-design.txt" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
   locked-tests:
     needs: lint
