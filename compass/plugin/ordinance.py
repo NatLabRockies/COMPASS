@@ -648,6 +648,12 @@ class OrdinanceParser(BaseLLMCaller, BaseParser):
             **self.kwargs,
         )
 
+    @staticmethod
+    def _mentions_non_participation(text):
+        """Recognize non-participating owners across line breaks"""
+        normalized = text.casefold().replace("\n", "").replace(" ", "-")
+        return "non-participating" in normalized
+
 
 class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
     """Base class for COMPASS extraction plugins

@@ -116,6 +116,20 @@ async def _run_multi_doc_merge(plugin, context, data_dfs):
     return out.attrs["structured_data"]
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("NON-PARTICIPATING owners", True),
+        ("Non participating owners", True),
+        ("non-\nparticipating owners", True),
+        ("participating owners", False),
+    ],
+)
+def test_non_participation_wording(text, expected):
+    """Recognize the same ownership wording across setback parsers"""
+    assert OrdinanceParser._mentions_non_participation(text) is expected
+
+
 def test_plugin_validation_parse_key_same():
     """Test plugin interface validation logic"""
 
