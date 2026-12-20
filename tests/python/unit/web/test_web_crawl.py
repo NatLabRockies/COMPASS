@@ -30,8 +30,8 @@ from compass.web.website_crawl import (
     _debug_info_on_links,
     _default_found_enough_docs,
     _extract_links_from_html,
-    _get_locator_text,
-    _get_text_from_all_locators,
+    _html_after_click,
+    _collect_click_results,
 )
 
 
@@ -57,7 +57,7 @@ class StubLocator:
         if self.exc:
             raise self.exc
         if self.content is not None and self.page is not None:
-            self.page.set_html(self.content)
+            self.page.html = self.content
 
 
 class StubLocators:
@@ -80,7 +80,7 @@ class StubPage:
     """Stub Playwright page for deterministic content capture"""
 
     def __init__(self, html, locator_map=None):
-        self._html = html
+        self.html = html
         self._locator_map = locator_map or {}
         self.visited = []
 
@@ -91,10 +91,7 @@ class StubPage:
         return None
 
     async def content(self):
-        return self._html
-
-    def set_html(self, html):
-        self._html = html
+        return self.html
 
     def locator(self, selector):
         locators = self._locator_map.get(selector, [])
@@ -163,12 +160,10 @@ def crawler_setup(monkeypatch):
     monkeypatch.setattr(website_crawl, "AsyncWebFileLoader", DummyLoader)
     monkeypatch.setattr(website_crawl, "COMPASSWebFileLoader", DummyLoader)
 
-    async def get_redirected_url(url, **_kwargs):  # ruff: ignore[unused-async]
+    async def no_redirect(url, **_kwargs):  # ruff: ignore[unused-async]
         return url
 
-    monkeypatch.setattr(
-        website_crawl, "get_redirected_url", get_redirected_url
-    )
+    monkeypatch.setattr(website_crawl, "get_redirected_url", no_redirect)
 
     async def validator(doc):
         await asyncio.sleep(0)
@@ -459,7 +454,7 @@ async def test_get_locator_text_returns_none_when_not_visible():
 
     page = StubPage("<html></html>")
     locators = StubLocators(page, [StubLocator(visible=False)])
-    assert await _get_locator_text(locators, 0, page) is None
+    assert await _html_after_click(locators, 0, page) is None
 
 
 @pytest.mark.asyncio
@@ -468,7 +463,7 @@ async def test_get_locator_text_returns_none_when_not_enabled():
 
     page = StubPage("<html></html>")
     locators = StubLocators(page, [StubLocator(enabled=False)])
-    assert await _get_locator_text(locators, 0, page) is None
+    assert await _html_after_click(locators, 0, page) is None
 
 
 @pytest.mark.asyncio
@@ -478,7 +473,7 @@ async def test_get_locator_text_returns_content_on_click():
     updated_html = "<html>clicked</html>"
     page = StubPage("<html>original</html>")
     locators = StubLocators(page, [StubLocator(content=updated_html)])
-    assert await _get_locator_text(locators, 0, page) == updated_html
+    assert await _html_after_click(locators, 0, page) == updated_html
 
 
 @pytest.mark.asyncio
@@ -492,7 +487,7 @@ async def test_get_text_from_all_locators_collects_text():
             "button": [StubLocator(content=updated_html)],
         },
     )
-    assert await _get_text_from_all_locators(page) == [updated_html]
+    assert await _collect_click_results(page) == [updated_html]
 
 
 @pytest.mark.asyncio
@@ -509,7 +504,7 @@ async def test_get_text_from_all_locators_ignores_errors():
             ]
         },
     )
-    assert await _get_text_from_all_locators(page) == []
+    assert await _collect_click_results(page) == []
 
 
 @pytest.mark.asyncio
@@ -612,7 +607,7 @@ async def test_website_link_is_doc_external_collects_html_doc(
     async def fake_tempfile_call(_doc, _text):  # ruff:ignore[unused-async]
         return None
 
-    monkeypatch.setattr(crawler, "_get_text_no_err", fake_get_text_no_err)
+    monkeypatch.setattr(crawler, "_try_fetch_html", fake_get_text_no_err)
     monkeypatch.setattr(
         website_crawl.TempFileCache, "call", fake_tempfile_call
     )
@@ -642,7 +637,7 @@ async def test_website_link_is_doc_external_sets_cache_fn(
     async def fake_tempfile_call(_doc, _text):  # ruff:ignore[unused-async]
         return cache_fn
 
-    monkeypatch.setattr(crawler, "_get_text_no_err", fake_get_text_no_err)
+    monkeypatch.setattr(crawler, "_try_fetch_html", fake_get_text_no_err)
     monkeypatch.setattr(
         website_crawl.TempFileCache, "call", fake_tempfile_call
     )
@@ -733,7 +728,7 @@ async def test_website_link_as_html_doc_adds_document(
 
     monkeypatch.setattr(
         crawler,
-        "_get_text_no_err",
+        "_try_fetch_html",
         types.MethodType(fake_get_text, crawler),
     )
 
@@ -771,7 +766,7 @@ async def test_get_links_from_page_skips_inconsistent_domain(
 
     monkeypatch.setattr(
         crawler,
-        "_get_text_no_err",
+        "_try_fetch_html",
         types.MethodType(fail_get_text, crawler),
     )
 
@@ -780,7 +775,7 @@ async def test_get_links_from_page_skips_inconsistent_domain(
         href="https://other.com/page",
         base_domain="https://example.com",
     )
-    assert await crawler._get_links_from_page(link) == []
+    assert await crawler._rank_page_links(link) == []
 
 
 @pytest.mark.asyncio
@@ -812,7 +807,7 @@ async def test_get_links_from_page_returns_sorted_scores(
 
     monkeypatch.setattr(
         crawler,
-        "_get_text_no_err",
+        "_try_fetch_html",
         types.MethodType(fake_get_text, crawler),
     )
     crawler.url_scorer = scorer
@@ -822,7 +817,7 @@ async def test_get_links_from_page_returns_sorted_scores(
         href="https://example.com/index",
         base_domain="https://example.com",
     )
-    results = await crawler._get_links_from_page(link)
+    results = await crawler._rank_page_links(link)
     assert [item["score"] for item in results] == [30, 20, 10]
     assert results[0]["title"] == "Keep"
 
@@ -841,10 +836,10 @@ async def test_get_text_no_err_handles_playwright_error(
 
     monkeypatch.setattr(
         crawler,
-        "_get_text",
+        "_fetch_html",
         types.MethodType(raise_error, crawler),
     )
-    assert not await crawler._get_text_no_err("https://example.com")
+    assert not await crawler._try_fetch_html("https://example.com")
 
 
 @pytest.mark.asyncio
@@ -861,7 +856,7 @@ async def test_get_text_uses_playwright_and_collects_content(
         return ["clicked"]
 
     monkeypatch.setattr(
-        website_crawl, "_get_text_from_all_locators", fake_text_from_locators
+        website_crawl, "_collect_click_results", fake_text_from_locators
     )
 
     class StubBrowser:
@@ -894,7 +889,7 @@ async def test_get_text_uses_playwright_and_collects_content(
     )
     monkeypatch.setattr(website_crawl, "pw_page", fake_pw_page)
 
-    result = await crawler._get_text("https://example.com")
+    result = await crawler._fetch_html("https://example.com")
     assert result == "<html>body</html>\nclicked"
     assert "https://example.com" in page.visited
 
@@ -964,7 +959,7 @@ async def test_run_checks_top_scores_and_limits_links_per_score(
         return url
 
     monkeypatch.setattr(crawler, "_website_link_is_doc", fake_is_doc)
-    monkeypatch.setattr(crawler, "_get_links_from_page", fake_get_links)
+    monkeypatch.setattr(crawler, "_rank_page_links", fake_get_links)
     monkeypatch.setattr(website_crawl, "get_redirected_url", fake_redirect)
 
     await crawler.run(base_url, crawl_timeout_s=10)
@@ -1013,7 +1008,7 @@ async def test_run_depth_is_inclusive_and_awaits_final_loader(
         await asyncio.sleep(0)
         return final_doc
 
-    monkeypatch.setattr(crawler, "_get_links_from_page", fake_get_links)
+    monkeypatch.setattr(crawler, "_rank_page_links", fake_get_links)
     monkeypatch.setattr(website_crawl, "get_redirected_url", fake_redirect)
     monkeypatch.setattr(crawler.final_afl, "fetch", fake_final_fetch)
 
@@ -1080,7 +1075,7 @@ async def test_run_revisits_page_at_shorter_depth(crawler_setup, monkeypatch):
         final_doc.empty = False
         return final_doc
 
-    monkeypatch.setattr(crawler, "_get_links_from_page", fake_get_links)
+    monkeypatch.setattr(crawler, "_rank_page_links", fake_get_links)
     monkeypatch.setattr(crawler, "_website_link_is_doc", fake_is_doc)
     monkeypatch.setattr(website_crawl, "get_redirected_url", fake_redirect)
     monkeypatch.setattr(crawler.final_afl, "fetch", fake_final_fetch)
@@ -1140,7 +1135,7 @@ async def test_run_skips_known_pdf_at_shorter_depth(
             link["score"] = 20 if link["title"] == "Departments" else 10
         return links
 
-    monkeypatch.setattr(crawler, "_get_text", fake_get_text)
+    monkeypatch.setattr(crawler, "_fetch_html", fake_get_text)
     crawler.url_scorer = scorer
 
     docs = await crawler.run(base_url, crawl_timeout_s=10)
@@ -1193,7 +1188,7 @@ async def test_run_revisits_only_with_depth_limit(
         await asyncio.sleep(0)
         return ""
 
-    monkeypatch.setattr(crawler, "_get_text", fake_get_text)
+    monkeypatch.setattr(crawler, "_fetch_html", fake_get_text)
 
     await crawler._run(base_url, link=link, depth=1, score=10)
 
@@ -1298,7 +1293,7 @@ async def test_blacklisted_redirect_does_not_consume_crawl_limit(
         progress_urls.append(link.href)
 
     monkeypatch.setattr(crawler, "_website_link_is_doc", fake_is_doc)
-    monkeypatch.setattr(crawler, "_get_links_from_page", fake_get_links)
+    monkeypatch.setattr(crawler, "_rank_page_links", fake_get_links)
     monkeypatch.setattr(website_crawl, "get_redirected_url", fake_redirect)
 
     await crawler.run(

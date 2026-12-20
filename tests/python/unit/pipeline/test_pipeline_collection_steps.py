@@ -188,7 +188,7 @@ def test_search_candidates_never_refresh_completed_search(monkeypatch):
         unexpected_search,
     )
 
-    assert steps_module._get_search_crawl_candidates(workflow) == []
+    assert steps_module._select_search_crawl_candidates(workflow) == []
     assert workflow.num_search_results_to_crawl == 2
 
 
@@ -252,7 +252,7 @@ def test_search_crawl_uses_existing_document_type(
         [doc], step_name=COMPASSDocumentCollectionStep.SEARCH_ENGINE
     )
 
-    candidates = steps_module._get_search_crawl_candidates(workflow)
+    candidates = steps_module._select_search_crawl_candidates(workflow)
 
     assert bool(candidates) is eligible
     if eligible:
@@ -288,7 +288,7 @@ def test_search_crawl_skips_local_sources(source, eligible):
         [doc], step_name=COMPASSDocumentCollectionStep.SEARCH_ENGINE
     )
 
-    candidates = steps_module._get_search_crawl_candidates(workflow)
+    candidates = steps_module._select_search_crawl_candidates(workflow)
 
     assert bool(candidates) is eligible
     if eligible:
@@ -543,7 +543,7 @@ async def test_elm_website_crawl_uses_provided_website_without_discovery(
         return [], []
 
     monkeypatch.setattr(
-        steps_module, "_get_base_website", fake_get_base_website
+        steps_module, "_resolve_base_website", fake_get_base_website
     )
     monkeypatch.setattr(
         steps_module,
@@ -589,7 +589,7 @@ async def test_elm_website_crawl_attempts_discovery_when_models_present(
         fake_discover,
     )
     monkeypatch.setattr(
-        steps_module, "_get_base_website", fake_get_base_website
+        steps_module, "_resolve_base_website", fake_get_base_website
     )
     monkeypatch.setattr(
         steps_module,

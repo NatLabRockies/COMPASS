@@ -635,10 +635,7 @@ def test_collection_cli_resumes_then_resets_on_next_invocation(
     initial = cli_runner.invoke(main, args)
     assert initial.exit_code == 0, f"{initial.output}\n{initial.exception}"
     output = collection_cli_config.parent / "output"
-    shard_fp = next(output.rglob("*_collection_manifest.json"))
-    shard = json.loads(shard_fp.read_text(encoding="utf-8"))
-    shard["completed_step_document_counts"] = {}
-    shard_fp.write_text(json.dumps(shard), encoding="utf-8")
+    shard_fp = _mark_collection_unfinished(output)
     second_fp = collection_cli_config.parent / "second.txt"
     second_fp.write_text(
         "Second distinct ordinance document", encoding="utf-8"
@@ -835,6 +832,15 @@ def test_collection_cli_targets_follow_output_override(
     assert result.exit_code == 0, f"{result.output}\n{result.exception}"
     assert (override / COLLECTION_MANIFEST_FILENAME).exists()
     assert not (collection_cli_config.parent / "output").exists()
+
+
+def _mark_collection_unfinished(output):
+    """Clear the saved step counts to simulate an interrupted run"""
+    shard_fp = next(output.rglob("*_collection_manifest.json"))
+    shard = json.loads(shard_fp.read_text(encoding="utf-8"))
+    shard["completed_step_document_counts"] = {}
+    shard_fp.write_text(json.dumps(shard), encoding="utf-8")
+    return shard_fp
 
 
 if __name__ == "__main__":
