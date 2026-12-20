@@ -89,7 +89,7 @@ Use `pixi add --feature python-dev <package>` to add a dependency that is only u
 
 **As you write**, apply these standards to new and modified functions, including helpers:
 
-- **Name the actual behavior (CMP001, CMP007).** Avoid `get` or `set` as the first word, even after leading underscores. Preserve required interface names. A name should tell callers what to expect, not list every detail. Use `_import_sibling_module`, not `_lint_module`, for a function that imports a module without linting it.
+- **Name the actual behavior (CMP001, CMP007).** Avoid `get` or `set` as the first word, even after leading underscores. Preserve required interface names. [Use a verb only when it adds meaning](#use-a-verb-only-when-it-adds-meaning). If a noun phrase tells callers what the function returns, prefer `website_crawl_keywords` over `get_website_keywords` or `resolve_website_keywords`.
 - **Give each function one responsibility (CMP006).** Coordinating several steps toward one outcome is one responsibility. Separate tasks that change independently, such as parsing a response and saving it to disk.
 - **Keep workflows at one level of abstraction (CMP003, CMP005).** If a search workflow pauses to normalize names and assemble several query strings, let `_website_search_queries(jurisdiction)` describe that step. Keep the related string operations together inside the helper.
 - **Make decisions easy to read (CMP002, CMP004).** Keep control flow within three levels of nesting. Prefer guard clauses or `continue` over another nested branch. When several transformations obscure what an `if` tests, name the condition, for example `if _mentions_non_participation(text):`.
@@ -190,3 +190,7 @@ Example: Add a helper to print current package version.
 Keep caller-specific behavior local. Before expanding a shared API or changing a shared policy, identify which requirement or failing test makes that necessary. Get approval before expanding the scope of the request.
 
 For example, if a rate-limited provider spins when no jobs are running, yield in that branch; don't also redesign timeouts, cancellation, or shutdown for every service.
+
+### Use a verb only when it adds meaning
+
+When renaming a function, try dropping `get` or `set` before substituting another verb. If removing `resolve`, `replace`, or another verb loses no information, leave it out. Keep a verb when it tells callers about an action they need to know about: `fill_missing_keywords` fills gaps without replacing existing entries, and `_import_sibling_module` imports a module rather than linting it as `_lint_module` would suggest.
