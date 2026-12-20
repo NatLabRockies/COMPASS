@@ -62,7 +62,7 @@ def scan(cli, capsys):
 
     def run(source):
         Path("sample.py").write_text(dedent(source).lstrip(), encoding="utf-8")
-        status = cli(["sample.py"])
+        status = cli(["--simple-print", "sample.py"])
         output = capsys.readouterr()
         assert not output.err
         *findings, totals = output.out.splitlines()
@@ -445,15 +445,41 @@ def test_discovery_and_reporting(cli, capsys):
     (package / "example.py").write_text(
         "def get(): pass\ndef set(): pass", encoding="utf-8"
     )
-    assert cli([]) == 1
+    assert cli(["--simple-print"]) == 1
     output = capsys.readouterr().out
-    assert cli(["compass/last.py", "compass", "compass/first"]) == 1
+    paths = ["compass/last.py", "compass", "compass/first"]
+    assert cli(["--simple-print", *paths]) == 1
     assert capsys.readouterr().out == output
     first, second, last, totals = output.splitlines()
     assert first.startswith("compass/first/example.py:1:1: CMP001 get ")
     assert second.startswith("compass/first/example.py:2:1: CMP001 set ")
     assert last.startswith("compass/last.py:3:1: CMP001 _get_id ")
     assert totals == "CMP001: 3 | CMP002: 0 | CMP003: 0 | CMP004: 0"
+
+
+def test_rich_report(cli, capsys, monkeypatch):
+    """Show actionable findings at narrow widths without losing code."""
+    monkeypatch.setenv("COLUMNS", "46")
+    Path("sample.py").write_text(
+        "class Client:\n    def get_value(self): return '[red]'\n",
+        encoding="utf-8",
+    )
+    assert cli(["sample.py"]) == 1
+    output = capsys.readouterr().out
+    assert "CMP001  Accessor-style name" in output
+    assert "sample.py:2:5" in output
+    assert "def get_value(self): return '[red]'" in output
+    assert "issue: Client.get_value" in output
+    assert "help: Name the specific action." in output
+    assert "1 finding in 1 file" in output and "CMP001: 1" in output
+    assert "CMP002" not in output
+
+
+def test_clean_report(cli, capsys):
+    """Keep a clean report short."""
+    Path("sample.py").write_text("def calculate(): pass", encoding="utf-8")
+    assert cli(["sample.py"]) == 0
+    assert capsys.readouterr().out.strip() == "All checks passed!"
 
 
 @pytest.mark.parametrize("path", ["missing", "empty", "bad.txt", "bad.py"])
@@ -516,7 +542,8 @@ def test_semantic_review(cli, review, capsys, rule):
     """Use one request for all four rules and keep the AST diagnostics."""
     Path("sample.py").write_text("def get():\n    return 1", encoding="utf-8")
     review.return_value = {"findings": [_suggestion(rule)]}
-    assert cli(["--llm-config", "run.json5", "sample.py"]) == 1
+    args = ["--simple-print", "--llm-config", "run.json5", "sample.py"]
+    assert cli(args) == 1
     review.assert_awaited_once()
     prompt, content, schema = review.await_args.args
     assert all(f"CMP00{number}" in prompt for number in range(5, 9))
@@ -531,6 +558,21 @@ def test_semantic_review(cli, review, capsys, rule):
     assert f"{rule}: 1" in totals
 
 
+def test_rich_semantic_review(cli, review, capsys):
+    """Separate the explanation and fix, treating model text literally."""
+    Path("sample.py").write_text("def get():\n    return 1", encoding="utf-8")
+    suggestion = _suggestion("CMP007", fix="Use [bold]a verb[/bold].")
+    review.return_value = {"findings": [suggestion]}
+    assert cli(["--llm-config", "run.json5", "sample.py"]) == 1
+    output = capsys.readouterr().out
+    assert output.index("CMP001") < output.index("CMP007")
+    assert "Misleading name" in output and "LLM" in output
+    assert "in get (lines 1-2)" in output
+    assert "why: Readability impact." in output
+    assert "help: Use [bold]a verb[/bold]." in output
+    assert "2 findings in 1 file" in output
+
+
 def test_helper_context(cli, review, capsys):
     """Review clean functions too, with only directly used local helpers."""
     Path("sample.py").write_text(
@@ -542,7 +584,8 @@ def test_helper_context(cli, review, capsys):
         "def unrelated(): pass\n",
         encoding="utf-8",
     )
-    assert cli(["--llm-config", "run.json5", "sample.py"]) == 0
+    args = ["--simple-print", "--llm-config", "run.json5", "sample.py"]
+    assert cli(args) == 0
     assert review.await_count == 4
     content = review.await_args_list[0].args[1]
     assert "Cart.total" in content
@@ -569,7 +612,7 @@ def test_invalid_semantic_response(cli, review, capsys, response):
     assert cli(["--llm-config", "run.json5", "sample.py"]) == 2
     output = capsys.readouterr()
     assert "validating the response" in output.err
-    assert "CMP001 get" in output.out and "CMP005:" not in output.out
+    assert "CMP001" in output.out and "Static checks: 1 finding" in output.out
 
 
 def test_provider_failure(cli, review, capsys):
@@ -580,6 +623,7 @@ def test_provider_failure(cli, review, capsys):
     output = capsys.readouterr()
     assert "reviewing sample.py:1 work" in output.err
     assert "private information" not in output.err
+    assert "No static findings." in output.out
 
 
 def test_preview_and_limit(cli, review, capsys):
@@ -621,7 +665,7 @@ def test_diff_scope(cli, review, monkeypatch, capsys):
     assert "2: @decorator" in review.await_args_list[0].args[1]
     assert "shortened" in review.await_args_list[1].args[1]
     output = capsys.readouterr().out
-    assert "CMP001 get" in output and "CMP009" not in output
+    assert "CMP001" in output and "CMP009" not in output
 
 
 @pytest.mark.parametrize(
@@ -667,6 +711,7 @@ def test_diff_review(cli, review, monkeypatch, capsys):
         {"findings": [suggestion]},
     ]
     args = [
+        "--simple-print",
         "--llm-config",
         "run.json5",
         "--intent",
@@ -820,7 +865,8 @@ def test_concurrent_review(cli, review_service, capsys, patched_clock):
         "def first(): pass\ndef second(): pass\ndef third(): pass",
         encoding="utf-8",
     )
-    assert cli(["--llm-config", "run.json5", "sample.py"]) == 1
+    args = ["--simple-print", "--llm-config", "run.json5", "sample.py"]
+    assert cli(args) == 1
     assert started == [("first", 20), ("second", 40), ("third", 20)]
     output = capsys.readouterr()
     assert "LLM 1/3: reviewed sample.py:3 third" in output.err

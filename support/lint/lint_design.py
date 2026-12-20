@@ -3,7 +3,7 @@
 import argparse
 import ast
 import builtins
-import importlib
+import importlib.util
 import os
 import stat
 import sys
@@ -44,17 +44,32 @@ class Finding(NamedTuple):
     rule: str
     name: str
     message: str
+    suggestion: str
+    why: str = ""
+    end_line: int = 0
+
+    @property
+    def location(self):
+        """str: Editor-friendly source location"""
+        return f"{self.path}:{self.line}:{self.column}"
 
     def __str__(self):
-        location = f"{self.path}:{self.line}:{self.column}"
-        return f"{location}: {self.rule} {self.name} {self.message}"
+        detail = f"{self.message} {self.suggestion}"
+        if self.why:
+            detail = f"{self.message} {self.why} Suggestion: {self.suggestion}"
+            if self.end_line:
+                detail = f"lines {self.line}-{self.end_line}: {detail}"
+            detail = " ".join(detail.split())
+        return f"{self.location}: {self.rule} {self.name} {detail}"
 
 
 def main(argv=None):
     """Return 0 for a clean scan, 1 for findings, or 2 for errors"""
     args = _arguments(argv)
     try:
-        reviewer = _reviewer(args) if args.llm_config else None
+        reviewer = None
+        if args.llm_config:
+            reviewer = _lint_module("lint_design_llm").Reviewer(args)
         findings = [
             finding
             for path in _discover(args.paths or [Path("compass")])
@@ -69,25 +84,44 @@ def main(argv=None):
             findings.extend(reviewer.run(Finding))
     except (OSError, ValueError) as error:
         print(f"lint-design: {error}", file=sys.stderr)
-        _report(findings, _RULES)
+        _report(findings, args)
         return 2
     extra = reviewer.rules if reviewer and not args.dry_run else ()
-    _report(findings, [*_RULES, *extra])
+    _report(findings, args, extra)
     return 1 if findings else 0
 
 
-def _report(findings, rules):
-    """Write a report to the terminal"""
-    for finding in sorted(findings):
-        print(finding)
+def _report(findings, args, extra_rules=()):
+    """Render findings with Rich or as one-line diagnostics"""
+    findings = sorted(findings)
     counts = Counter(finding.rule for finding in findings)
+    if not args.simple_print and importlib.util.find_spec("rich"):
+        report = _lint_module("lint_design_report")
+        static_only = bool(args.llm_config and not extra_rules)
+        report.print_report(findings, counts, static_only=static_only)
+        return
+    for finding in findings:
+        print(finding)
+    rules = [*_RULES, *extra_rules]
     print(" | ".join(f"{rule}: {counts[rule]}" for rule in rules))
+
+
+def _lint_module(name):
+    """Load a sibling module for script or package execution"""
+    if __package__:
+        name = f"{__package__}.{name}"
+    return importlib.import_module(name)
 
 
 def _arguments(argv):
     """Compile available arguments for lint CLI"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="*", type=Path)
+    parser.add_argument(
+        "--simple-print",
+        action="store_true",
+        help="print one line per finding and rule totals without Rich",
+    )
     parser.add_argument(
         "--llm-config",
         type=Path,
@@ -137,14 +171,6 @@ def _arguments(argv):
     if not args.all and args.max_functions is None:
         args.max_functions = 25
     return args
-
-
-def _reviewer(args):
-    """Import and instantiate reviewer"""
-    module = "lint_design_llm"
-    if __package__:
-        module = f"{__package__}.{module}"
-    return importlib.import_module(module).Reviewer(args)
 
 
 def _discover(paths):
@@ -217,7 +243,7 @@ def _check_function(relative, name, function):
     for rule, check in _RULES.items():
         result = check(function, body)
         if result:
-            node, message = result
+            node, end_line, message, suggestion = result
             yield Finding(
                 relative,
                 node.lineno,
@@ -225,6 +251,8 @@ def _check_function(relative, name, function):
                 rule,
                 name,
                 message,
+                suggestion,
+                end_line=end_line,
             )
 
 
@@ -255,7 +283,12 @@ def _accessor_name_violation(function, _body):
     if name.startswith("__") and name.endswith("__"):
         return None
     if name.lstrip("_").partition("_")[0] in {"get", "set"}:
-        return function, "starts with get/set. Name the specific action."
+        return (
+            function,
+            function.lineno,
+            "starts with get/set.",
+            "Name the specific action.",
+        )
     return None
 
 
@@ -263,7 +296,12 @@ def _deep_nesting(_function, body):
     """Check for excessive nesting in the function body"""
     for node, depth in body:
         if depth > _MAX_DEPTH:
-            return node, f"reaches depth {depth}. Review this nested block."
+            return (
+                node,
+                node.lineno,
+                f"reaches depth {depth}.",
+                "Review this nested block.",
+            )
     return None
 
 
@@ -290,7 +328,11 @@ def _mixed_abstraction(function, body):
     for block, following in _candidate_blocks(steps):
         suggestion = _extraction_suggestion(block, following, local)
         if suggestion:
-            return block[0].statement, suggestion
+            return (
+                block[0].statement,
+                block[-1].statement.end_lineno,
+                *suggestion,
+            )
     return None
 
 
@@ -485,13 +527,13 @@ def _extraction_suggestion(block, following, local):
     advice = _helper_result(last, live, following)
     if not advice:
         return None
-    return (
+    message = (
         "mixes workflow steps with inline logic on lines "
         f"{block[0].statement.lineno}-{last.end_lineno} "
         f"(inputs: {', '.join(sorted(inputs)) or 'none'}; "
-        f"internal: {', '.join(sorted(internal))}). Consider extracting "
-        f"a helper {advice}."
+        f"internal: {', '.join(sorted(internal))})."
     )
+    return message, f"Consider extracting a helper {advice}."
 
 
 def _block_inputs_and_definitions(block, local):
@@ -580,10 +622,14 @@ def _inline_decision(_function, body):
         location = f"line {test.lineno}"
         if test.end_lineno != test.lineno:
             location = f"lines {test.lineno}-{test.end_lineno}"
-        return node, (
-            f"embeds transformations in the decision on {location}. "
-            "Consider extracting "
-            "a named predicate that describes what is being checked."
+        return (
+            node,
+            test.end_lineno,
+            f"embeds transformations in the decision on {location}.",
+            (
+                "Consider extracting a named predicate that describes "
+                "what is being checked."
+            ),
         )
     return None
 

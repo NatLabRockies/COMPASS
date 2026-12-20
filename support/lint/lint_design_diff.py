@@ -114,14 +114,15 @@ class DiffReview:
                 message = "invalid or duplicate diff finding"
                 raise ValueError(message)
             seen.add(location)
-            detail = f"{item.evidence} {item.why} Suggestion: {item.fix}"
             yield finding_type(
                 item.path,
                 item.line,
                 1,
                 self.name,
                 "diff",
-                " ".join(detail.split()),
+                item.evidence,
+                item.fix,
+                why=item.why,
             )
 
 

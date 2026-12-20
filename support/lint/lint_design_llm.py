@@ -125,17 +125,16 @@ class _Target(NamedTuple):
                 message = "invalid or duplicate LLM finding"
                 raise ValueError(message)
             seen.add(item.rule)
-            detail = (
-                f"lines {item.start}-{item.end}: {item.evidence} "
-                f"{item.why} Suggestion: {item.fix}"
-            )
             yield finding_type(
                 self.path,
                 item.start,
                 1,
                 item.rule,
                 self.name,
-                " ".join(detail.split()),
+                item.evidence,
+                item.fix,
+                why=item.why,
+                end_line=item.end,
             )
 
 
