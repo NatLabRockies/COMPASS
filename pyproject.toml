@@ -175,12 +175,12 @@ ignore = [
   "no-explicit-stacklevel",
   "missing-trailing-comma",
   "undocumented-magic-method",
-  "missing-blank-line-after-summary",
-  "blank-line-after-function",
-  "surrounding-whitespace",
-  "missing-trailing-period",
-  "non-imperative-mood",
-  "first-word-uncapitalized",
+  "incorrect-blank-line-after-docstring-summary",
+  "blank-line-after-function-docstring",
+  "whitespace-around-docstring-tex",
+  "docstring-summary-without-period",
+  "non-imperative-docstring-summary",
+  "docstring-starts-with-lowercase-letter",
   "reimplemented-starmap",
   "unsorted-imports",
   "collections-named-tuple",
@@ -190,7 +190,7 @@ ignore = [
   "assert",
   "hashlib-insecure-hash-function",
   "suspicious-pickle-import",
-  "raise-vanilla-args",
+  "raise-exception-with-message",
 ]
 
 [tool.ruff.lint.pycodestyle]
@@ -209,11 +209,11 @@ convention = "numpy"
 ]
 "support/containers/container_checks.py" = ["import-outside-top-level"]
 "{tests,evals}/**.py" = [
-  "unused-function-argument",
-  "unused-method-argument",
+  "unused-function-parameter",
+  "unused-method-parameter",
   "undocumented-public-class",
   "undocumented-public-method",
-  "raw-string-in-exception",
+  "string-literal-in-exception",
   "logging-f-string",
   "implicit-namespace-package",
   "non-lowercase-variable-in-function",
@@ -221,7 +221,7 @@ convention = "numpy"
   "too-many-locals",
   "too-many-statements",
   "magic-value-comparison",
-  "no-self-use",
+  "unused-self",
   "private-member-access",
   "raise-within-try",
   "doc-line-too-long",
