@@ -22,6 +22,7 @@ publish-cli = "cargo publish --locked -p infra-compass-cli --all-features"
 
 [feature.python-dev.tasks]
 lint = "ruff check ./compass"
+lint-design = "python support/lint/lint_design.py"
 format = "ruff format ./compass"
 
 [feature.python-test.tasks]
