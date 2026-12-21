@@ -186,7 +186,7 @@ class _PageVisit:
 class COMPASSCrawler:
     """A simple website crawler to search for ordinance documents"""
 
-    # ruff:ignore[too-many-arguments,too-many-positional-arguments]
+    # ruff:ignore[too-many-parameters,too-many-positional-parameters]
     def __init__(
         self,
         validator,

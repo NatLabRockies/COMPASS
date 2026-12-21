@@ -55,7 +55,7 @@ BEST_WATER_RIGHTS_ORDINANCE_WEBSITE_URL_KEYWORDS = {
 class WaterRightsHeuristic:
     """NoOp heuristic check"""
 
-    def check(self, *__, **___):  # ruff:ignore[no-self-use]
+    def check(self, *__, **___):  # ruff:ignore[unused-self]
         """Always return ``True`` for water rights documents"""
         return True
 
@@ -73,7 +73,7 @@ class TexasWaterRightsExtractor(BaseExtractionPlugin):
     )
     """:term:`path-like <path-like object>`: Path to Texas GCW names"""
 
-    async def search_engine_query_templates(self):  # ruff:ignore[no-self-use]
+    async def search_engine_query_templates(self):  # ruff:ignore[unused-self]
         """Get a list of search engine query templates for extraction
 
         Query templates can contain the placeholder ``{jurisdiction}``
@@ -82,7 +82,7 @@ class TexasWaterRightsExtractor(BaseExtractionPlugin):
         """
         return WATER_RIGHTS_QUERY_TEMPLATES
 
-    async def website_crawl_keywords(self):  # ruff:ignore[no-self-use]
+    async def website_crawl_keywords(self):  # ruff:ignore[unused-self]
         """Get a dict of website search keyword scores
 
         Dictionary mapping keywords to scores that indicate links which
@@ -91,7 +91,7 @@ class TexasWaterRightsExtractor(BaseExtractionPlugin):
         """
         return BEST_WATER_RIGHTS_ORDINANCE_WEBSITE_URL_KEYWORDS
 
-    async def build_heuristic(self):  # ruff:ignore[no-self-use]
+    async def build_heuristic(self):  # ruff:ignore[unused-self]
         """Get a `BaseHeuristic` instance with a `check()` method
 
         The ``check()`` method should accept a string of text and return
@@ -151,7 +151,8 @@ class TexasWaterRightsExtractor(BaseExtractionPlugin):
                     )
                 )
 
-            except Exception as e:  # ruff:ignore[blind-except]
+            # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:
                 logger.info("could not embed %r with error: %s", url, e)
                 continue
 

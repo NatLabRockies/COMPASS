@@ -55,7 +55,7 @@ class LQ:
 class NoLocationFilter(logging.Filter):
     """Filter that catches all records without a location attribute"""
 
-    def filter(self, record):  # ruff:ignore[no-self-use]
+    def filter(self, record):  # ruff:ignore[unused-self]
         """Filter logging record.
 
         Parameters
@@ -118,7 +118,7 @@ class LocationFilter(logging.Filter):
 class AddLocationFilter(logging.Filter):
     """Filter that injects location information into the log record"""
 
-    def filter(self, record):  # ruff:ignore[no-self-use]
+    def filter(self, record):  # ruff:ignore[unused-self]
         """Add location to record
 
         Parameters
@@ -167,7 +167,7 @@ class _LocalProcessQueueHandler(QueueHandler):
             )
         except asyncio.CancelledError:
             raise
-        except Exception:  # ruff:ignore[blind-except]
+        except Exception:  # ruff:ignore[catch-exception-or-base-exception]
             self.handleError(record)
 
 
@@ -207,7 +207,7 @@ class _LogStream:
             self.logger.log(self.level, self._buffer)
             self._buffer = ""
 
-    def isatty(self):  # ruff:ignore[no-self-use]
+    def isatty(self):  # ruff:ignore[unused-self]
         """bool: Redirected subprocess streams are never TTYs"""
         return False
 
@@ -282,7 +282,7 @@ class LogListener:
     async def __aexit__(self, exc_type, exc, tb):
         self.__exit__(exc_type, exc, tb)
 
-    def addHandler(self, handler):  # ruff:ignore[invalid-function-name]
+    def addHandler(self, handler):  # ruff:ignore[non-lowercase-function-name]
         """Add a handler to the queue listener
 
         Logs that are sent to the queue will be emitted to the handler.
@@ -295,7 +295,8 @@ class LogListener:
         if handler not in self._listener.handlers:
             self._listener.handlers.append(handler)
 
-    def removeHandler(self, handler):  # ruff:ignore[invalid-function-name]
+    # ruff:ignore[non-lowercase-function-name]
+    def removeHandler(self, handler):
         """Remove a handler from the queue listener
 
         Logs that are sent to the queue will no longer be emitted to the
@@ -451,7 +452,7 @@ class LocationFileLog:
 class ExceptionOnlyFilter(logging.Filter):
     """Filter to only pass through Exception logging (errors)"""
 
-    # ruff:ignore[undocumented-public-method, no-self-use]
+    # ruff:ignore[undocumented-public-method, unused-self]
     def filter(self, record):
         return bool(record.exc_info or getattr(record, "exc_type", None))
 
@@ -697,12 +698,12 @@ def _extract_exc_info_from_record(record):
 
     try:
         exc_text = exc_info[1].args[0]
-    except Exception:  # ruff:ignore[blind-except]
+    except Exception:  # ruff:ignore[catch-exception-or-base-exception]
         exc_text = None
 
     try:
         exc_info = exc_info[0].__name__
-    except Exception:  # ruff:ignore[blind-except]
+    except Exception:  # ruff:ignore[catch-exception-or-base-exception]
         exc_info = None
 
     return exc_info, exc_text

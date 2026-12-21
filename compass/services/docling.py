@@ -418,7 +418,8 @@ def _run_docling_subprocess(sender, fn, args, kwargs):
     configure_docling_subprocess_logging(sender)
     try:
         sender.send(("success", fn(*args, **kwargs)))
-    except Exception as error:  # ruff:ignore[blind-except]
+    # ruff:ignore[catch-exception-or-base-exception]
+    except Exception as error:
         with contextlib.suppress(BrokenPipeError, EOFError, OSError):
             sender.send(("error", f"{type(error).__name__}: {error}"))
     finally:

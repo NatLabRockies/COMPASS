@@ -169,7 +169,7 @@ class DTreeURLJurisdictionValidator(BaseLLMCaller):
         )
         return passed
 
-    def _parse_output(self, props):  # ruff:ignore[no-self-use]
+    def _parse_output(self, props):  # ruff:ignore[unused-self]
         """Parse LLM response and return boolean validation result"""
         logger.debug(
             "Parsing URL jurisdiction validation output:\n\t%s", props
@@ -250,7 +250,7 @@ class DTreeJurisdictionValidator(BaseLLMCaller):
         out = await run_async_tree(tree, response_as_json=True)
         return self._parse_output(out)
 
-    def _parse_output(self, props):  # ruff:ignore[no-self-use]
+    def _parse_output(self, props):  # ruff:ignore[unused-self]
         """Parse LLM response and return boolean validation result"""
         logger.debug(
             "Parsing county jurisdiction validation output:\n\t%s", props
@@ -610,9 +610,9 @@ def _iter_page_verdicts(out, raw_pages):
 
         if isinstance(verdict, str):
             if verdict.casefold() == "yes":
-                verdict = True  # ruff: ignore[redefined-loop-name]
+                verdict = True  # ruff: ignore[redefined-for-or-with-target]
             elif verdict.lower() == "no":
-                verdict = False  # ruff: ignore[redefined-loop-name]
+                verdict = False  # ruff: ignore[redefined-for-or-with-target]
             else:
                 continue
 

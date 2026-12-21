@@ -78,7 +78,7 @@ class Handler(ABC):
 
     @property
     @abstractmethod
-    def FILE_EXTENSION(self):  # ruff:ignore[invalid-function-name]
+    def FILE_EXTENSION(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Enum name to use"""
 
 

@@ -78,7 +78,7 @@ class BaseExtractionPlugin(ABC):
 
     @property
     @abstractmethod
-    def IDENTIFIER(self):  # ruff:ignore[invalid-function-name]
+    def IDENTIFIER(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for extraction task (e.g. "water rights")"""
         raise NotImplementedError
 

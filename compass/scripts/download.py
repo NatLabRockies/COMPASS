@@ -421,7 +421,7 @@ async def download_jurisdiction_ordinances_from_website(
     return docs
 
 
-# ruff:ignore[too-many-arguments,too-many-positional-arguments]
+# ruff:ignore[too-many-parameters,too-many-positional-parameters]
 async def download_jurisdiction_ordinances_from_website_compass_crawl(
     website,
     heuristic,

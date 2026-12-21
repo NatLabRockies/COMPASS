@@ -201,6 +201,11 @@ convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["unused-import"]
+"compass/common/base.py" = ["non-lowercase-parameter-name"]
+"compass/pipeline/data_classes.py" = [
+    "too-many-parameters",
+    "too-many-positional-parameters",
+]
 "support/**/*" = ["implicit-namespace-package"]
 "support/lint/lint_design_llm.py" = [
   "import-outside-top-level",

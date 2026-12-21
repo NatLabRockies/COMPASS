@@ -287,7 +287,7 @@ class _RetryEvents(logging.Handler):
     ``call``) are ``llm_retry`` events; others are ``download_retry``.
     """
 
-    def emit(self, record):  # ruff:ignore[no-self-use]
+    def emit(self, record):  # ruff:ignore[unused-self]
         if _CURRENT_LOG.get() is None:
             return
         error = sys.exception()

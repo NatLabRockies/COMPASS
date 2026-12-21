@@ -99,7 +99,8 @@ class Service(ABC):
 
         try:
             response = await self.process(*args, **kwargs)
-        except Exception as e:  # ruff:ignore[blind-except]
+        # ruff:ignore[catch-exception-or-base-exception]
+        except Exception as e:
             if not fut.done():
                 fut.set_exception(e)
             return

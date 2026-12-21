@@ -68,7 +68,7 @@ class ProcessPoolService(Service):
         )
         return ppe_kwargs
 
-    def _set_ppe_initializer(self, ppe_kwargs):  # ruff:ignore[no-self-use]
+    def _set_ppe_initializer(self, ppe_kwargs):  # ruff:ignore[unused-self]
         """Set initializer to configure subprocess logging"""
         user_initializer = ppe_kwargs.pop("initializer", None)
         initargs = tuple(ppe_kwargs.pop("initargs", ()))
@@ -318,7 +318,7 @@ def _try_decode_ocr_pages(pages):
     decoded_pages = []
     for page in pages:
         with contextlib.suppress(Exception):
-            # ruff:ignore[redefined-loop-name]
+            # ruff:ignore[redefined-for-or-with-target]
             page = ast.literal_eval(page).decode("utf-8")
         decoded_pages.append(page)
     return decoded_pages

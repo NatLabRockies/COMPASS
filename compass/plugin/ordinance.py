@@ -135,13 +135,13 @@ class BaseTextExtractor(BaseLLMCaller, ABC):
 
     @property
     @abstractmethod
-    def IN_LABEL(self):  # ruff:ignore[invalid-function-name]
+    def IN_LABEL(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for text ingested by this class"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def OUT_LABEL(self):  # ruff:ignore[invalid-function-name]
+    def OUT_LABEL(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for final text extracted by this class"""
         raise NotImplementedError
 
@@ -168,13 +168,13 @@ class BaseParser(ABC):
 
     @property
     @abstractmethod
-    def IN_LABEL(self):  # ruff:ignore[invalid-function-name]
+    def IN_LABEL(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for text ingested by this class"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def OUT_LABEL(self):  # ruff:ignore[invalid-function-name]
+    def OUT_LABEL(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for final structured data output"""
         raise NotImplementedError
 
@@ -314,25 +314,25 @@ class KeywordBasedHeuristic(BaseHeuristic, ABC):
 
     @property
     @abstractmethod
-    def NOT_TECH_WORDS(self):  # ruff:ignore[invalid-function-name]
+    def NOT_TECH_WORDS(self):  # ruff:ignore[non-lowercase-function-name]
         """:class:`~collections.abc.Iterable`: Not tech keywords"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def GOOD_TECH_KEYWORDS(self):  # ruff:ignore[invalid-function-name]
+    def GOOD_TECH_KEYWORDS(self):  # ruff:ignore[non-lowercase-function-name]
         """:class:`~collections.abc.Iterable`: Tech keywords"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def GOOD_TECH_ACRONYMS(self):  # ruff:ignore[invalid-function-name]
+    def GOOD_TECH_ACRONYMS(self):  # ruff:ignore[non-lowercase-function-name]
         """:class:`~collections.abc.Iterable`: Tech acronyms"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def GOOD_TECH_PHRASES(self):  # ruff:ignore[invalid-function-name]
+    def GOOD_TECH_PHRASES(self):  # ruff:ignore[non-lowercase-function-name]
         """:class:`~collections.abc.Iterable`: Tech phrases"""
         raise NotImplementedError
 
@@ -342,7 +342,7 @@ class PromptBasedTextCollector(JSONFromTextLLMCaller, BaseTextCollector, ABC):
 
     @property
     @abstractmethod
-    def PROMPTS(self):  # ruff:ignore[invalid-function-name]
+    def PROMPTS(self):  # ruff:ignore[non-lowercase-function-name]
         """list: List of dicts defining the prompts for text extraction
 
         Each dict in the list should have the following keys:
@@ -522,7 +522,7 @@ class PromptBasedTextExtractor(LLMCaller, BaseTextExtractor, ABC):
 
     @property
     @abstractmethod
-    def PROMPTS(self):  # ruff:ignore[invalid-function-name]
+    def PROMPTS(self):  # ruff:ignore[non-lowercase-function-name]
         """list: List of dicts defining the prompts for text extraction
 
         Each dict in the list should have the following keys:
@@ -675,7 +675,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
 
     @property
     @abstractmethod
-    def TEXT_EXTRACTORS(self):  # ruff:ignore[invalid-function-name]
+    def TEXT_EXTRACTORS(self):  # ruff:ignore[non-lowercase-function-name]
         """list of BaseTextExtractor: Classes to condense text
 
         Should be an iterable of one or more classes to condense text in
@@ -685,7 +685,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
 
     @property
     @abstractmethod
-    def PARSERS(self):  # ruff:ignore[invalid-function-name]
+    def PARSERS(self):  # ruff:ignore[non-lowercase-function-name]
         """list of BaseParser: Classes to extract structured data
 
         Should be an iterable of one or more classes to extract
