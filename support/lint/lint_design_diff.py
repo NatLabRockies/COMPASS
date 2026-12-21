@@ -126,9 +126,14 @@ class DiffReview:
             )
 
 
-def changed_line_ranges(patch):
-    """Return inclusive ranges with one line per deletion hunk"""
-    return [
-        (int(start), int(start) + max(1, int(size or 1)) - 1)
-        for start, size in _HUNK.findall(patch)
-    ]
+def changed_line_ranges(patch, line_count):
+    """Include the surviving lines on both sides of each deletion"""
+    ranges = []
+    for start, size in _HUNK.findall(patch):
+        first = int(start)
+        count = int(size or 1)
+        if count:
+            ranges.append((first, first + count - 1))
+        elif line_count:
+            ranges.append((max(1, first), min(first + 1, line_count)))
+    return ranges
