@@ -50,7 +50,8 @@ class ProcessPoolService(Service):
         """Open thread pool and temp directory"""
         os.environ.setdefault("OMP_NUM_THREADS", "1")
         ppe_kwargs = dict(self._ppe_kwargs)
-        # ppe_kwargs = self._set_tasks_per_child(ppe_kwargs)
+        # ppe_kwargs = \
+        # self._ensure_max_tasks_per_child_is_set(ppe_kwargs)
         ppe_kwargs = self._ppe_kwargs_with_logging(ppe_kwargs)
         logger.debug(
             "  - Setting up ProcessPoolExecutor with kwargs:\n%s",
@@ -58,15 +59,15 @@ class ProcessPoolService(Service):
         )
         self.pool = ProcessPoolExecutor(**ppe_kwargs)
 
-    # def _set_tasks_per_child(self, ppe_kwargs):
-    #     """Set default ``max_tasks_per_child``"""
-    #     ppe_kwargs.setdefault(
-    #         "max_tasks_per_child", self._DEFAULT_MAX_TASKS_PER_CHILD
-    #     )
-    #     ppe_kwargs.setdefault(
-    #         "mp_context", multiprocessing.get_context("spawn")
-    #     )
-    #     return ppe_kwargs
+    def _ensure_max_tasks_per_child_is_set(self, ppe_kwargs):
+        """Set default ``max_tasks_per_child``"""
+        ppe_kwargs.setdefault(
+            "max_tasks_per_child", self._DEFAULT_MAX_TASKS_PER_CHILD
+        )
+        ppe_kwargs.setdefault(
+            "mp_context", multiprocessing.get_context("spawn")
+        )
+        return ppe_kwargs
 
     def _ppe_kwargs_with_logging(self, ppe_kwargs):  # ruff:ignore[unused-self]
         """Set initializer to configure subprocess logging"""
