@@ -147,7 +147,6 @@ ruff = ">=0.17.7,<0.18"
 seaborn = ">=0.13.2,<0.14"
 
 [feature.python-dev.pypi-dependencies]
-autoregistry = ">=1.3.1, <2"
 complexipy = ">=8.0.1,<9"
 
 [feature.python-test.dependencies]
@@ -166,6 +165,9 @@ pytest-xdist = ">=3.8.0,<4"
 snakeviz = ">=2.2.2,<3"
 statsmodels = ">=0.14,<0.15"  # Wilson CI for eval metrics
 tox = ">=4.52.1,<5"
+
+[feature.python-test.pypi-dependencies]
+autoregistry = ">=1.3.1, <2"  # needed for tests, so keep it here and dev will pick it up automatically
 
 [feature.python-doc.dependencies]
 ghp-import = ">=2.1.0,<3"
