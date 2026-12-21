@@ -38,6 +38,8 @@
               "noise",
               "maximum turbine height",
               "maximum project size",
+              "jurisdiction project limit",
+              "turbine rating limit",
               "minimum lot size",
               "maximum lot size",
               "shadow flicker",
@@ -152,7 +154,13 @@
           "description": "Extract the maximum turbine height allowed. CRITICAL: Maximum turbine height should be given in total feet or meters from the ground and **should NOT be relative to some other feature like structure height, airspace level, etc.** VALUE: Numerical value representing the maximum allowable turbine height measured from ground level. If multiple values exist, select the most restrictive (lowest maximum). UNITS: Typically 'feet' or 'meters'. VERIFICATION: Ensure this is an absolute height limit from the ground, not a relative measurement. Only extract enacted requirements with explicit numerical restrictions. Only focus on large-scale systems."
         },
         "maximum project size": {
-          "description": "Extract the maximum project size or total installation allowed. Maximum project size is typically specified as a maximum system size value (e.g., in MW or nameplate capacity) OR as a maximum number of turbines. It should NOT be specified as a maximum area. VALUE: Numerical value representing either maximum capacity (MW) or maximum number of turbines. If multiple limits exist, select the most restrictive. Clearly indicate in the summary whether this is a capacity limit or turbine count limit. UNITS: Typically 'MW', 'megawatts', 'kilowatts', or 'number of turbines'. VERIFICATION: Only extract enacted requirements with explicit numerical restrictions. Only focus on large-scale systems."
+          "description": "Extract the explicit maximum size of a single large-scale wind project, facility, or system. VALUE: Maximum generating capacity or number of turbines allowed for that project alone. UNITS: Capacity units as stated (e.g., 'MW', 'megawatts', 'kilowatts') or 'number of turbines'. IGNORE: Cumulative limits across projects, even if phrased as a restriction on approving a new project. Those belong to 'jurisdiction project limit'. Do not use area limits, individual turbine ratings, or counts per lot, parcel, building, or acre."
+        },
+        "jurisdiction project limit": {
+          "description": "Extract an explicit cap on wind installations across all projects combined in a jurisdiction (e.g., county, township, town, or city). Include a shared cap across all of the jurisdiction's wind overlay zones. VALUE: Maximum combined generating capacity or total number of turbines allowed jurisdiction-wide, including when a new project may not cause that total to be exceeded. UNITS: Capacity units as stated (e.g., 'MW', 'megawatts', 'kilowatts') or 'number of turbines'. IGNORE: Limits per project, turbine, lot, parcel, building, or acre. A rule that applies to each facility in a named jurisdiction is not a jurisdiction-wide total."
+        },
+        "turbine rating limit": {
+          "description": "Extract an explicit upper limit on the rated or nameplate generating capacity of an individual large-scale wind turbine. VALUE: Maximum power allowed per turbine. UNITS: Power units as stated (e.g., 'MW', 'kW', 'megawatts', 'kilowatts'). IGNORE: Project or jurisdiction totals, turbine counts, minimum ratings, and ratings used only to classify systems or trigger other requirements. For example, a town limit of five turbines rated 660 kW or more each caps the count, not the rating."
         },
         "minimum lot size": {
           "description": "Extract the **minimum** lot, parcel, or tract size allowed for wind energy system installation. Minimum lot size should **always** be specified as an area value. VALUE: Numerical value representing the minimum required lot/parcel/tract area. If multiple values exist, select the most restrictive (largest minimum). UNITS: Area units such as 'acres', 'square feet', 'square meters', 'hectares'. Ensure the units represent area, not linear distance. VERIFICATION: Only extract enacted requirements with explicit numerical restrictions. Only focus on large-scale systems."
@@ -248,6 +256,33 @@
       "summary": "Noise from the WECS or facility is capped at 50 decibels, evaluated at ground level at the property lines or nearest residence. A qualified engineer must sign the measurements to confirm compliance.",
       "ordinance_text": "The WECS and or Facility shall not generate noise in excess of Fifty (50) decibel levels at ground level to the property lines or at the nearest residence. Such measurements shall be signed by a qualified engineer, stating that noise levels are being met, per ordinance.",
       "explanation": "The clause sets an explicit maximum sound level of 50, so it matches the noise feature rather than a setback or operating-hours restriction. The measurement locations and engineer certification qualify that same noise limit; the excerpt does not explicitly specify A-weighting."
+    },
+    {
+      "feature": "maximum project size",
+      "value": 250,
+      "units": "number of turbines",
+      "section": "Section III — Siting and Design Standards, paragraph 24",
+      "summary": "Each project is limited to 250 turbines.",
+      "ordinance_text": "No Project shall have more than 250 total Turbines.",
+      "explanation": "The turbine count applies to one project, not the combined total in the county."
+    },
+    {
+      "feature": "jurisdiction project limit",
+      "value": 600,
+      "units": "megawatts",
+      "section": "Section III — Siting and Design Standards",
+      "summary": "Combined wind nameplate capacity in Kossuth County may not exceed 600 megawatts.",
+      "ordinance_text": "There shall be no Project constructed or erected that causes the total name-plate production in Kossuth County, Iowa, to exceed 600 megawatts.",
+      "explanation": "Although the rule restricts new projects, the 600-megawatt limit applies to the county total, not to each project."
+    },
+    {
+      "feature": "turbine rating limit",
+      "value": 2.3,
+      "units": "MW",
+      "section": "Section 3.E",
+      "summary": "Generating capacity is limited to 2.3 MW per turbine.",
+      "ordinance_text": "A limit of 2.3 MW of generating capacity per unit, C-WECS, IWT.",
+      "explanation": "The words 'per unit' cap the rating of each turbine, not the combined capacity of a project or the county."
     },
     {
       "feature": "blade clearance",
