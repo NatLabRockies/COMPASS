@@ -113,17 +113,6 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
 
-    - name: Install ONNX Runtime for Intel macOS
-      if: runner.os == 'macOS' && runner.arch == 'X64'
-      shell: bash
-      run: |
-        brew install onnxruntime
-        ort_lib="$(brew --prefix onnxruntime)/lib"
-        test -f "$ort_lib/libonnxruntime.dylib"
-        echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
-        echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
-        echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
-
     - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
       with:
         pixi-version: v0.81.0
@@ -131,6 +120,17 @@ jobs:
         cache: true
         cache-write: ${{ github.ref == 'refs/heads/main' }}
         environments: pdev
+
+    - &install-onnxruntime-intel-macos
+      name: Install ONNX Runtime for Intel macOS
+      if: runner.os == 'macOS' && runner.arch == 'X64'
+      shell: bash
+      run: |
+        ort_lib="$(pixi exec -s 'onnxruntime-cpp==1.22.2' -- printenv CONDA_PREFIX)/lib"
+        test -f "$ort_lib/libonnxruntime.dylib"
+        echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
+        echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
+        echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
 
     - name: Install project and Docling
       run: |
@@ -185,17 +185,6 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
 
-    - name: Install ONNX Runtime for Intel macOS
-      if: runner.os == 'macOS' && runner.arch == 'X64'
-      shell: bash
-      run: |
-        brew install onnxruntime
-        ort_lib="$(brew --prefix onnxruntime)/lib"
-        test -f "$ort_lib/libonnxruntime.dylib"
-        echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
-        echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
-        echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
-
     - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
       with:
         pixi-version: v0.81.0
@@ -203,6 +192,8 @@ jobs:
         cache: true
         cache-write: false
         environments: pdev
+
+    - *install-onnxruntime-intel-macos
 
     - name: Prepare Docling models
       run: |
@@ -290,23 +281,14 @@ jobs:
       run: |
         brew install poppler
 
-    - name: Install ONNX Runtime for Intel macOS
-      if: runner.os == 'macOS' && runner.arch == 'X64'
-      shell: bash
-      run: |
-        brew install onnxruntime
-        ort_lib="$(brew --prefix onnxruntime)/lib"
-        test -f "$ort_lib/libonnxruntime.dylib"
-        echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
-        echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
-        echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
-
     - name: Set up Pixi for Intel macOS
       if: runner.os == 'macOS' && runner.arch == 'X64'
       uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
       with:
         pixi-version: v0.81.0
         run-install: false
+
+    - *install-onnxruntime-intel-macos
 
     - name: Install prebuilt Poppler for Intel macOS
       if: runner.os == 'macOS' && runner.arch == 'X64'
