@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - 'compass/**/*.py'
+      - 'support/lint/**/*.py'
       - 'tests/**/*.py'
       - .github/workflows/ci-python.yml
       - pyproject.toml
@@ -20,6 +21,7 @@ on:
   pull_request:
     paths:
       - 'compass/**/*.py'
+      - 'support/lint/**/*.py'
       - 'tests/**/*.py'
       - .github/workflows/ci-python.yml
       - pyproject.toml
@@ -47,13 +49,25 @@ jobs:
           args: "format --check"
           src: "./compass"
       - name: Check Python Code Complexity (Complexipy)
-        uses: rohaquinlop/complexipy-action@e2b05bcc06d899a24e2b6bb8b1354ac42800a95e # v7.0.1
+        uses: rohaquinlop/complexipy-action@da72864ca17b65629490daaaffd40d56ae103a57 # v9.0.0
         with:
           paths: "./compass"
           max_complexity_allowed: 10
           failed: false  # true
           sort: desc
           ignore_complexity: false  # Set to true to ignore complexity checks
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Check Python Function Design
+        shell: bash
+        run: |
+          python -m pip install 'autoregistry==1.3.1'
+          status=0
+          python support/lint/lint_design.py --simple-print | tee "$RUNNER_TEMP/lint-design.txt" || status=$?
+          echo '### Function design' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 1 "$RUNNER_TEMP/lint-design.txt" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
   locked-tests:
     needs: lint
@@ -99,17 +113,6 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
 
-    - name: Install ONNX Runtime for Intel macOS
-      if: runner.os == 'macOS' && runner.arch == 'X64'
-      shell: bash
-      run: |
-        brew install onnxruntime
-        ort_lib="$(brew --prefix onnxruntime)/lib"
-        test -f "$ort_lib/libonnxruntime.dylib"
-        echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
-        echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
-        echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
-
     - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
       with:
         pixi-version: v0.81.0
@@ -117,6 +120,17 @@ jobs:
         cache: true
         cache-write: ${{ github.ref == 'refs/heads/main' }}
         environments: pdev
+
+    - &install-onnxruntime-intel-macos
+      name: Install ONNX Runtime for Intel macOS
+      if: runner.os == 'macOS' && runner.arch == 'X64'
+      shell: bash
+      run: |
+        ort_lib="$(pixi exec -s 'onnxruntime-cpp==1.22.2' -- printenv CONDA_PREFIX)/lib"
+        test -f "$ort_lib/libonnxruntime.dylib"
+        echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
+        echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
+        echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
 
     - name: Install project and Docling
       run: |
@@ -171,17 +185,6 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
 
-    - name: Install ONNX Runtime for Intel macOS
-      if: runner.os == 'macOS' && runner.arch == 'X64'
-      shell: bash
-      run: |
-        brew install onnxruntime
-        ort_lib="$(brew --prefix onnxruntime)/lib"
-        test -f "$ort_lib/libonnxruntime.dylib"
-        echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
-        echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
-        echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
-
     - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
       with:
         pixi-version: v0.81.0
@@ -189,6 +192,8 @@ jobs:
         cache: true
         cache-write: false
         environments: pdev
+
+    - *install-onnxruntime-intel-macos
 
     - name: Prepare Docling models
       run: |
@@ -270,22 +275,30 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y libpoppler-cpp-dev poppler-utils
 
-    - name: Install Poppler Reqs (Mac)
-      if: ${{ runner.os == 'macOS' }}
+    - name: Install Poppler Reqs (Apple Silicon)
+      if: runner.os == 'macOS' && runner.arch == 'ARM64'
       shell: bash
       run: |
         brew install poppler
 
-    - name: Install ONNX Runtime for Intel macOS
+    - name: Set up Pixi for Intel macOS
+      if: runner.os == 'macOS' && runner.arch == 'X64'
+      uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+      with:
+        pixi-version: v0.81.0
+        run-install: false
+
+    - *install-onnxruntime-intel-macos
+
+    - name: Install prebuilt Poppler for Intel macOS
       if: runner.os == 'macOS' && runner.arch == 'X64'
       shell: bash
       run: |
-        brew install onnxruntime
-        ort_lib="$(brew --prefix onnxruntime)/lib"
-        test -f "$ort_lib/libonnxruntime.dylib"
-        echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
-        echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
-        echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
+        poppler=$(pixi exec -s 'poppler>=24.8.0,<25' -- printenv CONDA_PREFIX)
+        echo "$poppler/bin" >> "$GITHUB_PATH"
+        echo "CPPFLAGS=-I$poppler/include" >> "$GITHUB_ENV"
+        echo "LDFLAGS=-L$poppler/lib -Wl,-rpath,$poppler/lib" >> "$GITHUB_ENV"
+        echo "PKG_CONFIG_PATH=$poppler/lib/pkgconfig" >> "$GITHUB_ENV"
 
     - name: Install Dependencies
       run: |

@@ -29,11 +29,11 @@ from compass.utilities.enums import LLMTasks, COMPASSDocumentCollectionStep
 class _DummyExtractor:
     """Provide async crawl inputs for collection-step tests"""
 
-    async def get_heuristic(self):
+    async def build_heuristic(self):
         """Return a placeholder heuristic"""
         return object()
 
-    async def get_website_keywords(self):
+    async def website_crawl_keywords(self):
         """Return placeholder keyword points"""
         return {"ordinance": 1}
 
@@ -125,7 +125,7 @@ def _build_workflow(
 
 
 class _SearchExtractor(_DummyExtractor):
-    async def get_query_templates(self):
+    async def search_engine_query_templates(self):
         return ["{jurisdiction} ordinance"]
 
 
@@ -188,7 +188,7 @@ def test_search_candidates_never_refresh_completed_search(monkeypatch):
         unexpected_search,
     )
 
-    assert steps_module._get_search_crawl_candidates(workflow) == []
+    assert steps_module._select_search_crawl_candidates(workflow) == []
     assert workflow.num_search_results_to_crawl == 2
 
 
@@ -252,7 +252,7 @@ def test_search_crawl_uses_existing_document_type(
         [doc], step_name=COMPASSDocumentCollectionStep.SEARCH_ENGINE
     )
 
-    candidates = steps_module._get_search_crawl_candidates(workflow)
+    candidates = steps_module._select_search_crawl_candidates(workflow)
 
     assert bool(candidates) is eligible
     if eligible:
@@ -288,7 +288,7 @@ def test_search_crawl_skips_local_sources(source, eligible):
         [doc], step_name=COMPASSDocumentCollectionStep.SEARCH_ENGINE
     )
 
-    candidates = steps_module._get_search_crawl_candidates(workflow)
+    candidates = steps_module._select_search_crawl_candidates(workflow)
 
     assert bool(candidates) is eligible
     if eligible:
@@ -543,7 +543,7 @@ async def test_elm_website_crawl_uses_provided_website_without_discovery(
         return [], []
 
     monkeypatch.setattr(
-        steps_module, "_get_base_website", fake_get_base_website
+        steps_module, "_resolve_base_website", fake_get_base_website
     )
     monkeypatch.setattr(
         steps_module,
@@ -589,7 +589,7 @@ async def test_elm_website_crawl_attempts_discovery_when_models_present(
         fake_discover,
     )
     monkeypatch.setattr(
-        steps_module, "_get_base_website", fake_get_base_website
+        steps_module, "_resolve_base_website", fake_get_base_website
     )
     monkeypatch.setattr(
         steps_module,
@@ -810,7 +810,7 @@ async def test_standard_search_does_not_expand_links(monkeypatch, settings):
     workflow = _build_workflow()
     workflow.perform_se_search = True
     workflow.runtime.search_params = WebSearchParams(**settings)
-    workflow.extractor.get_query_templates = AsyncMock(
+    workflow.extractor.search_engine_query_templates = AsyncMock(
         return_value=["{jurisdiction} ordinance"]
     )
     doc = SimpleNamespace(attrs={"source": "https://example.com/ordinance"})
@@ -831,10 +831,10 @@ async def test_standard_search_does_not_expand_links(monkeypatch, settings):
     monkeypatch.setattr(
         steps_module, "download_prioritized_ordinances", prioritized
     )
-    workflow.extractor.get_website_keywords = AsyncMock(
+    workflow.extractor.website_crawl_keywords = AsyncMock(
         side_effect=AssertionError("Unexpected link expansion")
     )
-    workflow.extractor.get_heuristic = AsyncMock(
+    workflow.extractor.build_heuristic = AsyncMock(
         side_effect=AssertionError("Unexpected link expansion")
     )
 

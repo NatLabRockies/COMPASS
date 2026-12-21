@@ -19,12 +19,13 @@ from compass.plugin.ordinance import (
     BaseTextExtractor,
     BaseParser,
     DocSelectionMethod,
+    OrdinanceParser,
     OrdinanceExtractionPlugin,
     _feature_key,
     _fill_in_all_sources,
     _fill_out_multi_file_sources,
     _filter_to_prohibition_cands_if_needed,
-    _get_source_inds,
+    _parse_source_indices,
     _has_prohibitions,
     _merge_candidates,
     _prioritize_candidates,
@@ -114,6 +115,20 @@ async def _run_multi_doc_merge(plugin, context, data_dfs):
     plugin.parse_for_structured_data = _fake_parse_for_structured_data
     out = await plugin.parse_multi_doc_merge(context)
     return out.attrs["structured_data"]
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("NON-PARTICIPATING owners", True),
+        ("Non participating owners", True),
+        ("non-\nparticipating owners", True),
+        ("participating owners", False),
+    ],
+)
+def test_non_participation_wording(text, expected):
+    """Recognize the same ownership wording across setback parsers"""
+    assert OrdinanceParser._mentions_non_participation(text) is expected
 
 
 def test_plugin_validation_parse_key_same():
@@ -685,7 +700,7 @@ def test_get_source_inds_returns_integer_indices():
         {"feature": "noise", "source": 1},
     )
 
-    source_inds = _get_source_inds(data_df, 3)
+    source_inds = _parse_source_indices(data_df, 3)
 
     assert list(source_inds) == [0, 1]
 
@@ -712,7 +727,7 @@ def test_get_source_inds_raises_for_invalid_source_values(
     """Helper should reject missing, invalid, and out-of-range sources"""
 
     with pytest.raises(COMPASSRuntimeError, match=match):
-        _get_source_inds(data_df, num_docs)
+        _parse_source_indices(data_df, num_docs)
 
 
 @pytest.mark.parametrize(
@@ -1069,7 +1084,7 @@ def test_definitions_alone_do_not_make_an_ordinance():
             "summary": [None, None, None],
         }
     )
-    count = OrdinanceExtractionPlugin.get_structured_data_row_count
+    count = OrdinanceExtractionPlugin.count_structured_data_rows
     assert count(data) == 0
     data.loc[2, "value"] = "55 dBA"
     assert count(data) == 1

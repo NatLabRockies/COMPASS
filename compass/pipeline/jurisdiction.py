@@ -2,6 +2,7 @@
 
 import logging
 import time
+from contextlib import asynccontextmanager
 from functools import partial, cached_property
 
 from compass.services.threaded import JurisdictionUpdater
@@ -168,7 +169,7 @@ class SingleJurisdictionRun:
             "Kicking off search for jurisdiction: %s",
             self.jurisdiction.full_name,
         )
-        query_templates = await self.extractor.get_query_templates()
+        query_templates = await self.extractor.search_engine_query_templates()
         search_results = await self.se_search.execute(query_templates)
         logger.info(
             "Completed search for jurisdiction: %s",
@@ -264,16 +265,22 @@ class SingleJurisdictionRun:
         """Run one jurisdiction action under the shared outer context"""
         async with self.runtime.jurisdiction_semaphore:
             with COMPASS_PB.jurisdiction_prog_bar(self.jurisdiction.full_name):
-                async with LocationFileLog(
-                    self.runtime.log_listener,
-                    self.runtime.dirs.logs,
-                    location=self.jurisdiction.full_name,
-                    level=self.runtime.log_level,
-                ):
-                    with use_event_log(self._new_event_log(error_action)):
-                        return await self._run_and_record(
-                            runner, error_action, fallback
-                        )
+                async with self._jurisdiction_logs(error_action):
+                    return await self._run_and_record(
+                        runner, error_action, fallback
+                    )
+
+    @asynccontextmanager
+    async def _jurisdiction_logs(self, action):
+        """Scope file and event logging to one jurisdiction action"""
+        async with LocationFileLog(
+            self.runtime.log_listener,
+            self.runtime.dirs.logs,
+            location=self.jurisdiction.full_name,
+            level=self.runtime.log_level,
+        ):
+            with use_event_log(self._new_event_log(action)):
+                yield
 
     def _new_event_log(self, action):
         """Open the jurisdiction's event log for one pipeline action

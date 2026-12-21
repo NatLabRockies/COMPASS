@@ -144,19 +144,21 @@ class SchemaBasedTextCollector(SchemaOutputLLMCaller, BaseTextCollector, ABC):
 
     @property
     @abstractmethod
-    def SCHEMA(self):  # ruff:ignore[invalid-function-name]
+    def SCHEMA(self):  # ruff:ignore[non-lowercase-function-name]
         """dict: Extraction schema"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def SCOPE_VALIDATION_OUTPUT_SCHEMA(self):  # ruff:ignore[invalid-function-name]
+    # ruff:ignore[non-lowercase-function-name]
+    def SCOPE_VALIDATION_OUTPUT_SCHEMA(self):
         """dict: Scope validation output schema"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def CONTENT_VALIDATION_OUTPUT_SCHEMA(self):  # ruff:ignore[invalid-function-name]
+    # ruff:ignore[non-lowercase-function-name]
+    def CONTENT_VALIDATION_OUTPUT_SCHEMA(self):
         """dict: Content validation output schema"""
         raise NotImplementedError
 
@@ -322,13 +324,13 @@ class SchemaBasedTextExtractor(SchemaOutputLLMCaller, BaseTextExtractor):
 
     @property
     @abstractmethod
-    def SCHEMA(self):  # ruff:ignore[invalid-function-name]
+    def SCHEMA(self):  # ruff:ignore[non-lowercase-function-name]
         """dict: Extraction schema"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def OUTPUT_SCHEMA(self):  # ruff:ignore[invalid-function-name]
+    def OUTPUT_SCHEMA(self):  # ruff:ignore[non-lowercase-function-name]
         """dict: Validation output schema"""
         raise NotImplementedError
 
@@ -413,19 +415,19 @@ class SchemaOrdinanceParser(SchemaOutputLLMCaller, BaseParser):
 
     @property
     @abstractmethod
-    def SCHEMA(self):  # ruff:ignore[invalid-function-name]
+    def SCHEMA(self):  # ruff:ignore[non-lowercase-function-name]
         """dict: Extraction schema"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def QUALITATIVE_FEATURES(self):  # ruff:ignore[invalid-function-name]
+    def QUALITATIVE_FEATURES(self):  # ruff:ignore[non-lowercase-function-name]
         """set: **Lowercase** feature names of qualitative features"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def POSSIBLE_OUT_COLS(self):  # ruff:ignore[invalid-function-name]
+    def POSSIBLE_OUT_COLS(self):  # ruff:ignore[non-lowercase-function-name]
         """list: List of possible output column names"""
         raise NotImplementedError
 

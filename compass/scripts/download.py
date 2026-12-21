@@ -241,14 +241,9 @@ async def find_jurisdiction_website(
     """
     kwargs.update(file_loader_kwargs or {})
 
-    name = jurisdiction.full_name_the_prefixed
-    name_no_the = name.removeprefix("the ")
-    query_1 = f"{name_no_the} website".casefold().replace(",", "")
-    query_2 = f"main website {name}".casefold().replace(",", "")
-
     with event_step("collect.website.search"):
         potential_website_links = await search_with_fallback(
-            queries=[query_1, query_2],
+            queries=_website_search_queries(jurisdiction),
             num_urls=3,
             url_ignore_substrings=url_ignore_substrings,
             browser_semaphore=search_semaphore,
@@ -426,7 +421,7 @@ async def download_jurisdiction_ordinances_from_website(
     return docs
 
 
-# ruff:ignore[too-many-arguments,too-many-positional-arguments]
+# ruff:ignore[too-many-parameters,too-many-positional-parameters]
 async def download_jurisdiction_ordinances_from_website_compass_crawl(
     website,
     heuristic,
@@ -559,7 +554,7 @@ async def download_jurisdiction_ordinances_from_website_compass_crawl(
 async def download_prioritized_ordinances(workflow):
     """Search both engines and follow one queue per jurisdiction."""
     runtime = workflow.runtime
-    templates = await workflow.extractor.get_query_templates()
+    templates = await workflow.extractor.search_engine_query_templates()
     options = dict(runtime.search_params.priority_search)
     num_search_results = options.pop("num_search_results", 10)
     found = await _priority_search(workflow, templates, num_search_results)
@@ -997,6 +992,16 @@ def _relevance_result(doc, collector_labels):
             for label in collector_labels
         },
     }
+
+
+def _website_search_queries(jurisdiction):
+    """Build search queries for the jurisdiction's official website"""
+    name = jurisdiction.full_name_the_prefixed
+    short_name = name.removeprefix("the ")
+    return [
+        f"{short_name} website".casefold().replace(",", ""),
+        f"main website {name}".casefold().replace(",", ""),
+    ]
 
 
 def _normalize_website_candidates(urls):

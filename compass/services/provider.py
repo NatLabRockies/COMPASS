@@ -6,7 +6,7 @@ import contextlib
 
 from compass.services.queues import (
     initialize_service_queue,
-    get_service_queue,
+    lookup_service_queue,
     tear_down_service_queue,
 )
 from compass.exceptions import COMPASSValueError
@@ -154,7 +154,7 @@ class RunningAsyncServices:
     async def __aexit__(self, exc_type, exc, tb):
         try:
             for service in self.services:
-                await get_service_queue(service.name).join()
+                await lookup_service_queue(service.name).join()
                 service.release_resources()
         finally:
             self._reset_providers()

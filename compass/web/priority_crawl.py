@@ -180,7 +180,7 @@ _PROMPT_SUFFIX = (
 class PriorityCrawler:
     """Visit the strongest available link across one shared queue."""
 
-    def __init__(  # ruff:ignore[too-many-arguments]
+    def __init__(  # ruff:ignore[too-many-parameters]
         self,
         caller,
         loader,
@@ -282,7 +282,8 @@ class PriorityCrawler:
                 _RANKING_PROMPT.format(top=top),
                 {"links": links},
             )
-        except Exception as exc:  # ruff:ignore[blind-except]
+        # ruff:ignore[catch-exception-or-base-exception]
+        except Exception as exc:
             self._fall_back_to_search_order(seeds, exc)
             return
         selected = sorted(ranked.links, key=lambda x: -x.score)
@@ -378,7 +379,8 @@ class PriorityCrawler:
             entry["state"] = "visited"
             try:
                 await self._visit(entry)
-            except Exception as exc:  # ruff:ignore[blind-except]
+            # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as exc:
                 # One page failing, for any reason, must not lose the
                 # candidates already found or stop the rest of the queue
                 _record_failure(entry, exc)

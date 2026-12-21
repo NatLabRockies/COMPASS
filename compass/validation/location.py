@@ -169,7 +169,7 @@ class DTreeURLJurisdictionValidator(BaseLLMCaller):
         )
         return passed
 
-    def _parse_output(self, props):  # ruff:ignore[no-self-use]
+    def _parse_output(self, props):  # ruff:ignore[unused-self]
         """Parse LLM response and return boolean validation result"""
         logger.debug(
             "Parsing URL jurisdiction validation output:\n\t%s", props
@@ -250,7 +250,7 @@ class DTreeJurisdictionValidator(BaseLLMCaller):
         out = await run_async_tree(tree, response_as_json=True)
         return self._parse_output(out)
 
-    def _parse_output(self, props):  # ruff:ignore[no-self-use]
+    def _parse_output(self, props):  # ruff:ignore[unused-self]
         """Parse LLM response and return boolean validation result"""
         logger.debug(
             "Parsing county jurisdiction validation output:\n\t%s", props
@@ -588,7 +588,7 @@ def _weighted_vote(out, raw_pages, doc_source):
         f"Validator weighted vote breakdown for doc from {doc_source} :"
     ]
     num_verdicts = 0
-    for verdict, text in _get_bool_verdicts(out, raw_pages):
+    for verdict, text in _iter_page_verdicts(out, raw_pages):
         weight = len(text)
         messages.append(f"\t- Weight={weight:,d}, Verdict={int(verdict)}")
         weights += weight
@@ -602,7 +602,7 @@ def _weighted_vote(out, raw_pages, doc_source):
     return total / weights, num_verdicts
 
 
-def _get_bool_verdicts(out, raw_pages):
+def _iter_page_verdicts(out, raw_pages):
     """Get only boolean verdicts from the output"""
     for verdict, text in zip(out, raw_pages, strict=True):
         if verdict is None:
@@ -610,9 +610,9 @@ def _get_bool_verdicts(out, raw_pages):
 
         if isinstance(verdict, str):
             if verdict.casefold() == "yes":
-                verdict = True  # ruff: ignore[redefined-loop-name]
+                verdict = True  # ruff: ignore[redefined-for-or-with-target]
             elif verdict.lower() == "no":
-                verdict = False  # ruff: ignore[redefined-loop-name]
+                verdict = False  # ruff: ignore[redefined-for-or-with-target]
             else:
                 continue
 

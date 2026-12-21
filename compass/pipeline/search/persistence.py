@@ -99,7 +99,8 @@ async def build_search_manifest(
         JSON-serializable report containing per-jurisdiction ranked
         URLs and filtering reasons.
     """
-    qt = await runtime.extractor_class(None, None).get_query_templates()
+    ec = runtime.extractor_class(None, None)
+    qt = await ec.search_engine_query_templates()
     se_kwargs = runtime.search_params.se_kwargs
     num_urls = runtime.search_params.num_urls_to_check_per_jurisdiction
     num_jurisdictions_searched = len(jur_results)

@@ -52,7 +52,7 @@ class BaseTextCollector(BaseLLMCaller, ABC):
 
     @property
     @abstractmethod
-    def OUT_LABEL(self):  # ruff:ignore[invalid-function-name]
+    def OUT_LABEL(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for text collected by this class"""
         raise NotImplementedError
 
@@ -133,13 +133,13 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
 
     @property
     @abstractmethod
-    def IDENTIFIER(self):  # ruff:ignore[invalid-function-name]
+    def IDENTIFIER(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for extraction task (e.g. "water rights")"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def QUERY_TEMPLATES(self):  # ruff:ignore[invalid-function-name]
+    def QUERY_TEMPLATES(self):  # ruff:ignore[non-lowercase-function-name]
         """list: List of search engine query templates for extraction
 
         Query templates can contain the placeholder ``{jurisdiction}``
@@ -150,7 +150,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
 
     @property
     @abstractmethod
-    def WEBSITE_KEYWORDS(self):  # ruff:ignore[invalid-function-name]
+    def WEBSITE_KEYWORDS(self):  # ruff:ignore[non-lowercase-function-name]
         """list: List of keywords
 
         List of keywords that indicate links which should be prioritized
@@ -160,7 +160,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
 
     @property
     @abstractmethod
-    def TEXT_COLLECTORS(self):  # ruff:ignore[invalid-function-name]
+    def TEXT_COLLECTORS(self):  # ruff:ignore[non-lowercase-function-name]
         """list of BaseTextCollector: Classes to collect text
 
         Should be an iterable of one or more classes to collect text
@@ -170,7 +170,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
 
     @property
     @abstractmethod
-    def HEURISTIC(self):  # ruff:ignore[invalid-function-name]
+    def HEURISTIC(self):  # ruff:ignore[non-lowercase-function-name]
         """BaseHeuristic: Class with a ``check()`` method
 
         The ``check()`` method should accept a string of text and
@@ -181,7 +181,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
 
     @property
     @abstractmethod
-    def OUTPUT_COLUMNS(self):  # ruff:ignore[invalid-function-name]
+    def OUTPUT_COLUMNS(self):  # ruff:ignore[non-lowercase-function-name]
         """list: List of output columns for the extracted data
 
         Each entry should be an
@@ -235,7 +235,8 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
                 )
         return db
 
-    async def pre_filter_docs_hook(self, extraction_context):  # ruff:ignore[no-self-use]
+    # ruff:ignore[unused-self]
+    async def pre_filter_docs_hook(self, extraction_context):
         """Pre-process documents before running them through the filter
 
         Parameters
@@ -250,7 +251,8 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
         """
         return extraction_context
 
-    async def post_filter_docs_hook(self, extraction_context):  # ruff:ignore[no-self-use]
+    # ruff:ignore[unused-self]
+    async def post_filter_docs_hook(self, extraction_context):
         """Post-process documents after running them through the filter
 
         Parameters
@@ -298,7 +300,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
         )
         await self._write_cleaned_text(doc)
 
-    async def get_query_templates(self):
+    async def search_engine_query_templates(self):
         """Get a list of search engine query templates for extraction
 
         Query templates can contain the placeholder ``{jurisdiction}``
@@ -307,7 +309,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
         """
         return self.QUERY_TEMPLATES
 
-    async def get_website_keywords(self):
+    async def website_crawl_keywords(self):
         """Get a dict of website search keyword scores
 
         Dictionary mapping keywords to scores that indicate links which
@@ -316,7 +318,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
         """
         return self.WEBSITE_KEYWORDS
 
-    async def get_heuristic(self):
+    async def build_heuristic(self):
         """Get a `BaseHeuristic` instance with a `check()` method
 
         The ``check()`` method should accept a string of text and return
@@ -361,7 +363,7 @@ class FilteredExtractionPlugin(BaseExtractionPlugin):
             ),
         )
 
-        heuristic = await self.get_heuristic()
+        heuristic = await self.build_heuristic()
         docs = await filter_ordinance_docs(
             docs,
             self.jurisdiction,

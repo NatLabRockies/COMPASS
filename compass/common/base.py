@@ -600,7 +600,7 @@ def setup_graph_extra_restriction(is_numerical=True, **kwargs):
     return G
 
 
-def _add_other_system_setback_clarification_nodes(G):  # ruff:ignore[invalid-argument-name]
+def _add_other_system_setback_clarification_nodes(G):
     """Add nodes and edges to clarify "other system" setbacks"""
     G.add_edge("init", "is_intra_farm", condition=llm_response_starts_with_yes)
     G.add_node(
@@ -621,7 +621,7 @@ def _add_other_system_setback_clarification_nodes(G):  # ruff:ignore[invalid-arg
     return G
 
 
-def _add_coverage_clarification_nodes(G):  # ruff:ignore[invalid-argument-name]
+def _add_coverage_clarification_nodes(G):
     """Add nodes and edges to clarify "coverage" extraction"""
     G.add_edge("init", "is_area", condition=llm_response_starts_with_yes)
     G.add_node(
@@ -632,7 +632,7 @@ def _add_coverage_clarification_nodes(G):  # ruff:ignore[invalid-argument-name]
     return G
 
 
-def _add_land_density_clarification_nodes(G):  # ruff:ignore[invalid-argument-name]
+def _add_land_density_clarification_nodes(G):
     """Add nodes and edges to clarify "land density" extraction"""
     G.add_edge(
         "init", "correct_density_units", condition=llm_response_starts_with_yes
@@ -652,7 +652,7 @@ def _add_land_density_clarification_nodes(G):  # ruff:ignore[invalid-argument-na
     return G
 
 
-def _add_minimum_lot_size_clarification_nodes(G):  # ruff:ignore[invalid-argument-name]
+def _add_minimum_lot_size_clarification_nodes(G):
     """Add nodes and edges to clarify "minimum lot size" extraction"""
     G.add_edge(
         "init", "correct_min_ls_units", condition=llm_response_starts_with_yes
@@ -670,7 +670,7 @@ def _add_minimum_lot_size_clarification_nodes(G):  # ruff:ignore[invalid-argumen
     return G
 
 
-def _add_maximum_lot_size_clarification_nodes(G):  # ruff:ignore[invalid-argument-name]
+def _add_maximum_lot_size_clarification_nodes(G):
     """Add nodes and edges to clarify "maximum lot size" extraction"""
     G.add_edge(
         "init", "correct_max_ls_units", condition=llm_response_starts_with_yes
@@ -688,7 +688,7 @@ def _add_maximum_lot_size_clarification_nodes(G):  # ruff:ignore[invalid-argumen
     return G
 
 
-def _add_maximum_project_size_clarification_nodes(G):  # ruff:ignore[invalid-argument-name]
+def _add_maximum_project_size_clarification_nodes(G):
     """Add nodes and edges to clarify "max project size" extraction"""
     G.add_edge("init", "is_mps_area", condition=llm_response_starts_with_yes)
     G.add_node(
@@ -720,7 +720,7 @@ def _add_maximum_project_size_clarification_nodes(G):  # ruff:ignore[invalid-arg
     return G
 
 
-def _add_maximum_turbine_height_clarification_nodes(G):  # ruff:ignore[invalid-argument-name]
+def _add_maximum_turbine_height_clarification_nodes(G):
     """Add nodes and edges to clarify max turbine height extraction"""
     G.add_edge("init", "has_relative", condition=llm_response_starts_with_yes)
     G.add_node(
@@ -755,7 +755,7 @@ def _add_maximum_turbine_height_clarification_nodes(G):  # ruff:ignore[invalid-a
     return G
 
 
-def _add_value_and_units_clarification_nodes(G):  # ruff:ignore[invalid-argument-name]
+def _add_value_and_units_clarification_nodes(G):
     """Add nodes and edges to clarify value and units extraction"""
 
     G.add_node(
@@ -825,7 +825,7 @@ def _add_value_and_units_clarification_nodes(G):  # ruff:ignore[invalid-argument
     return G
 
 
-def _add_prohibitions_extraction_nodes(G):  # ruff:ignore[invalid-argument-name]
+def _add_prohibitions_extraction_nodes(G):
     """Add nodes and edges to extract 'prohibitions'"""
 
     G.add_edge("init", "is_proposed", condition=llm_response_starts_with_yes)

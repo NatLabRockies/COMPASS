@@ -5,7 +5,7 @@ import contextvars
 import logging
 from abc import ABC, abstractmethod
 
-from compass.services.queues import get_service_queue
+from compass.services.queues import lookup_service_queue
 from compass.exceptions import COMPASSNotInitializedError
 
 
@@ -48,7 +48,7 @@ class Service(ABC):
     def _queue(cls):
         """Return the service queue for the class"""
         service_name = cls.__name__
-        queue = get_service_queue(service_name)
+        queue = lookup_service_queue(service_name)
         if queue is None:
             msg = MISSING_SERVICE_MESSAGE.format(service_name=service_name)
             raise COMPASSNotInitializedError(msg)
@@ -99,7 +99,8 @@ class Service(ABC):
 
         try:
             response = await self.process(*args, **kwargs)
-        except Exception as e:  # ruff:ignore[blind-except]
+        # ruff:ignore[catch-exception-or-base-exception]
+        except Exception as e:
             if not fut.done():
                 fut.set_exception(e)
             return
@@ -184,7 +185,7 @@ class LLMService(Service):
 
     def _queue(self):
         """Return the service queue for this instance"""
-        queue = get_service_queue(self.name)
+        queue = lookup_service_queue(self.name)
         if queue is None:
             msg = MISSING_SERVICE_MESSAGE.format(service_name=self.name)
             raise COMPASSNotInitializedError(msg)

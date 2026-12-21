@@ -121,5 +121,5 @@ async def test_one_data_center_mention_passes_the_heuristic(text, passes):
     extractor = COMPASSDataCentersExtractor.__new__(
         COMPASSDataCentersExtractor
     )
-    heuristic = await COMPASSDataCentersExtractor.get_heuristic(extractor)
+    heuristic = await COMPASSDataCentersExtractor.build_heuristic(extractor)
     assert heuristic.check(text) is passes

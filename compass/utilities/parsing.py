@@ -324,7 +324,6 @@ def _down_select_pages(
     return raw_pages
 
 
-# complexipy: ignore
 def convert_paths_to_strings(obj):
     """[NOT PUBLIC API] Convert all Path instances to strings"""
     logger.trace("Converting paths to strings in object: %s", obj)

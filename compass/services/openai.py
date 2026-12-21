@@ -183,7 +183,7 @@ class OpenAIService(LLMService):
         self._record_token_rate(response, completion_timestamp, rate_tracker)
         self._record_usage(response, usage_tracker, usage_sub_label)
         self._update_pb_cost(response)
-        return _get_response_message(response)
+        return _extract_message_content(response)
 
     def _record_prompt_tokens(self, kwargs):
         """Add prompt token count to timed tracker"""
@@ -266,7 +266,7 @@ class OpenAIService(LLMService):
                 rate_tracker.end_request_attempt(self.model_name)
 
 
-def _get_response_message(response):
+def _extract_message_content(response):
     """Get message as string from response object"""
     if response is None:
         return None

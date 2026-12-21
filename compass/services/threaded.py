@@ -420,7 +420,7 @@ class StoreFileOnDisk(ThreadedService):
 
     @property
     @abstractmethod
-    def _PROCESS(self):  # ruff:ignore[invalid-function-name]
+    def _PROCESS(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Key in `_PROCESSING_FUNCTIONS` defining the doc func"""
         raise NotImplementedError
 

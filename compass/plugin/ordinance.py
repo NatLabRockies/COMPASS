@@ -135,13 +135,13 @@ class BaseTextExtractor(BaseLLMCaller, ABC):
 
     @property
     @abstractmethod
-    def IN_LABEL(self):  # ruff:ignore[invalid-function-name]
+    def IN_LABEL(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for text ingested by this class"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def OUT_LABEL(self):  # ruff:ignore[invalid-function-name]
+    def OUT_LABEL(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for final text extracted by this class"""
         raise NotImplementedError
 
@@ -168,13 +168,13 @@ class BaseParser(ABC):
 
     @property
     @abstractmethod
-    def IN_LABEL(self):  # ruff:ignore[invalid-function-name]
+    def IN_LABEL(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for text ingested by this class"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def OUT_LABEL(self):  # ruff:ignore[invalid-function-name]
+    def OUT_LABEL(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for final structured data output"""
         raise NotImplementedError
 
@@ -314,25 +314,25 @@ class KeywordBasedHeuristic(BaseHeuristic, ABC):
 
     @property
     @abstractmethod
-    def NOT_TECH_WORDS(self):  # ruff:ignore[invalid-function-name]
+    def NOT_TECH_WORDS(self):  # ruff:ignore[non-lowercase-function-name]
         """:class:`~collections.abc.Iterable`: Not tech keywords"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def GOOD_TECH_KEYWORDS(self):  # ruff:ignore[invalid-function-name]
+    def GOOD_TECH_KEYWORDS(self):  # ruff:ignore[non-lowercase-function-name]
         """:class:`~collections.abc.Iterable`: Tech keywords"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def GOOD_TECH_ACRONYMS(self):  # ruff:ignore[invalid-function-name]
+    def GOOD_TECH_ACRONYMS(self):  # ruff:ignore[non-lowercase-function-name]
         """:class:`~collections.abc.Iterable`: Tech acronyms"""
         raise NotImplementedError
 
     @property
     @abstractmethod
-    def GOOD_TECH_PHRASES(self):  # ruff:ignore[invalid-function-name]
+    def GOOD_TECH_PHRASES(self):  # ruff:ignore[non-lowercase-function-name]
         """:class:`~collections.abc.Iterable`: Tech phrases"""
         raise NotImplementedError
 
@@ -342,7 +342,7 @@ class PromptBasedTextCollector(JSONFromTextLLMCaller, BaseTextCollector, ABC):
 
     @property
     @abstractmethod
-    def PROMPTS(self):  # ruff:ignore[invalid-function-name]
+    def PROMPTS(self):  # ruff:ignore[non-lowercase-function-name]
         """list: List of dicts defining the prompts for text extraction
 
         Each dict in the list should have the following keys:
@@ -522,7 +522,7 @@ class PromptBasedTextExtractor(LLMCaller, BaseTextExtractor, ABC):
 
     @property
     @abstractmethod
-    def PROMPTS(self):  # ruff:ignore[invalid-function-name]
+    def PROMPTS(self):  # ruff:ignore[non-lowercase-function-name]
         """list: List of dicts defining the prompts for text extraction
 
         Each dict in the list should have the following keys:
@@ -648,6 +648,12 @@ class OrdinanceParser(BaseLLMCaller, BaseParser):
             **self.kwargs,
         )
 
+    @staticmethod
+    def _mentions_non_participation(text):
+        """Recognize non-participating owners across line breaks"""
+        normalized = text.casefold().replace("\n", "").replace(" ", "-")
+        return "non-participating" in normalized
+
 
 class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
     """Base class for COMPASS extraction plugins
@@ -669,7 +675,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
 
     @property
     @abstractmethod
-    def TEXT_EXTRACTORS(self):  # ruff:ignore[invalid-function-name]
+    def TEXT_EXTRACTORS(self):  # ruff:ignore[non-lowercase-function-name]
         """list of BaseTextExtractor: Classes to condense text
 
         Should be an iterable of one or more classes to condense text in
@@ -679,7 +685,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
 
     @property
     @abstractmethod
-    def PARSERS(self):  # ruff:ignore[invalid-function-name]
+    def PARSERS(self):  # ruff:ignore[non-lowercase-function-name]
         """list of BaseParser: Classes to extract structured data
 
         Should be an iterable of one or more classes to extract
@@ -736,7 +742,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
         )
 
     @classmethod
-    def get_structured_data_row_count(cls, data_df):
+    def count_structured_data_rows(cls, data_df):
         """Get the number of data rows extracted from a document
 
         Parameters
@@ -840,7 +846,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
                 data_df = await self.parse_for_structured_data(
                     doc_for_extraction
                 )
-                row_count = self.get_structured_data_row_count(data_df)
+                row_count = self.count_structured_data_rows(data_df)
                 emit_branch(
                     "extract.doc.qualifies",
                     "yes" if row_count > 0 else "no",
@@ -905,7 +911,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
             attr_text_key=key
         )
         data_df = await self.parse_for_structured_data(extraction_context)
-        row_count = self.get_structured_data_row_count(data_df)
+        row_count = self.count_structured_data_rows(data_df)
         if row_count == 0:
             logger.debug(
                 "No extracted data; searched %d docs",
@@ -969,7 +975,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
         for doc_ind, (data_df, doc) in enumerate(
             zip(data_dfs, extraction_context, strict=True), start=1
         ):
-            row_count = self.get_structured_data_row_count(data_df)
+            row_count = self.count_structured_data_rows(data_df)
             if row_count == 0:
                 continue
 
@@ -1044,7 +1050,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
         for doc_ind, (data_df, doc) in enumerate(
             zip(data_dfs, extraction_context, strict=True), start=1
         ):
-            row_count = self.get_structured_data_row_count(data_df)
+            row_count = self.count_structured_data_rows(data_df)
             if row_count == 0:
                 continue
 
@@ -1122,7 +1128,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
                     doc_for_extraction, parser_class, sub_progress
                 )
 
-        model_config = self._get_model_config(
+        model_config = self._select_model_config(
             parser_class.TASK_ID,
             LLMTasks.ORDINANCE_VALUE_EXTRACTION,
             LLMTasks.DATA_EXTRACTION,
@@ -1153,7 +1159,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
             raise COMPASSPluginConfigurationError(msg)
 
         te = te[0]
-        model_config = self._get_model_config(
+        model_config = self._select_model_config(
             te.TASK_ID,
             LLMTasks.ORDINANCE_TEXT_EXTRACTION,
             LLMTasks.TEXT_EXTRACTION,
@@ -1177,7 +1183,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
 
         return data[0] if len(data) == 1 else pd.concat(data)
 
-    def _get_model_config(self, *keys):
+    def _select_model_config(self, *keys):
         """Get model config based on key priority"""
         for key in keys:
             if key in self.model_configs:
@@ -1383,7 +1389,7 @@ async def _fill_out_multi_file_sources(
     own unique source and year combo.
     """
     try:
-        source_inds = _get_source_inds(
+        source_inds = _parse_source_indices(
             data_df, extraction_context.num_documents
         )
     except COMPASSRuntimeError:
@@ -1416,7 +1422,7 @@ async def _fill_out_multi_file_sources(
     return data_df, len(source_inds)
 
 
-def _get_source_inds(data_df, num_docs):
+def _parse_source_indices(data_df, num_docs):
     """Try to extract source document indices"""
     if "source" not in data_df.columns:
         msg = "'source' column not found in extracted outputs"

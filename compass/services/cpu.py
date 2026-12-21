@@ -50,15 +50,16 @@ class ProcessPoolService(Service):
         """Open thread pool and temp directory"""
         os.environ.setdefault("OMP_NUM_THREADS", "1")
         ppe_kwargs = dict(self._ppe_kwargs)
-        # ppe_kwargs = self._set_tasks_per_child(ppe_kwargs)
-        ppe_kwargs = self._set_ppe_initializer(ppe_kwargs)
+        # ppe_kwargs = \
+        # self._ensure_max_tasks_per_child_is_set(ppe_kwargs)
+        ppe_kwargs = self._ppe_kwargs_with_logging(ppe_kwargs)
         logger.debug(
             "  - Setting up ProcessPoolExecutor with kwargs:\n%s",
             pprint.PrettyPrinter().pformat(ppe_kwargs),
         )
         self.pool = ProcessPoolExecutor(**ppe_kwargs)
 
-    def _set_tasks_per_child(self, ppe_kwargs):
+    def _ensure_max_tasks_per_child_is_set(self, ppe_kwargs):
         """Set default ``max_tasks_per_child``"""
         ppe_kwargs.setdefault(
             "max_tasks_per_child", self._DEFAULT_MAX_TASKS_PER_CHILD
@@ -68,7 +69,7 @@ class ProcessPoolService(Service):
         )
         return ppe_kwargs
 
-    def _set_ppe_initializer(self, ppe_kwargs):  # ruff:ignore[no-self-use]
+    def _ppe_kwargs_with_logging(self, ppe_kwargs):  # ruff:ignore[unused-self]
         """Set initializer to configure subprocess logging"""
         user_initializer = ppe_kwargs.pop("initializer", None)
         initargs = tuple(ppe_kwargs.pop("initargs", ()))
@@ -318,7 +319,7 @@ def _try_decode_ocr_pages(pages):
     decoded_pages = []
     for page in pages:
         with contextlib.suppress(Exception):
-            # ruff:ignore[redefined-loop-name]
+            # ruff:ignore[redefined-for-or-with-target]
             page = ast.literal_eval(page).decode("utf-8")
         decoded_pages.append(page)
     return decoded_pages

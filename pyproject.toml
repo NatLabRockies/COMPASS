@@ -62,12 +62,15 @@ ocr = [
   "pytesseract>=0.3.13,<0.4"
 ]
 dev = [
-  "complexipy>=8.0.1,<9",
+  "autoregistry>=1.3.1,<2",
+  "complexipy>=9.0.0,<10",
   "jupyter>=1.1.1,<2",
   "pipreqs>=0.5.0,<0.6",
-  "ruff>=0.17.0,<0.18",
+  "ruff>=0.17.7,<0.18",
 ]
 test = [
+  "autoregistry>=1.3.1,<2",
+  "camoufox>=0.4.11,<0.5",
   "codespell>=2.4,<3",
   "flaky>=3.8.1,<4",
   "openpyxl>=3.1.5,<4",
@@ -174,12 +177,12 @@ ignore = [
   "no-explicit-stacklevel",
   "missing-trailing-comma",
   "undocumented-magic-method",
-  "missing-blank-line-after-summary",
-  "blank-line-after-function",
-  "surrounding-whitespace",
-  "missing-trailing-period",
-  "non-imperative-mood",
-  "first-word-uncapitalized",
+  "incorrect-blank-line-after-docstring-summary",
+  "blank-line-after-function-docstring",
+  "whitespace-around-docstring-text",
+  "docstring-summary-without-period",
+  "non-imperative-docstring-summary",
+  "docstring-starts-with-lowercase-letter",
   "reimplemented-starmap",
   "unsorted-imports",
   "collections-named-tuple",
@@ -189,7 +192,7 @@ ignore = [
   "assert",
   "hashlib-insecure-hash-function",
   "suspicious-pickle-import",
-  "raise-vanilla-args",
+  "raise-exception-with-message",
 ]
 
 [tool.ruff.lint.pycodestyle]
@@ -200,16 +203,24 @@ convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["unused-import"]
-"support/containers/container_checks.py" = [
-  "implicit-namespace-package",
-  "import-outside-top-level",
+"compass/common/base.py" = ["non-lowercase-parameter-name"]
+"compass/pipeline/data_classes.py" = [
+    "too-many-parameters",
+    "too-many-positional-parameters",
 ]
+"support/**/*" = ["implicit-namespace-package"]
+"support/lint/lint_design_llm.py" = [
+  "import-outside-top-level",
+  "suspicious-subprocess-import",
+  "subprocess-without-shell-equals-true",
+]
+"support/containers/container_checks.py" = ["import-outside-top-level"]
 "{tests,evals}/**.py" = [
-  "unused-function-argument",
-  "unused-method-argument",
+  "unused-function-parameter",
+  "unused-method-parameter",
   "undocumented-public-class",
   "undocumented-public-method",
-  "raw-string-in-exception",
+  "string-literal-in-exception",
   "logging-f-string",
   "implicit-namespace-package",
   "non-lowercase-variable-in-function",
@@ -217,7 +228,7 @@ convention = "numpy"
   "too-many-locals",
   "too-many-statements",
   "magic-value-comparison",
-  "no-self-use",
+  "unused-self",
   "private-member-access",
   "raise-within-try",
   "doc-line-too-long",
