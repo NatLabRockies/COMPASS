@@ -147,7 +147,7 @@ ruff = ">=0.17.7,<0.18"
 seaborn = ">=0.13.2,<0.14"
 
 [feature.python-dev.pypi-dependencies]
-complexipy = ">=8.0.1,<9"
+complexipy = ">=9.0.0,<10"
 
 [feature.python-test.dependencies]
 codespell = ">=2.4,<3"
