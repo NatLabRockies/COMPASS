@@ -172,15 +172,19 @@ class Reviewer:
 
     def collect(self, path, text, functions):
         """Collect diff and function review targets for one file"""
+        if self.changes is not None and path not in self.changes:
+            return
+
+        lines = text.split("\n")
+        if not lines[-1]:
+            lines.pop()
         ranges = None
         if self.changes is not None:
-            if path not in self.changes:
-                return
             patch = self.changes[path]
-            ranges = lint_design_diff.changed_line_ranges(patch)
+            ranges = lint_design_diff.changed_line_ranges(patch, len(lines))
             if self.diff_review:
                 self.diff_review.collect(path, patch)
-        self._collect_function_targets(path, text, functions, ranges)
+        self._collect_function_targets(path, lines, functions, ranges)
 
     def run(self, finding_type):
         """Preview or run function and diff reviews"""
@@ -205,9 +209,8 @@ class Reviewer:
             _review(self.args.llm_config, targets, finding_type)
         )
 
-    def _collect_function_targets(self, path, text, functions, ranges):
+    def _collect_function_targets(self, path, lines, functions, ranges):
         """Select whole functions, including changes to decorators"""
-        lines = text.split("\n")
         definitions = dict(functions)
         for name, node in functions:
             start = _first_line(node)
