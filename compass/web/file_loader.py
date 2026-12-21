@@ -480,7 +480,6 @@ class AsyncLocalDoclingFileLoader(BaseAsyncFileLoader):
         return doc, raw_content
 
 
-# complexipy: ignore
 def _collect_failed_searches(docs, sources):
     """Collect failed searches and categorize documents"""
     out_docs = []

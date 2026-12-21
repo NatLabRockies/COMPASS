@@ -1,6 +1,7 @@
 """Base COMPASS utility functions"""
 
 from pathlib import Path
+from functools import cached_property
 
 
 def title_preserving_caps(string):
@@ -86,25 +87,12 @@ class Directories:
         """
         self.out = _full_path(out)
         self.logs = _full_path(logs) if logs else self.out / "logs"
-        self.clean_files = (
-            _full_path(clean_files)
-            if clean_files
-            else self.out / ("parsed_docs" if collect_only else "cleaned_text")
-        )
-        self.ordinance_files = (
-            _full_path(ordinance_files)
-            if ordinance_files
-            else self.out
-            / ("source_docs" if collect_only else "ordinance_files")
-        )
-        self.jurisdiction_dbs = (
-            _full_path(jurisdiction_dbs)
-            if jurisdiction_dbs
-            else self.out
-            / ("manifest_shards" if collect_only else "jurisdiction_dbs")
-        )
+        self._clean_files = clean_files
+        self._ordinance_files = ordinance_files
+        self._jurisdiction_dbs = jurisdiction_dbs
         self.se_shards = self.out / "se_results" if save_se_shards else None
         self.search_only = search_only
+        self.collect_only = collect_only
 
     def __iter__(self):
         """Yield managed directory paths in canonical order
@@ -124,6 +112,36 @@ class Directories:
             yield self.jurisdiction_dbs
         if self.se_shards is not None:
             yield self.se_shards
+
+    @cached_property
+    def clean_files(self):
+        """path-like: Path to the cleaned text directory"""
+        if self._clean_files:
+            return _full_path(self._clean_files)
+
+        return self.out / (
+            "parsed_docs" if self.collect_only else "cleaned_text"
+        )
+
+    @cached_property
+    def ordinance_files(self):
+        """path-like: Path to the ordinance files directory"""
+        if self._ordinance_files:
+            return _full_path(self._ordinance_files)
+
+        return self.out / (
+            "source_docs" if self.collect_only else "ordinance_files"
+        )
+
+    @cached_property
+    def jurisdiction_dbs(self):
+        """path-like: Path to the jurisdiction db files directory"""
+        if self._jurisdiction_dbs:
+            return _full_path(self._jurisdiction_dbs)
+
+        return self.out / (
+            "manifest_shards" if self.collect_only else "jurisdiction_dbs"
+        )
 
     def make_dirs(self):
         """Create the managed directories if they do not exist"""
