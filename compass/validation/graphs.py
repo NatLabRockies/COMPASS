@@ -36,9 +36,8 @@ def setup_graph_correct_document_type(**kwargs):
     """
     doc_is_from_ocr = kwargs.pop("doc_is_from_ocr", False)
 
-    G = setup_graph_no_nodes(  # ruff:ignore[non-lowercase-variable-in-function]
-        d_tree_name="Correct document type", **kwargs
-    )
+    # ruff:ignore[non-lowercase-variable-in-function]
+    G = setup_graph_no_nodes(d_tree_name="Correct document type", **kwargs)
     G.add_node(
         "init",
         prompt=(
