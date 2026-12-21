@@ -21,7 +21,9 @@ publish-db = "cargo publish --locked -p infra-compass-db --all-features"
 publish-cli = "cargo publish --locked -p infra-compass-cli --all-features"
 
 [feature.python-dev.tasks]
-lint = "ruff check ./compass"
+lint = { depends-on = ["lint-ruff", "lint-complexipy", "lint-design"] }
+lint-ruff = "ruff check ./compass"
+lint-complexipy = "complexipy"
 lint-design = "python support/lint/lint_design.py"
 format = "ruff format ./compass"
 
