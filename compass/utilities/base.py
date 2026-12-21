@@ -115,7 +115,7 @@ class Directories:
 
     @cached_property
     def clean_files(self):
-        """path-like: Path to the cleaned text directory"""
+        """pathlib.Path: Directory for cleaned text"""
         if self._clean_files:
             return _full_path(self._clean_files)
 
@@ -125,7 +125,7 @@ class Directories:
 
     @cached_property
     def ordinance_files(self):
-        """path-like: Path to the ordinance files directory"""
+        """pathlib.Path: Directory for ordinance files"""
         if self._ordinance_files:
             return _full_path(self._ordinance_files)
 
@@ -135,7 +135,7 @@ class Directories:
 
     @cached_property
     def jurisdiction_dbs(self):
-        """path-like: Path to the jurisdiction db files directory"""
+        """pathlib.Path: Directory for jurisdiction databases"""
         if self._jurisdiction_dbs:
             return _full_path(self._jurisdiction_dbs)
 
