@@ -18,13 +18,15 @@ website_keywords:
   - ["zoning", "ordinance", "regulation"]
   - ["dsireusa", "windaction"]
   - ["codelibrary", "amlegal", "municode", "codepublishing", "ecode360"]
+  - "setback"
   - "renewable energy"
-  - ["plan", "planning", "permit"]
-  - "government"
-  - ["setback", "noise"]
-  - ["code", "area"]
   - ["land development", "land use"]
-  - ["land", "environment", "energy", "renewable"]
+  - ["plan", "planning"]
+  - "permit"
+  - "noise"
+  - "government"
+  - "code"
+  - ["land", "area", "environment", "energy", "renewable"]
   - ["municipal", "department", "development", "board"]
 
 heuristic_keywords:
