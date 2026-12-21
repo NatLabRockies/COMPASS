@@ -58,15 +58,15 @@ class ProcessPoolService(Service):
         )
         self.pool = ProcessPoolExecutor(**ppe_kwargs)
 
-    def _set_tasks_per_child(self, ppe_kwargs):
-        """Set default ``max_tasks_per_child``"""
-        ppe_kwargs.setdefault(
-            "max_tasks_per_child", self._DEFAULT_MAX_TASKS_PER_CHILD
-        )
-        ppe_kwargs.setdefault(
-            "mp_context", multiprocessing.get_context("spawn")
-        )
-        return ppe_kwargs
+    # def _set_tasks_per_child(self, ppe_kwargs):
+    #     """Set default ``max_tasks_per_child``"""
+    #     ppe_kwargs.setdefault(
+    #         "max_tasks_per_child", self._DEFAULT_MAX_TASKS_PER_CHILD
+    #     )
+    #     ppe_kwargs.setdefault(
+    #         "mp_context", multiprocessing.get_context("spawn")
+    #     )
+    #     return ppe_kwargs
 
     def _ppe_kwargs_with_logging(self, ppe_kwargs):  # ruff:ignore[unused-self]
         """Set initializer to configure subprocess logging"""
