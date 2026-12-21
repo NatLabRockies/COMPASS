@@ -78,19 +78,10 @@ def setup_graph_correct_document_type(**kwargs):
 
     G.add_edge(
         "has_substantive_text",
-        "is_model",
+        "in_effect",
         condition=llm_response_starts_with_yes,
     )
-    G.add_node(
-        "is_model",
-        prompt=(
-            "Does this text appear to be from a model ordinance or other "
-            "kind of model law? "
-            "{YES_NO_PROMPT}"
-        ),
-    )
 
-    G.add_edge("is_model", "in_effect", condition=llm_response_starts_with_no)
     G.add_node(
         "in_effect",
         prompt=(
