@@ -177,7 +177,7 @@ ignore = [
   "undocumented-magic-method",
   "incorrect-blank-line-after-docstring-summary",
   "blank-line-after-function-docstring",
-  "whitespace-around-docstring-tex",
+  "whitespace-around-docstring-text",
   "docstring-summary-without-period",
   "non-imperative-docstring-summary",
   "docstring-starts-with-lowercase-letter",
