@@ -28254,6 +28254,7 @@ packages:
   - pipreqs>=0.5.0,<0.6 ; extra == 'dev'
   - ruff>=0.17.7,<0.18 ; extra == 'dev'
   - autoregistry>=1.3.1,<2 ; extra == 'test'
+  - camoufox>=0.4.11,<0.5 ; extra == 'test'
   - codespell>=2.4,<3 ; extra == 'test'
   - flaky>=3.8.1,<4 ; extra == 'test'
   - openpyxl>=3.1.5,<4 ; extra == 'test'
