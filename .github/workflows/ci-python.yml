@@ -284,8 +284,8 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y libpoppler-cpp-dev poppler-utils
 
-    - name: Install Poppler Reqs (Mac)
-      if: ${{ runner.os == 'macOS' }}
+    - name: Install Poppler Reqs (Apple Silicon)
+      if: runner.os == 'macOS' && runner.arch == 'ARM64'
       shell: bash
       run: |
         brew install poppler
@@ -300,6 +300,23 @@ jobs:
         echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
         echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
         echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
+
+    - name: Set up Pixi for Intel macOS
+      if: runner.os == 'macOS' && runner.arch == 'X64'
+      uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+      with:
+        pixi-version: v0.81.0
+        run-install: false
+
+    - name: Install prebuilt Poppler for Intel macOS
+      if: runner.os == 'macOS' && runner.arch == 'X64'
+      shell: bash
+      run: |
+        poppler=$(pixi exec -s 'poppler>=24.8.0,<25' -- printenv CONDA_PREFIX)
+        echo "$poppler/bin" >> "$GITHUB_PATH"
+        echo "CPPFLAGS=-I$poppler/include" >> "$GITHUB_ENV"
+        echo "LDFLAGS=-L$poppler/lib -Wl,-rpath,$poppler/lib" >> "$GITHUB_ENV"
+        echo "PKG_CONFIG_PATH=$poppler/lib/pkgconfig" >> "$GITHUB_ENV"
 
     - name: Install Dependencies
       run: |
