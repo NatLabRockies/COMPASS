@@ -1003,6 +1003,96 @@ async def test_merge_candidates_keeps_first_feature_and_marks_sources():
     ]
 
 
+@pytest.mark.asyncio
+async def test_merge_candidates_fills_features_missing_from_newer_doc():
+    """Unfilled feature rows should not block values from older docs"""
+
+    context = FakeExtractionContext([FakeDoc("older"), FakeDoc("newer")])
+    candidates = [
+        {
+            "data_df": _data_df(
+                {"feature": "setback", "value": 200, "source": "newer"},
+                {"feature": "noise", "value": None, "source": "newer"},
+            ),
+            "doc": context[1],
+            "doc_ind": 2,
+        },
+        {
+            "data_df": _data_df(
+                {"feature": "setback", "value": 100, "source": "older"},
+                {"feature": "noise", "value": 45, "source": "older"},
+            ),
+            "doc": context[0],
+            "doc_ind": 1,
+        },
+    ]
+
+    merged = await _merge_candidates(candidates, context, "County")
+
+    values = dict(zip(merged["feature"], merged["value"], strict=True))
+    assert values == {"setback": 200, "noise": 45}
+    assert context.marked_sources == [
+        ("newer", "County_2"),
+        ("older", "County_1"),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_merge_candidates_unfilled_row_does_not_shadow_filled_row():
+    """An unfilled row should not hide a filled row in the same doc"""
+
+    context = FakeExtractionContext([FakeDoc("older"), FakeDoc("newer")])
+    newer_df = pd.concat(
+        [
+            _data_df({"feature": "noise", "value": None, "source": "newer"}),
+            _data_df({"feature": "noise", "value": 45, "source": "newer"}),
+        ]
+    )
+    candidates = [
+        {"data_df": newer_df, "doc": context[1], "doc_ind": 2},
+        {
+            "data_df": _data_df(
+                {"feature": "noise", "value": 30, "source": "older"},
+                {"feature": "height", "value": None, "source": "older"},
+            ),
+            "doc": context[0],
+            "doc_ind": 1,
+        },
+    ]
+
+    merged = await _merge_candidates(candidates, context, "County")
+
+    assert merged["feature"].tolist() == ["noise"]
+    assert merged["value"].tolist() == [45]
+    assert context.marked_sources == [("newer", "County_2")]
+
+
+@pytest.mark.asyncio
+async def test_merge_candidates_skips_candidate_without_value_columns():
+    """Candidates lacking every value column should contribute nothing"""
+
+    context = FakeExtractionContext([FakeDoc("older"), FakeDoc("newer")])
+    candidates = [
+        {
+            "data_df": _data_df({"feature": "noise", "units": "dBA"}),
+            "doc": context[1],
+            "doc_ind": 2,
+        },
+        {
+            "data_df": _data_df(
+                {"feature": "noise", "value": 45, "source": "older"}
+            ),
+            "doc": context[0],
+            "doc_ind": 1,
+        },
+    ]
+
+    merged = await _merge_candidates(candidates, context, "County")
+
+    assert merged["value"].tolist() == [45]
+    assert context.marked_sources == [("older", "County_1")]
+
+
 if __name__ == "__main__":
     pytest.main(["-q", "--show-capture=all", Path(__file__), "-rapP"])
 
