@@ -78,13 +78,15 @@ jobs:
       max-parallel: 8
 
     steps:
-    - name: Checkout Repo
+    - &checkout-repo
+      name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
         fetch-tags: true
 
-    - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+    - &setup-pixi-read-only
+      uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
       with:
         pixi-version: v0.81.0
         locked: true
@@ -107,11 +109,7 @@ jobs:
         os: [ubuntu-latest, macos-latest, macos-26-intel, windows-latest]
 
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        fetch-tags: true
+    - *checkout-repo
 
     - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
       with:
@@ -147,11 +145,7 @@ jobs:
     runs-on: macos-latest
 
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        fetch-tags: true
+    - *checkout-repo
 
     - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
       with:
@@ -179,20 +173,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, macos-26-intel, windows-latest]
 
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        fetch-tags: true
-
-    - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
-      with:
-        pixi-version: v0.81.0
-        locked: true
-        cache: true
-        cache-write: false
-        environments: pdev
-
+    - *checkout-repo
+    - *setup-pixi-read-only
     - *install-onnxruntime-intel-macos
 
     - name: Prepare Docling models
@@ -211,19 +193,8 @@ jobs:
     timeout-minutes: 30
 
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        fetch-tags: true
-
-    - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
-      with:
-        pixi-version: v0.81.0
-        locked: true
-        cache: true
-        cache-write: false
-        environments: pdev
+    - *checkout-repo
+    - *setup-pixi-read-only
 
     - name: Prepare Docling models
       run: |
@@ -250,10 +221,7 @@ jobs:
             python-version: '3.13'
 
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        fetch-tags: true
+    - *checkout-repo
 
     - name: Set up Python  ${{ matrix.python-version }} (with cache)
       if: github.ref == 'refs/heads/main'
