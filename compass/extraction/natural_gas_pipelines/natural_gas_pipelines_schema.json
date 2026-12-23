@@ -1,7 +1,7 @@
 {
   "title": "Natural Gas Pipeline and Compressor Station Ordinance Extraction Schema",
-  "description": "One-shot extraction schema focused on siting and permitting requirements for natural gas pipelines and compressor stations.",
-  "version": "3.0.1",
+  "description": "Siting and permitting requirements for natural gas pipelines and associated stations.",
+  "version": "3.1.0",
   "type": "object",
   "required": ["outputs"],
   "additionalProperties": false,
@@ -91,7 +91,7 @@
           },
           "ordinance_text": {
             "type": "string",
-            "description": "The complete relevant text excerpt from the ordinance, copied verbatim. The first sentence should correspond to the extracted feature and value, followed by any supporting clause(s) in document order joined by ellipses."
+            "description": "Copy the controlling requirement verbatim, followed by supporting clauses in document order joined by ellipses. Include the exact wording that links the regulated line or station to natural gas, or explicitly identifies a gas line, gas pipeline or gas piping. For a broader use class, include its applicable definition or cross-reference, not just the district rule. If the gas connection cannot be quoted, omit the row."
           },
           "explanation": {
             "type": "string",
@@ -101,8 +101,9 @@
       }
     }
   },
-  "$scope": "Extract only explicit requirements that directly govern natural gas compressor stations, natural gas pipelines, metering stations, or directly associated facility infrastructure. Ignore unrelated oil and gas well rules, geothermal, solar, wind, electric substations, generic residential gas-use rules, color requirements, signage, landscaping, and administrative paperwork unless the same language expressly governs the natural gas facility.",
+  "$scope": "Require an enacted rule expressly linking natural gas to a pipeline, pipe line, piping, transmission, gathering or distribution line, or a compressor, metering or regulator station. Include facilities expressly defined to pressurize natural gas for transmission. Without 'natural gas', require explicit gas-carrying pipe or line language such as 'gas line', 'gas pipeline', 'gas piping' or 'pipelines carrying oil or gas'. Allow equivalent plurals, spacing and hyphenation. Never infer the connection from generic utilities, unqualified pipelines, a station alone, or unrelated mentions of gas and pipes. Exclude sewage, sewer, wastewater, stormwater, septic, drainage, irrigation, water, oil-only, CO2, LPG/propane, landfill gas, digester gas and other non-natural-gas piping. Apply mixed provisions only to the explicitly covered gas facility.",
   "$instructions": {
+    "operative_version": "Retain adoption, amendment and effective-date language with the provisions it governs. Use the current enacted text, not superseded, repealed, expired, struck or proposed wording. Apply this rule before choosing the most restrictive value. Do not use a website, upload, print, copyright or meeting date as an ordinance year. An unknown year is not proof of repeal. COMPASS supplies the source and year as document metadata; do not emit date-only rows.",
     "null_handling": "If a feature is absent, omit that row entirely; do not emit placeholder text such as 'not found', 'N/A', or 'none'.",
     "verbatim_quotes": "For summary and explanation, prefer the ordinance's direct wording and keep it faithful to the source. If the ordinance states a specific target such as 'rear yard' or 'daytime limit', preserve that wording in the summary and specific_subject.",
     "units_discipline": "Use the units exactly as stated when they are a legal standard, but normalize to the canonical schema set: feet, meters, miles, acres, square feet, dBA, dBC. Keep the numeric value in value and the unit in units; never bury a measurement like '88 dBC Leq' into the value field as if the unit were part of the numeric amount. For qualitative requirements or zoning/permit lists, set units to null.",
@@ -110,10 +111,10 @@
   },
   "$core_principles": {
     "scope_context": {
-      "description": "Only extract enacted requirements that directly govern natural gas compressor stations, natural gas pipelines, metering or regulator stations, or directly associated facility infrastructure. Exclude oil and gas wells, drilling, well pads, fracking, geothermal wells, solar or wind facilities, electric substations, and general residential gas-use rules unless the same clause explicitly binds a natural gas facility."
+      "description": "Use generally applicable local ordinances, regulations, development codes and amendments. Do not use comprehensive or development plans, individual franchises, project approvals, agendas, notices or indexes. Do not treat wells, drilling, fuel use, building plumbing, appliance connections, vehicle fuel piping, generation, storage, geothermal, solar, wind or electrical provisions as gas-line rules. External gas distribution networks serving parks or subdivisions remain in scope. A requirement to show existing utilities on an unrelated site plan is not pipeline siting authority. Ignore color, signs, landscaping and administrative paperwork."
     },
     "technology_applicability_gate": {
-      "description": "Extract a row only when the ordinance text clearly applies to a natural gas compressor station or pipeline-related facility. Generic land-use language counts only when it explicitly names the facility type or a use class that clearly includes the facility."
+      "description": "Apply $scope separately to each requirement before applying any feature mapping. Retain definitions, use-table entries, notes and standards that expressly connect the class to the regulated gas facility. For example, a transmission-system definition naming natural gas and pipes, or a petroleum-products pipeline definition naming natural gas, can establish scope for rules on that class. A shared rule for underground pipelines for gas, sewer and water service covers gas; a gas utility elsewhere in a sewer-pipe code does not. A generic pipeline, utility, oil and gas facility, compressor or regulator listing is insufficient. Do not extract a definition as a requirement or transfer rights between unrelated classes."
     },
     "strict_evidence_gate": {
       "description": "Use direct ordinance text only. Do not infer, assume, or extrapolate siting rules from nearby context, implied zoning logic, or generic land-use patterns. If the controlling requirement is not stated in the clause, omit the row."
