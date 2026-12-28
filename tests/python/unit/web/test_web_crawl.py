@@ -32,7 +32,7 @@ from compass.web.website_crawl import (
     _debug_info_on_links,
     _default_found_enough_docs,
     _extract_links_from_html,
-    _html_after_click,
+    _locator_text,
     _collect_click_results,
 )
 
@@ -62,7 +62,7 @@ class StubLocator:
             self.page.html = self.content
 
     async def hover(self, timeout=10_000):
-        self.page.set_html(self.content)
+        self.page.html = self.content
 
 
 class StubLocators:
@@ -467,7 +467,7 @@ async def test_get_locator_text_returns_none_when_not_visible():
 
     page = StubPage("<html></html>")
     locators = StubLocators(page, [StubLocator(visible=False)])
-    assert await _html_after_click(locators, 0, page) is None
+    assert await _locator_text(locators, 0, page) is None
 
 
 @pytest.mark.asyncio
@@ -476,7 +476,7 @@ async def test_get_locator_text_returns_none_when_not_enabled():
 
     page = StubPage("<html></html>")
     locators = StubLocators(page, [StubLocator(enabled=False)])
-    assert await _html_after_click(locators, 0, page) is None
+    assert await _locator_text(locators, 0, page) is None
 
 
 @pytest.mark.asyncio
@@ -486,11 +486,11 @@ async def test_get_locator_text_returns_content_on_click():
     updated_html = "<html>clicked</html>"
     page = StubPage("<html>original</html>")
     locators = StubLocators(page, [StubLocator(content=updated_html)])
-    assert await _html_after_click(locators, 0, page) == updated_html
+    assert await _locator_text(locators, 0, page) == updated_html
 
 
 @pytest.mark.asyncio
-async def test_get_text_from_all_locators_collects_text():
+async def test_collect_click_results_collects_text():
     """Collect text produced by clicking configured selectors"""
 
     updated_html = "<html>after</html>"
@@ -504,7 +504,7 @@ async def test_get_text_from_all_locators_collects_text():
 
 
 @pytest.mark.asyncio
-async def test_get_text_from_all_locators_ignores_errors():
+async def test_collect_click_results_ignores_errors():
     """Ensure Playwright errors are swallowed during locator walks"""
 
     page = StubPage(
@@ -831,7 +831,7 @@ async def test_website_link_as_html_doc_adds_document(
 
 
 @pytest.mark.asyncio
-async def test_get_links_from_page_skips_inconsistent_domain(
+async def test_rank_page_links_skips_inconsistent_domain(
     crawler_setup, monkeypatch
 ):
     """No links should be fetched when the domain changes"""
@@ -857,7 +857,7 @@ async def test_get_links_from_page_skips_inconsistent_domain(
 
 
 @pytest.mark.asyncio
-async def test_get_links_from_page_returns_sorted_scores(
+async def test_rank_page_links_returns_sorted_scores(
     crawler_setup, monkeypatch
 ):
     """Links should be scored and returned in descending order"""
@@ -965,17 +965,17 @@ async def test_text_uses_playwright_and_collects_content(
     """Ensure playwright usage collects page content and locator output"""
 
     crawler = crawler_setup["crawler"]
-    playwright_page.set_html("<html>body</html>")
+    playwright_page.html = "<html>body</html>"
 
     async def fake_text_from_locators(page):
         await asyncio.sleep(0)
         return ["clicked"]
 
     monkeypatch.setattr(
-        website_crawl, "_text_from_all_locators", fake_text_from_locators
+        website_crawl, "_collect_click_results", fake_text_from_locators
     )
 
-    result = await crawler._fetch_text("https://example.com", depth=0)
+    result = await crawler._fetch_html("https://example.com", depth=0)
     assert result == "<html>body</html>\nclicked"
 
 
@@ -990,7 +990,7 @@ async def test_links_from_rendered_menus(
 
     url = "https://example.com/"
     zoning = '<a href="/zoning">Zoning</a>'
-    playwright_page.set_html(zoning + '<a href="/login">Login</a>')
+    playwright_page.html = zoning + '<a href="/login">Login</a>'
     playwright_page._locator_map = {
         "<nav><ul><li>Departments</li></ul></nav>": [
             StubLocator(content=zoning + '<a href="/maps">Maps</a>')

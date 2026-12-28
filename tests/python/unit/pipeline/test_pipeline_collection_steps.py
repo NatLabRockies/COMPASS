@@ -539,7 +539,7 @@ async def test_known_crawl_seed_keeps_pdf_without_following_links(
         website_crawl._PDFOnlyLoader, "fetch", return_value=pdf
     )
     discover_links = mocker.patch.object(
-        website_crawl.COMPASSCrawler, "_get_links_from_page", return_value=[]
+        website_crawl.COMPASSCrawler, "_rank_page_links", return_value=[]
     )
 
     assert await KnownCrawlSeedsStep().collect(workflow) == [pdf]
