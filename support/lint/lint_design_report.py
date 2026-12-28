@@ -23,6 +23,7 @@ _TITLES = {
     "CMP007": "Misleading name",
     "CMP008": "Excessive fragmentation",
     "CMP009": "Unnecessary complexity (YAGNI)",
+    "CMP010": "Redundant instance parameter",
 }
 _EXCERPT_LINES = 4
 
