@@ -251,8 +251,12 @@ def test_wind_one_shot_retains_legacy_features():
     schema = COMPASSWindOneShotExtractor.SCHEMA
     items = schema["properties"]["outputs"]["items"]
     features = items["properties"]["feature"]["enum"]
-    expected = set(WIND_NUMERICAL_RESTRICTIONS)
-    expected.update(WIND_QUALITATIVE_RESTRICTIONS)
+    numerical = {
+        *WIND_NUMERICAL_RESTRICTIONS,
+        "jurisdiction project limit",
+        "turbine rating limit",
+    }
+    expected = numerical.union(WIND_QUALITATIVE_RESTRICTIONS)
     districts = {
         entry["feature_id"]
         for entry in StructuredWindPermittedUseDistrictsParser._USE_TYPES
@@ -268,8 +272,11 @@ def test_wind_one_shot_retains_legacy_features():
         else:
             expected.add(feature)
 
-    assert len(features) == len(set(features)) == 31
+    assert len(features) == len(set(features)) == 33
     assert set(features) == expected
+    project_index = features.index("maximum project size")
+    assert features[project_index + 1] == "jurisdiction project limit"
+    assert features[project_index + 2] == "turbine rating limit"
     definitions = {
         feature: definition
         for family in (
@@ -285,7 +292,7 @@ def test_wind_one_shot_retains_legacy_features():
     assert set(definitions) == expected
     for feature, definition in definitions.items():
         assert "VALUE" in definition["description"]
-        if feature in WIND_NUMERICAL_RESTRICTIONS:
+        if feature in numerical:
             assert "UNITS:" in definition["description"]
         elif (
             feature not in WIND_QUALITATIVE_RESTRICTIONS
