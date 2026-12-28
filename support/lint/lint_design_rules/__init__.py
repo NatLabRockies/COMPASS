@@ -6,4 +6,4 @@ from . import (
     cmp003_mixed_abstraction,
     cmp004_inline_decision,
 )
-from .common import FUNCTIONS, RULES, body_nodes
+from .common import CLASS_RULES, FUNCTIONS, RULES, body_nodes

@@ -7,6 +7,7 @@ from autoregistry import Registry
 
 
 RULES = Registry(case_sensitive=True)
+CLASS_RULES = Registry(case_sensitive=True)
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 _SCOPES = (*FUNCTIONS, ast.ClassDef, ast.Lambda)
 _BLOCKS = (
