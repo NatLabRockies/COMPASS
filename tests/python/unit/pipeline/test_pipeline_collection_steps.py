@@ -527,7 +527,7 @@ async def test_known_crawl_seed_keeps_pdf_without_following_links(
     pdf_url = "https://example.com/ordinance.pdf"
     workflow.known_crawl_seeds = [seed]
     workflow.runtime.file_loader_kwargs = {}
-    workflow.extractor.get_heuristic = AsyncMock(
+    workflow.extractor.build_heuristic = AsyncMock(
         return_value=Mock(check=Mock(return_value=False))
     )
     pdf = PDFDocument(["County ordinance"], attrs={"source": pdf_url})
