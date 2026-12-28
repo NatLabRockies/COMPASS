@@ -278,7 +278,7 @@ class KnownCrawlSeedsStep(CollectionStep):
 
         excluded = []
         with event_step("collect.known_crawl_seeds.seeds"):
-            candidates = _get_known_crawl_candidates(workflow, excluded)
+            candidates = _validate_known_crawl_candidates(workflow, excluded)
             emit_event(
                 "known_crawl_seeds", seeds=candidates, excluded=excluded
             )
@@ -520,7 +520,7 @@ def _select_search_crawl_candidates(workflow, excluded=None):
     return sorted(candidates, key=itemgetter("overall_rank"))
 
 
-def _get_known_crawl_candidates(workflow, excluded):
+def _validate_known_crawl_candidates(workflow, excluded):
     """Select unique HTTP(S) seed URLs without preloading them"""
     candidates = []
     for url in workflow.known_crawl_seeds:

@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 class SingleJurisdictionRun:
     """Application service that orchestrates one jurisdiction run"""
 
-    def __init__(  # ruff:ignore[too-many-arguments]
+    def __init__(  # ruff:ignore[too-many-parameters]
         self,
         runtime,
         jurisdiction,
