@@ -3,6 +3,7 @@
 import importlib
 from pathlib import Path
 from textwrap import dedent
+from unittest.mock import patch
 
 import pytest
 
@@ -19,6 +20,22 @@ def lint(request, monkeypatch, tmp_path):
         return cli.main([output, str(path)])
 
     return scan
+
+
+def test_source_on_another_drive(lint, tmp_path, capsys):
+    """Report the absolute source path when Windows drives differ"""
+    error = ValueError("path is on mount 'C:', start on mount 'D:'")
+    with patch("os.path.relpath", side_effect=error):
+        status = lint("""\
+            class Client:
+                def run(self):
+                    self.send(self.limit)
+
+                def send(self, limit): pass
+        """)
+    assert status == 1
+    source = (tmp_path / "sample.py").resolve().as_posix()
+    assert f"{source}:5:20: CMP010 Client.send" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(

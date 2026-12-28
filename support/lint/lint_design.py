@@ -197,8 +197,11 @@ def _raise_walk_error(error):
 
 def _scan(path, reviewer=None):
     """Lint a python file"""
-    relative = Path(os.path.relpath(path)).as_posix()
-    text, tree = _load_source(path, relative)
+    try:
+        display_path = Path(os.path.relpath(path)).as_posix()
+    except ValueError:
+        display_path = path.as_posix()
+    text, tree = _load_source(path, display_path)
     definitions = list(_definitions(tree))
     if reviewer:
         functions = [
@@ -206,12 +209,12 @@ def _scan(path, reviewer=None):
             for name, node in definitions
             if isinstance(node, FUNCTIONS)
         ]
-        reviewer.collect(relative, text, functions)
+        reviewer.collect(display_path, text, functions)
     for name, node in definitions:
         if isinstance(node, ast.ClassDef):
-            yield from _check_class(relative, name, node)
+            yield from _check_class(display_path, name, node)
         else:
-            yield from _check_function(relative, name, node)
+            yield from _check_function(display_path, name, node)
 
 
 def _load_source(path, relative):
