@@ -45,7 +45,7 @@ async def test_search_report_metadata(tmp_path, monkeypatch, with_results):
     runtime = PipelineRuntime(request)
     query_templates = await runtime.extractor_class(
         None, None
-    ).get_query_templates()
+    ).search_engine_query_templates()
     first_results = [
         {"url": "https://example.com/a", "search_engine": "Google"},
         {"url": "https://example.com/b", "search_engine": "Bing"},

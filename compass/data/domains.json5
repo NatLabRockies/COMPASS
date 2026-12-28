@@ -21,5 +21,6 @@
         // If any of these substrings are in the URL, it is always included regardless of blacklist status
         "searchdocs",
         "searchlight",
+        "/SearchableInstruments",
     ]
 }

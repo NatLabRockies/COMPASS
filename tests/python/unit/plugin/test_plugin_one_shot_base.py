@@ -214,7 +214,7 @@ def test_solar_one_shot_retains_legacy_features_and_evidenced_examples():
 async def test_solar_one_shot_heuristic_retains_solar_scope(text, expected):
     """Keep solar farm matches while stripping misleading solar phrases"""
     plugin = COMPASSSolarOneShotExtractor(None, {})
-    heuristic = await plugin.get_heuristic()
+    heuristic = await plugin.build_heuristic()
     assert heuristic.check(text) is expected
 
 
@@ -351,7 +351,7 @@ def test_wind_one_shot_has_evidenced_examples():
 async def test_wind_one_shot_heuristic_retains_wind_scope(text, expected):
     """Keep wind farm matches while stripping misleading wind phrases"""
     plugin = COMPASSWindOneShotExtractor(None, {})
-    heuristic = await plugin.get_heuristic()
+    heuristic = await plugin.build_heuristic()
     assert heuristic.check(text) is expected
 
 
@@ -490,7 +490,7 @@ async def test_one_shot_plugin_loads_tiered_website_keywords(tmp_path):
         config_fp, tech=f"tiered-keywords-{tmp_path.name}"
     )
     with pytest.warns(COMPASSPluginConfigurationWarning):
-        keywords = await plugin_class(None, {}).get_website_keywords()
+        keywords = await plugin_class(None, {}).website_crawl_keywords()
 
     assert keywords == {
         "pdf": 8,

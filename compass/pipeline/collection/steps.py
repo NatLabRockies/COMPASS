@@ -39,7 +39,7 @@ class CollectionStep(ABC):
 
     @property
     @abstractmethod
-    def STEP_NAME(self):  # ruff:ignore[invalid-function-name]
+    def STEP_NAME(self):  # ruff:ignore[non-lowercase-function-name]
         """Identifier for step (e.g. "known_local_docs")"""
         raise NotImplementedError
 
@@ -55,7 +55,7 @@ class KnownLocalDocumentsStep(CollectionStep):
     STEP_NAME = COMPASSDocumentCollectionStep.KNOWN_LOCAL_DOCS
     """Identifier for step"""
 
-    async def collect(self, workflow):  # ruff:ignore[no-self-use]
+    async def collect(self, workflow):  # ruff:ignore[unused-self]
         """Collect known local documents for this jurisdiction
 
         Parameters
@@ -111,7 +111,7 @@ class KnownUrlDocumentsStep(CollectionStep):
     STEP_NAME = COMPASSDocumentCollectionStep.KNOWN_DOC_URLS
     """Identifier for step"""
 
-    async def collect(self, workflow):  # ruff:ignore[no-self-use]
+    async def collect(self, workflow):  # ruff:ignore[unused-self]
         """Collect documents from known URL's for this jurisdiction
 
         Parameters
@@ -165,7 +165,7 @@ class SearchEngineDocumentsStep(CollectionStep):
     STEP_NAME = COMPASSDocumentCollectionStep.SEARCH_ENGINE
     """Identifier for step"""
 
-    async def collect(self, workflow):  # ruff:ignore[no-self-use]
+    async def collect(self, workflow):  # ruff:ignore[unused-self]
         """Collect documents based on a search engine search
 
         Parameters
@@ -242,9 +242,11 @@ class SearchResultsCrawlStep(CollectionStep):
             return []
 
         excluded = []
-        candidates = _get_search_crawl_candidates(workflow, excluded)
+
+        candidates = _select_search_crawl_candidates(workflow, excluded)
         logger.debug("Search crawl exclusions: %s", excluded)
         logger.debug("Search crawl candidates: %s", candidates)
+
         with event_step("collect.search_results_crawl.seeds"):
             emit_event(
                 "search_crawl_seeds",
@@ -305,7 +307,7 @@ class ElmWebsiteCrawlStep(CollectionStep):
     STEP_NAME = COMPASSDocumentCollectionStep.WEBSITE_SEARCH_ELM
     """Identifier for step"""
 
-    async def collect(self, workflow):  # ruff:ignore[no-self-use]
+    async def collect(self, workflow):  # ruff:ignore[unused-self]
         """Collect documents based on an ELM website crawl
 
         Parameters
@@ -363,9 +365,9 @@ class ElmWebsiteCrawlStep(CollectionStep):
                 with event_step("collect.website_search_elm.crawl"):
                     out = await download_jurisdiction_ordinances_from_website(
                         workflow.jurisdiction_website,
-                        heuristic=await workflow.extractor.get_heuristic(),
+                        heuristic=await workflow.extractor.build_heuristic(),
                         keyword_points=(
-                            await workflow.extractor.get_website_keywords()
+                            await workflow.extractor.website_crawl_keywords()
                         ),
                         file_loader_kwargs=workflow.runtime.file_loader_kwargs,
                         pb_jurisdiction_name=workflow.jurisdiction.full_name,
@@ -396,7 +398,7 @@ class CompassWebsiteCrawlStep(CollectionStep):
     STEP_NAME = COMPASSDocumentCollectionStep.WEBSITE_SEARCH_COMPASS
     """Identifier for step"""
 
-    async def collect(self, workflow):  # ruff:ignore[no-self-use]
+    async def collect(self, workflow):  # ruff:ignore[unused-self]
         """Collect documents based on a COMPASS website crawl
 
         Parameters
@@ -458,9 +460,9 @@ class CompassWebsiteCrawlStep(CollectionStep):
                 with event_step("collect.website_search_compass.crawl"):
                     docs = await func(
                         workflow.jurisdiction_website,
-                        heuristic=await workflow.extractor.get_heuristic(),
+                        heuristic=await workflow.extractor.build_heuristic(),
                         keyword_points=(
-                            await workflow.extractor.get_website_keywords()
+                            await workflow.extractor.website_crawl_keywords()
                         ),
                         file_loader_kwargs=workflow.runtime.file_loader_kwargs,
                         already_visited=checked_urls,
@@ -487,12 +489,8 @@ class CompassWebsiteCrawlStep(CollectionStep):
         return docs
 
 
-def _get_search_crawl_candidates(workflow, excluded=None):
-    """Select collected HTML search docs using the saved rank cutoff
-
-    Search-engine documents that are not selected are appended to
-    `excluded`, if given, with the reason they were left out.
-    """
+def _select_search_crawl_candidates(workflow, excluded=None):
+    """Select ranked HTML crawl seeds and record requested exclusions"""
     candidates = []
     for info in workflow.collection.de_duplicator.values():
         if COMPASSDocumentCollectionStep.SEARCH_ENGINE not in info.from_steps:
@@ -584,8 +582,8 @@ async def _collect_crawl_docs(
     if not candidates:
         return []
 
-    heuristic = await workflow.extractor.get_heuristic()
-    keyword_points = await workflow.extractor.get_website_keywords()
+    heuristic = await workflow.extractor.build_heuristic()
+    keyword_points = await workflow.extractor.website_crawl_keywords()
     docs_by_source = {}
     for candidate in candidates:
         with event_step(f"collect.{step_name}.crawl"):
@@ -641,7 +639,7 @@ async def _crawl_seed_and_record(
 async def _download_docs_using_se(workflow):
     """Download documents using the search engine"""
     runtime = workflow.runtime
-    query_templates = await workflow.extractor.get_query_templates()
+    query_templates = await workflow.extractor.search_engine_query_templates()
     return await download_jurisdiction_ordinance_using_search_engine(
         query_templates,
         workflow.jurisdiction,
@@ -724,7 +722,7 @@ def _merge_search_crawl_docs(
 async def _resolve_jurisdiction_website(workflow):
     """Try to set and resolve the website URL for this jurisdiction"""
     if workflow.jurisdiction_website:
-        workflow.jurisdiction_website = await _get_base_website(
+        workflow.jurisdiction_website = await _resolve_base_website(
             workflow.jurisdiction_website
         )
 
@@ -739,10 +737,10 @@ async def _resolve_jurisdiction_website(workflow):
 
     emit_branch("collect.website.known", "no")
     if website := await _find_jurisdiction_website_for_workflow(workflow):
-        workflow.jurisdiction_website = await _get_base_website(website)
+        workflow.jurisdiction_website = await _resolve_base_website(website)
 
 
-async def _get_base_website(website):
+async def _resolve_base_website(website):
     """Get the base URL for a website, following redirects if needed"""
     try:
         website = await get_redirected_url(website, timeout=30, verify=False)

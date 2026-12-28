@@ -16,6 +16,7 @@ from compass.plugin import create_schema_based_one_shot_extraction_plugin
 from compass.utilities.io import load_config
 
 
+# complexipy: ignore
 @click.command(context_settings=CONFIG_OVERRIDE_CONTEXT_SETTINGS)
 @click.option(
     "--config",
@@ -140,46 +141,52 @@ def summary(report):
 
     jurisdictions = report.get("jurisdictions", [])
     for jur in jurisdictions:
-        lines.append(f"jurisdiction: {jur.get('full_name')}")
+        lines.extend(_summarize_jur(jur))
 
-        if jur.get("error"):
-            lines.extend((f"  error: {jur.get('error')}", ""))
-            continue
+    return "\n".join(lines).rstrip()
 
-        kept = [
-            entry
-            for entry in jur.get("results", [])
-            if entry.get("filtered_reason") is None
-        ]
-        kept.sort(
-            key=lambda entry: (
-                entry.get("overall_rank")
-                if entry.get("overall_rank") is not None
-                else float("inf"),
-                entry.get("query_rank")
-                if entry.get("query_rank") is not None
-                else float("inf"),
+
+def _summarize_jur(jur):
+    """Compile summary lines for a jur"""
+    out = [f"jurisdiction: {jur.get('full_name')}"]
+
+    if jur.get("error"):
+        out.extend((f"  error: {jur.get('error')}", ""))
+        return out
+
+    kept = [
+        entry
+        for entry in jur.get("results", [])
+        if entry.get("filtered_reason") is None
+    ]
+    kept.sort(
+        key=lambda entry: (
+            entry.get("overall_rank")
+            if entry.get("overall_rank") is not None
+            else float("inf"),
+            entry.get("query_rank")
+            if entry.get("query_rank") is not None
+            else float("inf"),
+        )
+    )
+
+    if not kept:
+        out.extend(("  no unfiltered results", ""))
+        return out
+
+    for entry in kept:
+        out.extend(
+            (
+                (
+                    "  "
+                    f"[{entry.get('overall_rank')}] "
+                    f"{entry.get('search_engine')} "
+                    f"(query_rank={entry.get('query_rank')})"
+                ),
+                f"    query: {entry.get('query')}",
+                f"    url: {entry.get('url')}",
             )
         )
 
-        if not kept:
-            lines.extend(("  no unfiltered results", ""))
-            continue
-
-        for entry in kept:
-            lines.extend(
-                (
-                    (
-                        "  "
-                        f"[{entry.get('overall_rank')}] "
-                        f"{entry.get('search_engine')} "
-                        f"(query_rank={entry.get('query_rank')})"
-                    ),
-                    f"    query: {entry.get('query')}",
-                    f"    url: {entry.get('url')}",
-                )
-            )
-
-        lines.append("")
-
-    return "\n".join(lines).rstrip()
+    out.append("")
+    return out

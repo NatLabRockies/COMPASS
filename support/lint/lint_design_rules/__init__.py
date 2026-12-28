@@ -1,0 +1,9 @@
+"""Load the static function design checks in rule order"""
+
+from . import (
+    cmp001_accessor_name,
+    cmp002_deep_nesting,
+    cmp003_mixed_abstraction,
+    cmp004_inline_decision,
+)
+from .common import FUNCTIONS, RULES, body_nodes

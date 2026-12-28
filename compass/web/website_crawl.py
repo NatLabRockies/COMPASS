@@ -223,7 +223,7 @@ class _PDFOnlyLoader(AsyncWebFileLoader):
 class COMPASSCrawler:
     """A simple website crawler to search for ordinance documents"""
 
-    # ruff:ignore[too-many-arguments,too-many-positional-arguments]
+    # ruff:ignore[too-many-parameters,too-many-positional-parameters]
     def __init__(
         self,
         validator,
@@ -478,7 +478,7 @@ class COMPASSCrawler:
         if self.max_depth is not None and depth >= self.max_depth:
             return
 
-        page_links = await self._get_links_from_page(link, depth)
+        page_links = await self._rank_page_links(link, depth)
         chosen = list(self._top_scored_links(page_links, link))
         with event_step("collect.crawler.links"):
             emit_event(
@@ -655,7 +655,8 @@ class COMPASSCrawler:
     async def _website_link_as_html_doc(self, link, depth, score):
         """Fetch page content as HTML doc"""
         logger.debug("Loading Link as HTML: %s", link)
-        html_text = await self._get_text_no_err(link.href, depth)
+
+        html_text = await self._try_fetch_html(link.href, depth)
 
         attrs = {_DEPTH_KEY: depth, _SCORE_KEY: score, "source": link.href}
         doc = HTMLDocument([html_text], attrs=attrs)
@@ -706,13 +707,14 @@ class COMPASSCrawler:
         visit.source = str(source).casefold()
         return is_new
 
-    async def _get_links_from_page(self, link, depth):
+    async def _rank_page_links(self, link, depth):
         """Get all links from a page sorted by relevance score"""
         if not link.consistent_domain:
             logger.debug("Detected new domain, stopping link discovery")
             return []
 
-        html_text = await self._get_text_no_err(link.href, depth)
+        html_text = await self._try_fetch_html(link.href, depth)
+
         page_links = []
         if html_text:
             page_links = _extract_links_from_html(
@@ -787,15 +789,16 @@ class COMPASSCrawler:
             )
         return True
 
-    async def _get_text_no_err(self, url, depth):
+    async def _try_fetch_html(self, url, depth):
         """Get all text from a page; return empty string if pw error"""
         try:
-            return await self._get_text(url, depth)
+            return await self._fetch_html(url, depth)
+
         except (PlaywrightError, RBPlaywrightError):
             logger.exception("Could not read HTML from %r", url)
             return ""
 
-    async def _get_text(self, url, depth):
+    async def _fetch_html(self, url, depth):
         """Get all html text from a page"""
         all_text = []
         render_seconds = max(15, 60 - 15 * depth)
@@ -816,7 +819,7 @@ class COMPASSCrawler:
                 )
                 await page.wait_for_timeout(render_seconds * 1000)
                 all_text.append(await page.content())
-                all_text += await _get_text_from_all_locators(page)
+                all_text += await _collect_click_results(page)
 
         return "\n".join(dict.fromkeys(all_text))
 
@@ -937,14 +940,12 @@ def _is_blacklisted(title, path, url, url_filter):
     return url_filter.blacklist_match(url) is not None
 
 
-async def _get_text_from_all_locators(page):
+async def _collect_click_results(page):
     """Go through locators on page and get text behind them"""
     all_text = set()
     source = page.url.partition("#")[0]
     for action, selector in _MENU_INTERACTIONS:
-        text, abort = await _get_text_from_selector(
-            source, page, selector, action
-        )
+        text, abort = await _text_from_selector(source, page, selector, action)
         all_text.update(text)
         if abort:
             return list(all_text)
@@ -952,7 +953,7 @@ async def _get_text_from_all_locators(page):
     return list(all_text)
 
 
-async def _get_text_from_selector(source, page, selector, action):
+async def _text_from_selector(source, page, selector, action):
     """Get text from all elements matching the selector"""
 
     logger.trace("Checking selector %r for %s", selector, action)
@@ -963,7 +964,7 @@ async def _get_text_from_selector(source, page, selector, action):
     all_text = set()
     for index in range(locator_count):
         try:
-            text = await _get_locator_text(locators, index, page, action)
+            text = await _locator_text(locators, index, page, action)
         except (PlaywrightError, RBPlaywrightError):
             text = None
 
@@ -979,7 +980,7 @@ async def _get_text_from_selector(source, page, selector, action):
     return list(all_text), False
 
 
-async def _get_locator_text(locators, index, page, action="click"):
+async def _locator_text(locators, index, page, action="click"):
     """Read the DOM after revealing a menu on the page"""
     locator = locators.nth(index)
 

@@ -22,7 +22,7 @@ from compass.utilities.logs import (
     _JsonExceptionFileHandler,
     _JsonFormatter,
     _LocalProcessQueueHandler,
-    _get_version,
+    _package_version,
     LQ,
 )
 
@@ -746,8 +746,8 @@ async def test_log_listener_async_context_manager():
 
 
 def test_get_dne_package():
-    """Test _get_version for a non-existent package"""
-    assert _get_version("DNE") == "not installed"
+    """Test _package_version for a non-existent package"""
+    assert _package_version("DNE") == "not installed"
 
 
 if __name__ == "__main__":

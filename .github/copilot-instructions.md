@@ -83,6 +83,27 @@ Use `pixi add --feature python-dev <package>` to add a dependency that is only u
 - Avoid blocking calls in async contexts without `await` or executor offloading.
 - When adding extraction logic, mirror structure in existing solar/wind parsing modules (graphs.py, ordinance.py, parse.py) and supply validation counterparts.
 
+### Function design
+
+**Before writing code**, state what each function needs to accomplish and decide whether it coordinates a workflow or implements a step. Choose the [smallest change that meets the request](#keep-changes-proportional-to-the-request) (CMP009).
+
+**As you write**, apply these standards to new and modified functions, including helpers:
+
+- **Name the actual behavior (CMP001, CMP007).** Avoid `get` or `set` as the first word, even after leading underscores. Preserve required interface names. [Use a verb only when it adds meaning](#use-a-verb-only-when-it-adds-meaning). If a noun phrase tells callers what the function returns, prefer `website_crawl_keywords` over `get_website_keywords` or `resolve_website_keywords`.
+- **Give each function one responsibility (CMP006).** Coordinating several steps toward one outcome is one responsibility. Separate tasks that change independently, such as parsing a response and saving it to disk.
+- **Keep workflows at one level of abstraction (CMP003, CMP005).** If a search workflow pauses to normalize names and assemble several query strings, let `_website_search_queries(jurisdiction)` describe that step. Keep the related string operations together inside the helper.
+- **Make decisions easy to read (CMP002, CMP004).** Keep control flow within three levels of nesting. Prefer guard clauses or `continue` over another nested branch. When several transformations obscure what an `if` tests, name the condition, for example `if _mentions_non_participation(text):`.
+- **Avoid unnecessary helpers (CMP008).** Extract a step when its name makes the caller clearer than the inline code. Keep a simple expression inline if a wrapper would only repeat it. Neither function length nor helper count is the goal.
+- **Arrange helpers for top-to-bottom reading.** Place module-level helpers after the public API and helper methods near the end of their class. Within each group, prefer the order in which calls first appear.
+
+### Function design self-review
+
+**Before finishing Python changes:**
+
+1. Read each changed function and helper from top to bottom. Can you follow the steps and decisions without opening every definition? Apply the [YAGNI rule](#keep-changes-proportional-to-the-request) to the diff: remove anything justified only by a hypothetical future need.
+2. Run `pixi run -e pdev lint-design <changed-python-files>` with the paths of the Python files you changed. Address findings introduced by your changes without refactoring unrelated code.
+3. Apply the semantic checks yourself even when the static scan is clean. [LLM review](../docs/source/dev/function_design_review.rst) is optional, not a prerequisite for handoff.
+
 ## 6. Docstring Guidelines (Python)
 - Use numpy-style docstrings to document classes, methods, and functions.
 - Avoid type hints.
@@ -146,7 +167,7 @@ Example: Add a helper to print current package version.
 
 ## 13. Contribution & Style Extensions
 - Follow Development Guidelines in `docs/source/dev/README.rst` for deeper details.
-- Keep functions small; prefer pure helpers in `utilities/` with focused responsibilities.
+- Prefer pure helpers in `utilities/` for shared logic.
 - Prefer simple dicts over dataclasses.
 - Avoid complex inheritance unless mirroring existing pattern in `services/` or `extraction/`.
 
@@ -159,3 +180,19 @@ Example: Add a helper to print current package version.
 ## 15. Security & Secrets
 - Never commit API keys. Use environment variables (`OPENAI_API_KEY`, etc.).
 - Review `Dockerfile` for production composition; builds wheels then copies source.
+
+## Learnings
+
+### Keep changes proportional to the request
+
+**YAGNI (You Aren't Gonna Need It).** Before adding behavior, ask: **What part of the current request would fail without this?** If the only answer is that someone might need it later, leave it out. This applies to abstractions, extension points, configuration options, defensive checks, and fallbacks. If you suspect a bug, first reproduce it with a failing test, then make the smallest fix that makes the test pass.
+
+**Do not add backward compatibility unless the user explicitly requests it.** When renaming an API, update its callers, tests, and documentation in the repository. Mention the breaking change at handoff rather than adding aliases, wrappers, or migration logic for hypothetical external callers. Don't write a test for an unrequested behavior and then use that test to justify the behavior.
+
+Keep caller-specific behavior local. Before expanding a shared API or changing a shared policy, identify which requirement or failing test makes that necessary. Get approval before expanding the scope of the request.
+
+For example, if a rate-limited provider spins when no jobs are running, yield in that branch; don't also redesign timeouts, cancellation, or shutdown for every service.
+
+### Use a verb only when it adds meaning
+
+When renaming a function, try dropping `get` or `set` before substituting another verb. If removing `resolve`, `replace`, or another verb loses no information, leave it out. Keep a verb when it tells callers about an action they need to know about: `fill_missing_keywords` fills gaps without replacing existing entries, and `_import_sibling_module` imports a module rather than linting it as `_lint_module` would suggest.
