@@ -344,7 +344,7 @@
       "For numerical limits: Extract the numeric value and standard units. If multiple values exist, select the most restrictive.",
       "For shadow flicker: If prohibited, use value of 0 with units 'hr/year'.",
       "For maximum turbine height: Must be absolute height from ground, not relative to other features.",
-      "For maximum project size: Specify in summary whether limit is capacity-based (MW) or count-based (number of turbines).",
+      "Classify each cap by what it limits: one turbine's capacity ('turbine rating limit'), one project's capacity or turbine count ('maximum project size'), or the combined capacity or turbine count across the jurisdiction ('jurisdiction project limit'). Use ordinance definitions to determine whether 'WECS' or 'system' means one turbine or an entire facility. State the scope and measure in the summary. Never infer one cap from another or calculate a missing cap from ratings and counts.",
       "For minimum/maximum lot size: Must be area values, not linear distances.",
       "For tower density: Do not infer from other setback requirements; only extract if explicitly stated as spacing between turbines.",
       "For qualitative restrictions: Extract full relevant text in summary field using direct excerpts and quotes. Value is typically null.",
