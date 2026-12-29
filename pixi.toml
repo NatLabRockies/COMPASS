@@ -114,11 +114,11 @@ crawl4ai = ">=0.9.4,<0.10"
 INFRA-COMPASS = { path = ".", editable = true}
 
 [feature.python-default.target.linux.pypi-dependencies]
-docling-rs = ">=2.86.14,<3"
+docling-rs = ">=2.127.0,<3"
 docling-core = ">=2.110.0,<3"
 
 [feature.python-default.target.win.pypi-dependencies]
-docling-rs = ">=2.86.14,<3"
+docling-rs = ">=2.127.0,<3"
 docling-core = ">=2.110.0,<3"
 
 [feature.python-default.target.linux-aarch64.pypi-dependencies]

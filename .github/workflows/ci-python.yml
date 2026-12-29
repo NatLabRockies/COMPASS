@@ -133,7 +133,7 @@ jobs:
     - name: Install project and Docling
       run: |
         pixi reinstall -e pdev INFRA-COMPASS
-        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=2.86.14,<3" "docling-core>=2.110.0,<3"
+        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=2.127.0,<3" "docling-core>=2.110.0,<3"
         pixi run -e pdev --locked python -c "import docling_core; from docling_rs import download_models; download_models()"
 
     - name: Run unit tests
@@ -180,7 +180,7 @@ jobs:
     - name: Prepare Docling models
       run: |
         pixi reinstall -e pdev --locked INFRA-COMPASS
-        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=2.86.14,<3" "docling-core>=2.110.0,<3"
+        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=2.127.0,<3" "docling-core>=2.110.0,<3"
         pixi run -e pdev --locked python -c "import docling_core; from docling_rs import download_models; download_models()"
 
     - name: Run integration tests
@@ -199,7 +199,7 @@ jobs:
     - name: Prepare Docling models
       run: |
         pixi reinstall -e pdev --locked INFRA-COMPASS
-        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=2.86.14,<3" "docling-core>=2.110.0,<3"
+        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=2.127.0,<3" "docling-core>=2.110.0,<3"
         pixi run -e pdev --locked python -c "import docling_core; from docling_rs import download_models; download_models()"
 
     - name: Test production Docling backend
