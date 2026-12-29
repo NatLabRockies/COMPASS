@@ -48,6 +48,33 @@ from compass.services.threaded import (
 from compass.utilities.event_log import EventLog, use_event_log
 
 
+class SingleDocPlugin(OrdinanceExtractionPlugin):
+    """Plugin whose documents yield preset data, one at a time"""
+
+    TEXT_COLLECTORS = []
+    TEXT_EXTRACTORS = []
+    PARSERS = []
+
+    IDENTIFIER = "test"
+    WEBSITE_KEYWORDS = ["test"]
+    QUERY_TEMPLATES = ["test"]
+    HEURISTIC = None
+    OUTPUT_COLUMNS = []
+
+    async def parse_for_structured_data(self, source):
+        await asyncio.sleep(0)
+        return source.attrs.get("structured_data")
+
+
+def _branch_events(log):
+    events = [json.loads(x) for x in log.path.read_text().splitlines()]
+    return [
+        (e["tags"].get("document"), e["tags"]["step"], e["outcome"])
+        for e in events
+        if e["type"] == "branch"
+    ]
+
+
 class MergePlugin(OrdinanceExtractionPlugin):
     """Concrete ordinance plugin for merge tests"""
 
@@ -1096,33 +1123,6 @@ async def test_merge_candidates_skips_candidate_without_value_columns():
 
 if __name__ == "__main__":
     pytest.main(["-q", "--show-capture=all", Path(__file__), "-rapP"])
-
-
-class SingleDocPlugin(OrdinanceExtractionPlugin):
-    """Plugin whose documents yield preset data, one at a time"""
-
-    TEXT_COLLECTORS = []
-    TEXT_EXTRACTORS = []
-    PARSERS = []
-
-    IDENTIFIER = "test"
-    WEBSITE_KEYWORDS = ["test"]
-    QUERY_TEMPLATES = ["test"]
-    HEURISTIC = None
-    OUTPUT_COLUMNS = []
-
-    async def parse_for_structured_data(self, source):
-        await asyncio.sleep(0)
-        return source.attrs.get("structured_data")
-
-
-def _branch_events(log):
-    events = [json.loads(x) for x in log.path.read_text().splitlines()]
-    return [
-        (e["tags"].get("document"), e["tags"]["step"], e["outcome"])
-        for e in events
-        if e["type"] == "branch"
-    ]
 
 
 @pytest.mark.asyncio
