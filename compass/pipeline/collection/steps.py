@@ -615,7 +615,11 @@ async def _crawl_seed_and_record(
     """
     try:
         docs = await _crawl_search_candidate(
-            workflow, candidate, heuristic, keyword_points
+            workflow,
+            candidate,
+            heuristic,
+            keyword_points,
+            check_seed=seed_kind == "known",
         )
     except Exception as exc:
         logger.exception(
@@ -669,7 +673,7 @@ async def _download_docs_using_se_results(workflow):
 
 
 async def _crawl_search_candidate(
-    workflow, candidate, heuristic, keyword_points
+    workflow, candidate, heuristic, keyword_points, *, check_seed
 ):
     """Crawl one seed URL for documents"""
     seed_url = candidate.get("url")
@@ -690,6 +694,7 @@ async def _crawl_search_candidate(
             url_keep_substrings=search_params.url_keep_substrings,
             browser_semaphore=runtime.browser_semaphore,
             max_depth=search_params.search_results_crawl_depth,
+            check_seed=check_seed,
         )
 
 
