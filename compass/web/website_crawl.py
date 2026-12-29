@@ -626,7 +626,8 @@ class COMPASSCrawler:
 
         # now we are on an external page that we either have not visited
         # before or that we have seen but determined is NOT a PDF file
-        return await self._website_link_as_html_doc(link, depth, score)
+        await self._website_link_as_html_doc(link, depth, score)
+        return True
 
     async def _website_link_is_pdf(self, link, depth, score):
         """Fetch page content; keep only PDFs"""
@@ -684,7 +685,7 @@ class COMPASSCrawler:
         return False
 
     async def _website_link_as_html_doc(self, link, depth, score):
-        """Fetch page content as HTML doc"""
+        """Record an HTML candidate and return its rendered markup"""
         logger.debug("Loading Link as HTML: %s", link)
 
         html_text = await self._try_fetch_html(link.href, depth)
@@ -698,7 +699,7 @@ class COMPASSCrawler:
 
         if self._record_document(link, depth, score, link.href):
             self._out_docs.append(doc)
-        return True
+        return html_text
 
     def _should_continue_page_crawl(self, link, depth):
         """Determine whether the crawler should continue crawling"""
