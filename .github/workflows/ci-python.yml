@@ -119,9 +119,20 @@ jobs:
         cache-write: ${{ github.ref == 'refs/heads/main' }}
         environments: pdev
 
+    - &restore-onnxruntime-intel-macos
+      name: Restore ONNX Runtime for Intel macOS
+      id: restore-onnxruntime
+      if: runner.os == 'macOS' && runner.arch == 'X64'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with: &onnxruntime-cache
+        path: &onnxruntime-cache-dir ${{ runner.temp }}/pixi-onnxruntime
+        key: onnxruntime-${{ runner.os }}-${{ runner.arch }}-1.22.2-v1
+
     - &install-onnxruntime-intel-macos
       name: Install ONNX Runtime for Intel macOS
       if: runner.os == 'macOS' && runner.arch == 'X64'
+      env:
+        PIXI_CACHE_DIR: *onnxruntime-cache-dir
       shell: bash
       run: |
         ort_lib="$(pixi exec -s 'onnxruntime-cpp==1.22.2' -- printenv CONDA_PREFIX)/lib"
@@ -129,6 +140,14 @@ jobs:
         echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
         echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
         echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
+
+    - name: Save ONNX Runtime for Intel macOS only on main
+      if: >-
+        runner.os == 'macOS' && runner.arch == 'X64' &&
+        github.ref == 'refs/heads/main' &&
+        steps.restore-onnxruntime.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with: *onnxruntime-cache
 
     - name: Install project and Docling
       run: |
@@ -175,6 +194,7 @@ jobs:
     steps:
     - *checkout-repo
     - *setup-pixi-read-only
+    - *restore-onnxruntime-intel-macos
     - *install-onnxruntime-intel-macos
 
     - name: Prepare Docling models
@@ -260,6 +280,7 @@ jobs:
         pixi-version: v0.81.0
         run-install: false
 
+    - *restore-onnxruntime-intel-macos
     - *install-onnxruntime-intel-macos
 
     - name: Install prebuilt Poppler for Intel macOS
