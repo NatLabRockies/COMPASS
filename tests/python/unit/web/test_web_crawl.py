@@ -565,7 +565,7 @@ async def test_run_skips_pre_checked_documents(crawler_setup):
     crawler = crawler_setup["crawler"]
     url = "https://example.com/page"
     crawler.max_depth = 0
-    crawler.checked_previously.add(url)
+    crawler.checked_in_previous_run.add(url)
     assert await crawler.run(url, crawl_timeout_s=10) == []
     assert crawler.fast_afl.fetch_calls == []
 
@@ -1113,11 +1113,11 @@ async def test_should_terminate_crawl_conditions(crawler_setup):
 
     crawler._should_stop = stop_false
     crawler.max_pages = 1
-    crawler._already_visited = {test_link: _PageVisit(0, 0)}
+    crawler._already_visited = {test_link: _PageVisit(test_link, 0, 0)}
     assert await crawler._should_terminate_crawl()
 
     crawler.max_pages = 5
-    crawler._already_visited = {test_link: _PageVisit(0, 10)}
+    crawler._already_visited = {test_link: _PageVisit(test_link, 0, 10)}
     assert not await crawler._should_terminate_crawl()
 
 
@@ -1342,7 +1342,8 @@ async def test_run_skips_known_pdf_at_shorter_depth(
 )
 def test_page_visit_revisit_policy(is_terminal, depth, expected):
     """Only shallower navigation-page visits are eligible for revisiting"""
-    visit = _PageVisit(3, 10)
+    link = _Link(href="https://example.com/page", base_domain="example.com")
+    visit = _PageVisit(link, 3, 10)
     visit.is_terminal = is_terminal
 
     assert visit.can_revisit(depth) is expected
@@ -1358,7 +1359,7 @@ async def test_run_revisits_only_with_depth_limit(
     crawler.max_depth = max_depth
     base_url = "https://example.com/"
     link = _Link(href=f"{base_url}planning", base_domain=base_url)
-    crawler._already_visited[link] = _PageVisit(3, 10)
+    crawler._already_visited[link] = _PageVisit(link, 3, 10)
 
     async def fake_get_text(url, depth):
         await asyncio.sleep(0)
@@ -1516,8 +1517,8 @@ def test_compute_avg_score_and_depth_counts(crawler_setup):
         base_domain="https://example.com",
     )
     crawler._already_visited = {
-        link_a: _PageVisit(0, 10),
-        link_b: _PageVisit(2, 30),
+        link_a: _PageVisit(link_a, 0, 10),
+        link_b: _PageVisit(link_b, 2, 30),
     }
 
     assert crawler._compute_avg_link_score() == 20
@@ -1540,7 +1541,7 @@ def test_log_crawl_stats_emits_messages(
         href="https://example.com/a",
         base_domain="https://example.com",
     )
-    crawler._already_visited = {link: _PageVisit(0, 42)}
+    crawler._already_visited = {link: _PageVisit(link, 0, 42)}
 
     crawler._log_crawl_stats()
     assert_message_was_logged("Crawled 1 pages", log_level="INFO")
@@ -1574,11 +1575,8 @@ async def test_run_sorts_documents_and_resets_state(
     ):
         await asyncio.sleep(0)
         self._out_docs = [pdf_doc, html_doc]
-        self._already_visited = {
-            _Link(title="Landing", href=base_url, base_domain=base_url): (
-                _PageVisit(0, 5)
-            )
-        }
+        landing = _Link(title="Landing", href=base_url, base_domain=base_url)
+        self._already_visited = {landing: _PageVisit(landing, 0, 5)}
 
     monkeypatch.setattr(crawler, "_run", types.MethodType(fake_run, crawler))
 

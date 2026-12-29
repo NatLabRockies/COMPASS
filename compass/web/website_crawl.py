@@ -152,26 +152,37 @@ class _Link(c4AILink):
 
 
 class _PageVisit:
-    """Track traversal metadata for a visited URL
+    """Decide how to handle HTML and traversal for a visited URL
 
     Navigation pages may be revisited at a shallower depth when crawling
     with a depth limit, even when their HTML is also a candidate.
     PDFs and external pages are terminal regardless of validation.
     """
 
-    def __init__(self, depth, score):
+    def __init__(self, link, depth, score, *, check_seed=False):
         """
 
         Parameters
         ----------
+        link : _Link
+            URL being visited and its relationship to the crawl domain.
         depth : int
             Link depth of this visit, with the landing page at zero.
         score : float
             Relevance score assigned to the link for this visit.
+        check_seed : bool, default=False
+            Check landing-page HTML even if a previous crawl checked
+            the URL. By default, ``False``.
         """
         self.depth = depth
         self.score = score
-        self.is_terminal = False
+        self.is_terminal = not link.consistent_domain
+        self.force_html_check = depth == 0 and check_seed
+        self.check_html = (
+            self.force_html_check
+            or not link.consistent_domain
+            or is_legal_library_url(link.href)
+        )
 
     def can_revisit(self, depth):
         """Check whether a navigation-page visit is shallower
@@ -444,7 +455,8 @@ class COMPASSCrawler:
         if on_new_page_visit_hook:
             await on_new_page_visit_hook(link)
 
-        visit = self._already_visited[link] = _PageVisit(depth, score)
+        visit = _PageVisit(link, depth, score, check_seed=check_seed)
+        self._already_visited[link] = visit
         logger.trace("self._already_visited=%r", self._already_visited)
         with event_step("collect.crawler.visit"):
             emit_event(
@@ -455,7 +467,7 @@ class COMPASSCrawler:
                 score=score,
             )
 
-        page_links = await self._visit_page(link, visit, check_seed=check_seed)
+        page_links = await self._visit_page(link, visit)
         if page_links is not None:
             await self._follow_links(
                 link, depth, page_links, on_new_page_visit_hook
@@ -505,25 +517,20 @@ class COMPASSCrawler:
             if stop:
                 break
 
-    async def _visit_page(self, link, visit, *, check_seed):
+    async def _visit_page(self, link, visit):
         """Validate a new document and return any links to explore"""
         checked = link.href.casefold() in self._document_urls or (
             link.consistent_domain and link in self.checked_in_previous_run
         )
-        if checked and not check_seed:
+        if checked and not visit.force_html_check:
             return await self._links_to_explore(link, visit, html=None)
 
         doc = None if checked else await self._pdf_candidate(link)
         html = None
         if doc is not None:
             visit.is_terminal = True
-        elif (
-            check_seed
-            or not link.consistent_domain
-            or is_legal_library_url(link.href)
-        ):
+        elif visit.check_html:
             doc, html = await self._html_candidate(link, visit.depth)
-            visit.is_terminal = not link.consistent_domain
 
         await self._check_candidate(link, visit, doc)
         return await self._links_to_explore(link, visit, html)
