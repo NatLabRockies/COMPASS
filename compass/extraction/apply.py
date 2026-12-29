@@ -11,7 +11,7 @@ from compass.validation import (
     parse_by_chunks,
 )
 from compass.utilities.event_log import emit_branch, event_step
-from compass.utilities.url import normalize_domain
+from compass.utilities.url import is_legal_library_url
 from compass.utilities.ngrams import sentence_ngram_containment
 from compass.warn import COMPASSWarning
 
@@ -19,14 +19,6 @@ from compass.warn import COMPASSWarning
 logger = logging.getLogger(__name__)
 # Multiplier used to consider text output from LLM to be hallucination
 _TEXT_OUT_CHAR_BUFFER = 1.05
-_KNOWN_LEGAL_DB_DOMAINS = {
-    "codelibrary.amlegal.com",
-    "library.municode.com",
-    "dsireusa.org",
-    "windaction.org",
-    "codepublishing.com",
-    "ecode360.com",
-}
 
 
 async def check_for_relevant_text(
@@ -525,29 +517,6 @@ def _skip_legal_check_reason(doc):
     """Why a document skips the legal-text check, or ``None``"""
     if not doc.attrs.get("check_if_legal_doc", True):
         return "marked check_if_legal_doc: false"
-    if _url_matches_known_legal_databases(doc):
+    if is_legal_library_url(doc.attrs.get("source")):
         return "from a known legal code library"
     return None
-
-
-def _url_matches_known_legal_databases(doc):
-    """Return whether URL domain matches known legal database"""
-    url = doc.attrs.get("source")
-    if not url:
-        return False
-
-    url_domain = normalize_domain(url)
-    if not url_domain:
-        return False
-
-    found_match = any(
-        url_domain == known_domain or url_domain.endswith(f".{known_domain}")
-        for known_domain in _KNOWN_LEGAL_DB_DOMAINS
-    )
-    if found_match:
-        logger.debug(
-            "Document source %r matches known legal database domain %r",
-            url,
-            url_domain,
-        )
-    return found_match
