@@ -602,6 +602,129 @@ async def test_website_link_is_doc_same_domain_non_pdf_returns_false(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "domain",
+    [
+        "ecode360.com",
+        "codelibrary.amlegal.com",
+        "city.library.municode.com",
+        "www.codepublishing.com",
+        "dsireusa.org",
+        "windaction.org",
+    ],
+)
+async def test_crawl_checks_legal_library_html(crawler_setup, mocker, domain):
+    """Validate library pages once, including HTML at the depth limit"""
+    crawler = crawler_setup["crawler"]
+    crawler.max_depth = 2
+    root = f"https://{domain}/"
+    index = f"{root}index"
+    section = f"{root}section"
+    pages = {
+        root: '<a href="index">Index</a>',
+        index: 'keep zoning code <a href="section">Ordinance</a>',
+        section: "keep ordinance text",
+    }
+    render = mocker.patch.object(
+        crawler, "_fetch_html", side_effect=lambda url, _depth: pages[url]
+    )
+    mocker.patch.object(website_crawl.TempFileCache, "call", return_value=None)
+    validate = mocker.spy(crawler, "validator")
+    for url in (index, section):
+        final_doc = crawler_setup["html_cls"]([pages[url]], {"source": url})
+        final_doc.empty = False
+        crawler.final_afl.loader_docs[url] = final_doc
+
+    docs = await crawler.run(root, crawl_timeout_s=10)
+
+    assert [call.args[0] for call in render.await_args_list] == list(pages)
+    assert [call.args[0].text for call in validate.await_args_list] == list(
+        pages.values()
+    )
+    assert crawler.final_afl.fetch_calls == [index, section]
+    assert [doc.attrs["source"] for doc in docs] == [index, section]
+    assert [doc.attrs[_DEPTH_KEY] for doc in docs] == [1, 2]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://notecode360.com/",
+        "https://codelibrary.amlegal.com.example.org/",
+        "https://county.gov/ecode360.com",
+    ],
+)
+async def test_crawl_ignores_legal_library_lookalikes(
+    crawler_setup, mocker, url
+):
+    """Only a matching host makes ordinary navigation HTML a candidate"""
+    crawler = crawler_setup["crawler"]
+    mocker.patch.object(crawler, "_fetch_html", return_value="keep ordinance")
+    acquire = mocker.spy(crawler, "_website_link_as_html_doc")
+
+    assert await crawler.run(url, crawl_timeout_s=10) == []
+    acquire.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_library_crawl_stops_when_landing_page_is_enough(
+    crawler_setup, mocker
+):
+    """An accepted library page can satisfy the crawl before recursion"""
+    crawler = crawler_setup["crawler"]
+    root = "https://ecode360.com/"
+    html = 'keep ordinance <a href="section">Section</a>'
+    mocker.patch.object(crawler, "_fetch_html", return_value=html)
+    mocker.patch.object(website_crawl.TempFileCache, "call", return_value=None)
+    doc = crawler_setup["html_cls"]([html], {"source": root})
+    doc.empty = False
+    crawler.final_afl.loader_docs[root] = doc
+
+    stop = mocker.AsyncMock(side_effect=bool)
+    docs = await crawler.run(
+        root, crawl_timeout_s=10, termination_callback=stop
+    )
+
+    assert docs == [doc]
+    assert crawler.fast_afl.fetch_calls == [root]
+
+
+@pytest.mark.asyncio
+async def test_library_revisit_follows_links_without_rechecking_html(
+    crawler_setup, mocker
+):
+    """A shorter path exposes more links without duplicate validation"""
+    crawler = crawler_setup["crawler"]
+    crawler.max_depth = 2
+    crawler.max_pages = 10
+    crawler.num_scores_to_check_per_page = 2
+    root = "https://ecode360.com/"
+    pages = {
+        root: '<a href="index">Index</a><a href="code">Code</a>',
+        f"{root}index": '<a href="code">Code</a>',
+        f"{root}code": '<a href="section">Section</a>',
+        f"{root}section": "Ordinance",
+    }
+    crawler.url_scorer = COMPASSLinkScorer(
+        {"index": 10, "code": 5, "section": 1}
+    ).score
+    mocker.patch.object(
+        crawler, "_fetch_html", side_effect=lambda url, _depth: pages[url]
+    )
+    mocker.patch.object(website_crawl.TempFileCache, "call", return_value=None)
+    validate = mocker.spy(crawler, "validator")
+
+    docs = await crawler.run(root, crawl_timeout_s=10, check_seed=True)
+
+    assert not docs
+    assert [call.args[0].source for call in validate.await_args_list] == list(
+        pages
+    )
+    assert crawler._already_visited[_Link(href=f"{root}code")].depth == 1
+
+
+@pytest.mark.asyncio
 async def test_website_link_is_doc_external_collects_html_doc(
     crawler_setup, monkeypatch
 ):
