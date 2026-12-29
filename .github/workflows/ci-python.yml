@@ -189,7 +189,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        os: [ubuntu-latest, macos-latest, macos-26-intel, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04, macos-latest, macos-26-intel, windows-latest]
 
     steps:
     - *checkout-repo
@@ -204,8 +204,8 @@ jobs:
         pixi run -e pdev --locked python -c "import docling_core; from docling_rs import download_models; download_models()"
 
     - name: Install Chromium for website crawl tests
-      if: runner.os == 'Linux'
-      run: pixi run -e pdev --locked playwright install chromium
+      if: matrix.os != 'ubuntu-latest'
+      run: pixi run -e pdev --locked python -m rebrowser_playwright install chromium
 
     - name: Run integration tests
       run: pixi run -e pdev tests-i
