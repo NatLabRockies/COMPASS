@@ -435,6 +435,7 @@ async def download_jurisdiction_ordinances_from_website_compass_crawl(
     url_keep_substrings=None,
     browser_semaphore=None,
     max_depth=None,
+    check_seed=False,
 ):
     """Download ord documents from a website using the COMPASS crawler
 
@@ -486,6 +487,9 @@ async def download_jurisdiction_ordinances_from_website_compass_crawl(
     max_depth : int, optional
         Maximum link depth to check, including the starting page. By
         default, ``None`` (unlimited).
+    check_seed : bool, default=False
+        Check the starting page as a candidate document, even when
+        it is HTML. By default, ``False``.
 
     Returns
     -------
@@ -546,7 +550,10 @@ async def download_jurisdiction_ordinances_from_website_compass_crawl(
 
     async with cpb:
         return await crawler.run(
-            website, crawl_timeout_s=timeout_seconds, on_new_page_visit_hook=ch
+            website,
+            crawl_timeout_s=timeout_seconds,
+            on_new_page_visit_hook=ch,
+            check_seed=check_seed,
         )
 
 
@@ -851,8 +858,8 @@ async def filter_ordinance_docs(
     jurisdiction : Jurisdiction
         Location objects representing the jurisdiction.
     model_configs : dict
-        Dictionary of LLMConfig instances. Should have at minium a
-        "default" key that is used as a fallback for all tasks.
+        Dictionary of LLMConfig instances. The "default" key provides
+        a fallback for all tasks.
     heuristic : object
         Domain-specific heuristic implementing a ``check`` method to
         qualify ordinance content.
