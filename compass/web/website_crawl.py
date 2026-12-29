@@ -495,6 +495,7 @@ class COMPASSCrawler:
                 depth=depth + 1,
                 score=next_link["score"],
                 on_new_page_visit_hook=on_new_page_visit_hook,
+                check_seed=False,  # no longer on seed url
             )
 
             stop = await self._should_terminate_crawl()
