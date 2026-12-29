@@ -196,10 +196,17 @@ def is_legal_library_url(url):
         return False
 
     domain = normalize_domain(url)
-    return any(
+    found_match = any(
         domain == known or domain.endswith(f".{known}")
         for known in _KNOWN_LEGAL_DB_DOMAINS
     )
+    if found_match:
+        logger.debug(
+            "Document source %r matches known legal database domain %r",
+            url,
+            domain,
+        )
+    return found_match
 
 
 def _normalize_url_parts(parts):
