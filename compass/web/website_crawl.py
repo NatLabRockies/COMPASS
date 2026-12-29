@@ -368,8 +368,8 @@ class COMPASSCrawler:
         -------
         list
             List of document instances that passed the validation
-            check. Each document contains the text from a PDF and has an
-            attribute `source` that contains the URL of the document.
+            check. Each document contains the text from a PDF or HTML
+            page and a `source` attribute with the document URL.
             This list may be empty if no documents are found.
         """
         self._should_stop = termination_callback or _default_found_enough_docs
