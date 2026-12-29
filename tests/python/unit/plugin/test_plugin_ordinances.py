@@ -15,6 +15,7 @@ from compass.pb import COMPASS_PB
 from compass.extraction.context import ExtractionContext
 from compass.pipeline.extraction.base import DocumentExtraction
 from compass.plugin.ordinance import (
+    _ROW_COUNT_FLAG,
     BaseTextCollector,
     BaseTextExtractor,
     BaseParser,
@@ -940,9 +941,9 @@ def test_prioritize_candidates_prefers_latest_year_then_row_count():
     """Priority helper should sort by year when every candidate has one"""
 
     candidates = [
-        {"year": 2021, "row_count": 5},
-        {"year": 2024, "row_count": 1},
-        {"year": 2024, "row_count": 3},
+        {"year": 2021, _ROW_COUNT_FLAG: 5},
+        {"year": 2024, _ROW_COUNT_FLAG: 1},
+        {"year": 2024, _ROW_COUNT_FLAG: 3},
     ]
 
     prioritized = _prioritize_candidates(candidates)
@@ -954,9 +955,9 @@ def test_prioritize_candidates_falls_back_to_row_count_without_years():
     """Priority helper should ignore year sorting when any year is unknown"""
 
     candidates = [
-        {"year": 2024, "row_count": 1},
-        {"year": None, "row_count": 3},
-        {"year": 2021, "row_count": 2},
+        {"year": 2024, _ROW_COUNT_FLAG: 1},
+        {"year": None, _ROW_COUNT_FLAG: 3},
+        {"year": 2021, _ROW_COUNT_FLAG: 2},
     ]
 
     prioritized = _prioritize_candidates(candidates)

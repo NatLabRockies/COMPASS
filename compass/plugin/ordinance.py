@@ -64,6 +64,7 @@ EXCLUDE_FROM_ORD_DOC_CHECK = {
     # a definitions chapter defines terms but regulates nothing
     "definition",
 }
+_ROW_COUNT_FLAG = "row_count"
 
 
 class DocSelectionMethod(StrEnum):
@@ -1062,7 +1063,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
                     "data_df": data_df,
                     "doc": doc,
                     "doc_ind": doc_ind,
-                    "row_count": row_count,
+                    _ROW_COUNT_FLAG: row_count,
                     "year": year,
                 }
             )
@@ -1494,13 +1495,13 @@ def _prioritize_candidates(candidates):
     if all(candidate["year"] is not None for candidate in candidates):
         return sorted(
             candidates,
-            key=operator.itemgetter("year", "row_count"),
+            key=operator.itemgetter("year", _ROW_COUNT_FLAG),
             reverse=True,
         )
 
     return sorted(
         candidates,
-        key=operator.itemgetter("row_count"),
+        key=operator.itemgetter(_ROW_COUNT_FLAG),
         reverse=True,
     )
 
