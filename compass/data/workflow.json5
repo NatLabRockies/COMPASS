@@ -94,7 +94,7 @@
       id: "collect.known_crawl_seeds.crawl",
       kind: "step",
       label: "Crawl each seed in turn",
-      about: "Records the documents found or the error for each seed. A document found from multiple seeds retains each source seed.",
+      about: "Checks each starting HTML page or PDF with the keyword heuristic and follows links from HTML regardless of the result. A document found from multiple seeds retains each source seed.",
       uses: "collect.crawler",
       events: ["known_crawl_seed_finished"],
     },
@@ -476,7 +476,7 @@
       id: "collect.crawler.is_document",
       kind: "decision",
       label: "Is it a document?",
-      about: "PDFs and pages on other domains count as documents; pages on the same site are navigation pages.",
+      about: "PDFs and pages on other domains count as documents. A user-supplied HTML seed is both a candidate document and a navigation page.",
       next: [
         {to: "collect.crawler.validate", when: "yes"},
         {to: "collect.crawler.links", when: "no"},
