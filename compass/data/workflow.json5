@@ -461,7 +461,7 @@
       kind: "group",
       label: "COMPASS crawler",
       each: "page",
-      about: "Shared by the seed crawl and the COMPASS website crawl. Visits pages depth-first, following the best-scored links, and treats PDFs and external pages as candidate documents.",
+      about: "Shared by the seed crawl and the COMPASS website crawl. Visits pages depth-first, following the best-scored links, and checks candidate documents with the keyword heuristic.",
       code: "compass/web/website_crawl.py:COMPASSCrawler.run",
       events: ["crawl_finished"],
     },
@@ -476,7 +476,7 @@
       id: "collect.crawler.is_document",
       kind: "decision",
       label: "Is it a document?",
-      about: "PDFs and pages on other domains count as documents. A user-supplied HTML seed is both a candidate document and a navigation page.",
+      about: "PDFs and pages on other domains count as documents. User-supplied HTML seeds and same-site HTML pages from known legal code libraries are both candidate documents and navigation pages.",
       next: [
         {to: "collect.crawler.validate", when: "yes"},
         {to: "collect.crawler.links", when: "no"},
@@ -659,7 +659,7 @@
       kind: "decision",
       label: "Check for legal text?",
       about: "Skipped for documents from known legal code libraries (Municode, American Legal, eCode360, and others) and for documents marked check_if_legal_doc: false.",
-      code: "compass/extraction/apply.py:_url_matches_known_legal_databases",
+      code: "compass/extraction/apply.py:_skip_legal_check_reason",
       next: [
         {to: "filter.relevance.chunks", when: "yes"},
         {to: "filter.relevance.chunks", when: "no"},
