@@ -1100,6 +1100,45 @@ async def test_merge_candidates_fills_from_newer_doc_flipped_context():
 
 
 @pytest.mark.asyncio
+async def test_merge_candidates_fills_from_newer_doc_using_year():
+    """Unfilled feature rows should not block values from older docs"""
+
+    context = FakeExtractionContext([FakeDoc("older"), FakeDoc("newer")])
+    candidates = [
+        {
+            "data_df": _data_df(
+                {"feature": "setback", "value": 100, "source": "older"},
+                {"feature": "noise", "value": 45, "source": "older"},
+            ),
+            "doc": context[0],
+            "doc_ind": 1,
+            "year": 2000,
+            _ROW_COUNT_FLAG: 2,
+        },
+        {
+            "data_df": _data_df(
+                {"feature": "setback", "value": 200, "source": "newer"},
+                {"feature": "noise", "value": None, "source": "newer"},
+            ),
+            "doc": context[1],
+            "doc_ind": 2,
+            "year": 2020,
+            _ROW_COUNT_FLAG: 1,
+        },
+    ]
+
+    candidates = _prioritize_candidates(candidates)
+    merged = await _merge_candidates(candidates, context, "County")
+
+    values = dict(zip(merged["feature"], merged["value"], strict=True))
+    assert values == {"setback": 200, "noise": 45}
+    assert context.marked_sources == [
+        ("newer", "County_2"),
+        ("older", "County_1"),
+    ]
+
+
+@pytest.mark.asyncio
 async def test_merge_candidates_unfilled_row_does_not_shadow_filled_row():
     """An unfilled row should not hide a filled row in the same doc"""
 
