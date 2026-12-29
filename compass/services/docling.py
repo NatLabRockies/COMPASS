@@ -288,33 +288,39 @@ def _read_docling_pdf_images(converter, doc_bytes, file_source):
     documents = []
     conversion_status = ConversionStatus.SUCCESS
     for page_number in range(1, page_count + 1):
-        images = convert_from_bytes(
-            doc_bytes, first_page=page_number, last_page=page_number
-        )
-        try:
-            for image in images:
-                with BytesIO() as stream:
-                    image.save(stream, format="PNG")
-                    stream.seek(0)
-                    result = converter.convert(
-                        DocumentStream(
-                            name=f"{Path(file_source).stem}-{page_number}.png",
-                            stream=stream,
-                            format=InputFormat.IMAGE,
-                        )
-                    )
-                documents.append(result.document)
-                if result.status != ConversionStatus.SUCCESS:
-                    conversion_status = ConversionStatus.PARTIAL_SUCCESS
-        finally:
-            for image in images:
-                image.close()
+        for result in _convert_pdf_page(
+            converter, doc_bytes, file_source, page_number
+        ):
+            documents.append(result.document)
+            if result.status != ConversionStatus.SUCCESS:
+                conversion_status = ConversionStatus.PARTIAL_SUCCESS
 
     return ConversionResult(
         status=conversion_status,
         input_name=file_source,
         document=DoclingDocument.concatenate(documents),
     )
+
+
+def _convert_pdf_page(converter, doc_bytes, file_source, page_number):
+    """Render one PDF page and convert its PNG images with Docling"""
+    images = convert_from_bytes(
+        doc_bytes, first_page=page_number, last_page=page_number
+    )
+    try:
+        for image in images:
+            with BytesIO() as stream:
+                image.save(stream, format="PNG")
+                stream.seek(0)
+                source = DocumentStream(
+                    name=f"{Path(file_source).stem}-{page_number}.png",
+                    stream=stream,
+                    format=InputFormat.IMAGE,
+                )
+                yield converter.convert(source)
+    finally:
+        for image in images:
+            image.close()
 
 
 def _docling_input_format(file_source, headers):
@@ -412,7 +418,8 @@ def _run_docling_subprocess(sender, fn, args, kwargs):
     configure_docling_subprocess_logging(sender)
     try:
         sender.send(("success", fn(*args, **kwargs)))
-    except Exception as error:  # ruff:ignore[blind-except]
+    # ruff:ignore[catch-exception-or-base-exception]
+    except Exception as error:
         with contextlib.suppress(BrokenPipeError, EOFError, OSError):
             sender.send(("error", f"{type(error).__name__}: {error}"))
     finally:

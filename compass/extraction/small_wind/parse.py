@@ -484,10 +484,8 @@ class StructuredSmallWindOrdinanceParser(StructuredSmallWindParser):
             return output
 
         feature = feature_kwargs["feature"]
-        if (
-            p_or_np == "participating"
-            or "non-participating"
-            in sub_text.casefold().replace("\n", "").replace(" ", "-")
+        if p_or_np == "participating" or self._mentions_non_participation(
+            sub_text
         ):
             feature = f"**{p_or_np}** {feature}"
             feature_kwargs["feature"] = feature

@@ -213,7 +213,6 @@ class WebSearchParams:
     enabling straightforward reuse when issuing queries.
     """
 
-    # ruff:ignore[too-many-arguments, too-many-positional-arguments]
     def __init__(
         self,
         num_urls_to_check_per_jurisdiction=5,
@@ -415,7 +414,7 @@ class BaseRequest:
     MODE = None
     """COMPASSRunMode associated with this request type"""
 
-    def __init__(  # ruff:ignore[too-many-arguments]
+    def __init__(
         self,
         out_dir,
         tech,
@@ -848,7 +847,6 @@ class SearchRequest(BaseRequest):
     MODE = COMPASSRunMode.SEARCH
     """COMPASSRunMode associated with this request type"""
 
-    # ruff: ignore[too-many-arguments]
     def __init__(
         self,
         out_dir,
@@ -1009,7 +1007,7 @@ class CollectionRequest(BaseRequest):
     MODE = COMPASSRunMode.COLLECT
     """COMPASSRunMode associated with this request type"""
 
-    def __init__(  # ruff:ignore[too-many-arguments]
+    def __init__(
         self,
         out_dir,
         tech,
@@ -1402,7 +1400,7 @@ class ExtractionRequest(BaseRequest):
     MODE = COMPASSRunMode.EXTRACT
     """COMPASSRunMode associated with this request type"""
 
-    def __init__(  # ruff:ignore[too-many-arguments]
+    def __init__(
         self,
         out_dir,
         tech,

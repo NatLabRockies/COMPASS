@@ -38,7 +38,7 @@ def tear_down_service_queue(service_name):
     _QUEUES.pop(service_name, None)
 
 
-def get_service_queue(service_name):
+def lookup_service_queue(service_name):
     """Retrieve the queue for a service
 
     Parameters

@@ -813,7 +813,7 @@
       kind: "decision",
       label: "Any ordinance values?",
       about: "Counts rows with a value, summary, or ordinance text, ignoring decommissioning and use-district features.",
-      code: "compass/plugin/ordinance.py:OrdinanceExtractionPlugin.get_structured_data_row_count",
+      code: "compass/plugin/ordinance.py:OrdinanceExtractionPlugin.count_structured_data_rows",
       next: [
         {to: "extract.found", when: "yes"},
         {to: "extract.doc.no_data", when: "no"},

@@ -78,7 +78,7 @@ class Handler(ABC):
 
     @property
     @abstractmethod
-    def FILE_EXTENSION(self):  # ruff:ignore[invalid-function-name]
+    def FILE_EXTENSION(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Enum name to use"""
 
 
@@ -369,7 +369,6 @@ def _merge_configs(parent, child):
     return merged
 
 
-# complexipy: ignore
 def resolve_all_paths(container, base_dir, excluded_keys=None):
     """Perform a deep string replacement and path resolve in `container`
 

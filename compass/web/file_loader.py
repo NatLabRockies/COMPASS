@@ -98,7 +98,7 @@ class _AsyncHTMLOnlyLoader(BaseAsyncFileLoader):
 class AsyncDoclingWebFileLoader(BaseAsyncFileLoader):
     """Async web file loader using Docling"""
 
-    # ruff:ignore[too-many-arguments, too-many-positional-arguments]
+    # ruff:ignore[too-many-parameters, too-many-positional-parameters]
     def __init__(
         self,
         header_template=None,
@@ -480,7 +480,6 @@ class AsyncLocalDoclingFileLoader(BaseAsyncFileLoader):
         return doc, raw_content
 
 
-# complexipy: ignore
 def _collect_failed_searches(docs, sources):
     """Collect failed searches and categorize documents"""
     out_docs = []

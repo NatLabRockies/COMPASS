@@ -354,7 +354,7 @@ def _is_formattable(q):
     """True if the query template is formattable with a jurisdiction"""
     try:
         q.format(jurisdiction="test")
-    except Exception:  # ruff:ignore[blind-except]
+    except Exception:  # ruff:ignore[catch-exception-or-base-exception]
         return False
 
     return True

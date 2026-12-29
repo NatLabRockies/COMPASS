@@ -140,6 +140,42 @@ async def test_services_provider_no_submissions_allowed_at_start(
 
 
 @pytest.mark.asyncio
+async def test_services_provider_yields_while_rate_limited(
+    service_base_class,
+):
+    """Test that a rate-limited service does not block the event loop"""
+
+    __, TestService = service_base_class
+    loop = asyncio.get_running_loop()
+    limit_lifts_at = loop.time() + 0.5
+
+    class RateLimitedService(TestService):
+        NUMBER = 3
+
+        @property
+        def can_process(self):
+            return loop.time() >= limit_lifts_at
+
+    heartbeat_times = []
+
+    async def heartbeat():
+        while True:
+            heartbeat_times.append(loop.time())
+            await asyncio.sleep(0.05)
+
+    async with RunningAsyncServices([RateLimitedService()]):
+        heartbeat_task = asyncio.create_task(heartbeat())
+        out = await RateLimitedService.call(0)
+        heartbeat_task.cancel()
+
+    assert out == 3
+    beats_while_limited = [t for t in heartbeat_times if t < limit_lifts_at]
+    assert len(beats_while_limited) >= 5, (
+        f"Event loop starved while rate limited: {heartbeat_times=}"
+    )
+
+
+@pytest.mark.asyncio
 async def test_services_provider_raises_error():
     """Test that services provider raises error if service does"""
 

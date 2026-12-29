@@ -78,12 +78,12 @@ class BaseExtractionPlugin(ABC):
 
     @property
     @abstractmethod
-    def IDENTIFIER(self):  # ruff:ignore[invalid-function-name]
+    def IDENTIFIER(self):  # ruff:ignore[non-lowercase-function-name]
         """str: Identifier for extraction task (e.g. "water rights")"""
         raise NotImplementedError
 
     @abstractmethod
-    async def get_query_templates(self):
+    async def search_engine_query_templates(self):
         """Get a list of search engine query templates for extraction
 
         Query templates can contain the placeholder ``{jurisdiction}``
@@ -93,7 +93,7 @@ class BaseExtractionPlugin(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def get_website_keywords(self):
+    async def website_crawl_keywords(self):
         """Get a dict of website search keyword scores
 
         Dictionary mapping keywords to scores that indicate links which
@@ -103,7 +103,7 @@ class BaseExtractionPlugin(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def get_heuristic(self):
+    async def build_heuristic(self):
         """Get a `BaseHeuristic` instance with a `check()` method
 
         The ``check()`` method should accept a string of text and return

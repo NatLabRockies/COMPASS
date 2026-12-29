@@ -13,7 +13,7 @@ from compass.pipeline.collection.base import DocumentCollection
 from compass.pipeline.jurisdiction import SingleJurisdictionRun
 from compass.pipeline.collection.steps import (
     SearchResultsCrawlStep,
-    _get_search_crawl_candidates,
+    _select_search_crawl_candidates,
 )
 from compass.pipeline.collection.persistence import (
     _write_collection_manifest_shard,
@@ -301,7 +301,7 @@ async def test_search_seeds_resume_from_disk_with_original_rank_cutoff(
     workflow.collection = DocumentCollection(workflow)
 
     await workflow.collection._determine_unfinished_steps()
-    seeds = _get_search_crawl_candidates(workflow)
+    seeds = _select_search_crawl_candidates(workflow)
 
     assert [seed["overall_rank"] for seed in seeds] == [3]
     assert seeds[0]["url"] == "https://example.com/3.html"

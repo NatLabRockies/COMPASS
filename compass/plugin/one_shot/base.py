@@ -277,7 +277,7 @@ def create_schema_based_one_shot_extraction_plugin(config, tech):
         POST_PROCESSING_STEPS = config.get("post_processing_steps")
         """list: Post-processing steps to apply to the extracted data"""
 
-        async def get_heuristic(self):
+        async def build_heuristic(self):
             """Get a `BaseHeuristic` instance with a `check()` method
 
             The ``check()`` method should accept a string of text and
@@ -290,7 +290,7 @@ def create_schema_based_one_shot_extraction_plugin(config, tech):
             if not config.get("heuristic_keywords"):
                 return NoOpHeuristic()
 
-            hk = await self._get_heuristic_keywords()
+            hk = await self._resolve_heuristic_keywords()
 
             class SchemaBasedHeuristic(KeywordBasedHeuristic):
                 NOT_TECH_WORDS = hk["NOT_TECH_WORDS"]
@@ -305,7 +305,7 @@ def create_schema_based_one_shot_extraction_plugin(config, tech):
             self.__class__.HEURISTIC = SchemaBasedHeuristic
             return self.HEURISTIC()
 
-        async def get_query_templates(self):
+        async def search_engine_query_templates(self):
             """Get a list of query templates for document retrieval
 
             Returns
@@ -364,7 +364,7 @@ def create_schema_based_one_shot_extraction_plugin(config, tech):
 
             return qt
 
-        async def get_website_keywords(self):
+        async def website_crawl_keywords(self):
             """Get a dict of website search keyword scores
 
             Returns
@@ -427,7 +427,7 @@ def create_schema_based_one_shot_extraction_plugin(config, tech):
 
             return wk
 
-        async def _get_heuristic_keywords(self):
+        async def _resolve_heuristic_keywords(self):
             """Get keyword lists for the heuristic document filter"""
             if self.HEURISTIC_KEYWORDS:
                 return self.HEURISTIC_KEYWORDS
