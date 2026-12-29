@@ -529,6 +529,37 @@ class COMPASSCrawler:
 
         return
 
+    async def _visit_page(self, link, visit, check_seed):
+        """Check for documents and return any links to explore"""
+        depth, score = visit.depth, visit.score
+        is_document = await self._website_link_is_doc(link, depth, score)
+        emit_branch(
+            "collect.crawler.is_document", "yes" if is_document else "no"
+        )
+        seed_html = None
+        if check_seed and not is_document:
+            seed_html = await self._website_link_as_html_doc(
+                link, depth, score
+            )
+
+        if is_document or check_seed:
+            visit.is_document = True
+            with event_step("collect.crawler.validate"):
+                emit_event("crawl_document_found", url=link.href, depth=depth)
+
+        if check_seed:
+            await self._validate_last_doc(link.href)
+
+        if is_document or (
+            self.max_depth is not None and depth >= self.max_depth
+        ):
+            return None
+
+        if seed_html is not None:
+            return await self._rank_html_links(link, seed_html)
+
+        return await self._rank_page_links(link, depth)
+
     async def _validate_last_doc(self, link):
         """Keep the document just found only if it is valid"""
         with event_step("collect.crawler.validate"):
