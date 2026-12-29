@@ -1520,10 +1520,9 @@ async def _merge_candidates(candidates, extraction_context, out_stem):
             continue
 
         feature_keys = data_df["feature"].map(_feature_key)
-        keep_mask = feature_keys.notna() & has_values
-        if merged_features:
-            keep_mask &= ~feature_keys.isin(merged_features)
-        keep_mask &= ~feature_keys.where(keep_mask).duplicated()
+        keep_mask = _non_empty_features_mask(
+            data_df, has_values, merged_features
+        )
         if not keep_mask.any():
             continue
 
@@ -1542,6 +1541,15 @@ async def _merge_candidates(candidates, extraction_context, out_stem):
         )
 
     return pd.DataFrame(merged_rows).reset_index(drop=True)
+
+
+def _non_empty_features_mask(feature_keys, has_values, merged_features):
+    """Get mask of non-empty features not already merged"""
+    keep_mask = feature_keys.notna() & has_values
+    if merged_features:
+        keep_mask &= ~feature_keys.isin(merged_features)
+    keep_mask &= ~feature_keys.where(keep_mask).duplicated()
+    return keep_mask
 
 
 def _feature_key(feature):
