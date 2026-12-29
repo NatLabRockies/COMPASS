@@ -189,6 +189,9 @@ def test_method_callbacks(lint):
         ("def later(self, limit): self.send(limit)", 1),
         ("def later(other, limit): self = other; self.send(limit)", 1),
         ("later = lambda self, limit: self.send(limit)", 1),
+        ("def later(self, value=self.send(1)): pass", 0),
+        ("later = lambda self, *, value=self.send(1): None", 0),
+        ("def later(): return [self for self in self.send(1)]", 0),
     ],
 )
 def test_closure_calls(lint, closure, expected):
@@ -202,6 +205,59 @@ def test_closure_calls(lint, closure, expected):
             def send(self, limit): pass
     """)
     assert status == expected
+
+
+def test_closure_decorator_uses_enclosing_self(lint):
+    """Inspect decorators even when the function shadows self"""
+    status = lint("""\
+        class Client:
+            def run(self):
+                self.send(self.limit)
+                @self.send(1)
+                async def later(self): pass
+
+            def send(self, limit): pass
+    """)
+    assert status == 0
+
+
+@pytest.mark.parametrize(
+    ("expression", "expected"),
+    [
+        ("[self.send(value) for self in clients]", 1),
+        ("{self.send(value) for key, self in pairs}", 1),
+        ("{key: self.send(key) for key in keys for self in clients}", 1),
+        ("(value for self in clients if self.send(value))", 1),
+        ("[self.send(value) for value in values]", 0),
+        ("[self for self in self.send(value)]", 0),
+    ],
+)
+def test_comprehension_calls(lint, expression, expected):
+    """Only the first iterable precedes a comprehension-local self"""
+    status = lint(f"""\
+        class Client:
+            def run(self):
+                self.send(self.limit)
+                return {expression}
+
+            def send(self, limit): pass
+    """)
+    assert status == expected
+
+
+def test_comprehension_does_not_rebind_closure_self(lint):
+    """A comprehension target leaves the captured instance available"""
+    status = lint("""\
+        class Client:
+            def run(self):
+                self.send(self.limit)
+                def later(clients):
+                    limits = [self.limit for self in clients]
+                    self.send(max(limits))
+
+            def send(self, limit): pass
+    """)
+    assert status == 0
 
 
 @pytest.mark.parametrize(

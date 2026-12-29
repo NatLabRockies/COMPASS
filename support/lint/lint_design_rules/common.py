@@ -22,8 +22,8 @@ _BLOCKS = (
     ast.Match,
 )
 MIN_TRANSFORMS = 3
-_COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
-_TRANSFORMS = (ast.BinOp, ast.Subscript, ast.JoinedStr, *_COMPREHENSIONS)
+COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+_TRANSFORMS = (ast.BinOp, ast.Subscript, ast.JoinedStr, *COMPREHENSIONS)
 
 
 def body_nodes(nodes, depth=0):
@@ -85,7 +85,7 @@ def embedded_detail(node):
         return isinstance(node.value, ast.Call)
     if isinstance(node, ast.Call):
         return any(isinstance(arg, ast.Call) for arg in node.args)
-    return isinstance(node, (ast.BinOp, ast.JoinedStr, *_COMPREHENSIONS))
+    return isinstance(node, (ast.BinOp, ast.JoinedStr, *COMPREHENSIONS))
 
 
 def complex_test(test):

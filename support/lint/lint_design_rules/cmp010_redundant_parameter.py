@@ -3,9 +3,10 @@
 import ast
 from collections import defaultdict
 
-from .common import CLASS_RULES, FUNCTIONS, body_nodes
+from .common import CLASS_RULES, COMPREHENSIONS, FUNCTIONS
 
 
+_CLOSURES = (*FUNCTIONS, ast.Lambda)
 _PROPERTY_DECORATORS = {
     "property",
     "cached_property",
@@ -84,15 +85,55 @@ def _method_calls(callers, methods):
 
 
 def _calls_in_scope(nodes):
-    """Include closures unless they introduce their own self"""
+    """Follow calls into closure bodies that capture the same self"""
+    for node in _scope_nodes(nodes):
+        if isinstance(node, ast.Call):
+            yield node
+        elif isinstance(node, _CLOSURES) and not _binds_self(node):
+            yield from _calls_in_scope(_closure_body(node))
+
+
+def _scope_nodes(nodes):
+    """Visit closure headers and expressions sharing the outer self"""
     for node in nodes:
         if isinstance(node, ast.ClassDef):
             continue
-        if isinstance(node, (*FUNCTIONS, ast.Lambda)) and _binds_self(node):
-            continue
-        if isinstance(node, ast.Call):
-            yield node
-        yield from _calls_in_scope(ast.iter_child_nodes(node))
+        yield node
+        yield from _scope_nodes(_scope_children(node))
+
+
+def _scope_children(node):
+    """Select child expressions evaluated with the enclosing self"""
+    children = ast.iter_child_nodes(node)
+    if isinstance(node, _CLOSURES):
+        body = set(_closure_body(node))
+        return (child for child in children if child not in body)
+    if isinstance(node, COMPREHENSIONS) and _comprehension_binds_self(node):
+        return [node.generators[0].iter]
+    return children
+
+
+def _comprehension_binds_self(node):
+    """Check all generator targets, including unpacked names"""
+    return any(
+        _assigns_self(target)
+        for generator in node.generators
+        for target in ast.walk(generator.target)
+    )
+
+
+def _closure_body(closure):
+    """Represent a lambda expression or function suite as nodes"""
+    return [closure.body] if isinstance(closure, ast.Lambda) else closure.body
+
+
+def _assigns_self(node):
+    """Identify a binding of self rather than an attribute write"""
+    return (
+        isinstance(node, ast.Name)
+        and node.id == "self"
+        and isinstance(node.ctx, ast.Store)
+    )
 
 
 def _binds_self(closure):
@@ -102,13 +143,8 @@ def _binds_self(closure):
         for arg in ast.iter_child_nodes(closure.args)
     ):
         return True
-    body = [closure.body] if isinstance(closure, ast.Lambda) else closure.body
-    return any(
-        isinstance(node, ast.Name)
-        and node.id == "self"
-        and isinstance(node.ctx, ast.Store)
-        for node, _ in body_nodes(body)
-    )
+    body = _closure_body(closure)
+    return any(_assigns_self(node) for node in _scope_nodes(body))
 
 
 def _forwarded_parameters(method, sites):
