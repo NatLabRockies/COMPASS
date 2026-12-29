@@ -78,9 +78,10 @@ In practice, INFRA-COMPASS can find source documents in five different ways:
 1. **Known local docs** — any documents you already have on hand for the jurisdiction.
 2. **Known document URLs** — provide direct links to the documents you want to use.
 3. **Crawl from known URLs** — provide starting pages for a jurisdiction, such as a
-   county's planning page, in ``known_crawl_seeds``. INFRA-COMPASS follows links from
-   those pages to look for ordinance documents. If a starting URL resolves to a PDF,
-   INFRA-COMPASS collects the PDF and stops crawling that seed.
+   county's planning page or a known ordinance URL, in ``known_crawl_seeds``.
+   INFRA-COMPASS keeps the starting HTML page or PDF as a candidate document if it
+   passes the plugin's keyword heuristic and then follows links from HTML pages
+   and stops at PDFs.
 4. **Targeted document search** — plugin-defined queries that directly look for the
    **ordinance document itself**. Best for ordinances that are well-indexed by search
    engines as standalone PDFs or pages.
