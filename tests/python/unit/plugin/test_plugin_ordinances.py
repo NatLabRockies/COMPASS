@@ -1121,10 +1121,6 @@ async def test_merge_candidates_skips_candidate_without_value_columns():
     assert context.marked_sources == [("older", "County_1")]
 
 
-if __name__ == "__main__":
-    pytest.main(["-q", "--show-capture=all", Path(__file__), "-rapP"])
-
-
 @pytest.mark.asyncio
 async def test_single_doc_extraction_records_each_document_tried(tmp_path):
     """Each document says whether it yielded values; the first wins"""
@@ -1179,3 +1175,7 @@ def test_definitions_alone_do_not_make_an_ordinance():
     assert count(data) == 0
     data.loc[2, "value"] = "55 dBA"
     assert count(data) == 1
+
+
+if __name__ == "__main__":
+    pytest.main(["-q", "--show-capture=all", Path(__file__), "-rapP"])
