@@ -201,8 +201,9 @@ class KnownSourcesInput:
             mapping. By default, ``None``.
         known_crawl_seeds : dict or path-like, optional
             Mapping of jurisdiction codes to lists of HTTP(S) URLs to
-            crawl independently. A seed that resolves to a PDF is
-            collected without following links.
+            crawl independently. HTML and PDF seeds are kept if they
+            pass the heuristic. Links from HTML seeds are followed
+            regardless of the result.
             This can also be a path to a JSON file containing the
             mapping. By default, ``None``.
         """
@@ -658,8 +659,9 @@ class BaseRequest:
         known_crawl_seeds : dict or path-like, optional
             Mapping of jurisdiction codes to lists of HTTP(S) URLs to
             crawl independently, or a JSON file containing that
-            mapping. Duplicate URLs are skipped. A seed that resolves
-            to a PDF is collected without following links.
+            mapping. Duplicate URLs are skipped. HTML and PDF seeds
+            are kept if they pass the heuristic. Links from HTML seeds
+            are followed regardless of the result.
             Crawls use ``search_results_crawl_depth`` and
             ``website_crawl_timeout_seconds`` without requiring search
             or website discovery to be enabled. By default, ``None``.
@@ -1236,8 +1238,9 @@ class CollectionRequest(BaseRequest):
         known_crawl_seeds : dict or path-like, optional
             Mapping of jurisdiction codes to lists of HTTP(S) URLs to
             crawl independently, or a JSON file containing that
-            mapping. Duplicate URLs are skipped. A seed that resolves
-            to a PDF is collected without following links.
+            mapping. Duplicate URLs are skipped. HTML and PDF seeds
+            are kept if they pass the heuristic. Links from HTML seeds
+            are followed regardless of the result.
             Crawls use ``search_results_crawl_depth`` and
             ``website_crawl_timeout_seconds`` without requiring search
             or website discovery to be enabled. By default, ``None``.

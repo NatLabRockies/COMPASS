@@ -207,8 +207,7 @@ async def find_jurisdiction_website(
         main webpage for.
     model_configs : dict
         Dictionary of :class:`~compass.llm.config.LLMConfig` instances.
-        Should have at minium a "default" key that is used as a fallback
-        for all tasks.
+        The "default" key provides a fallback for all tasks.
     file_loader_kwargs : dict, optional
         Dictionary of keyword arguments pairs to initialize
         :class:`elm.web.file_loader.AsyncWebFileLoader`. If found, the
