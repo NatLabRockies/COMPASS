@@ -96,13 +96,16 @@ async def test_crawl_ordinance_site(ordinance_site, legal_library, mocker):
 
 
 async def _crawl(seed, *, check_seed):
-    """Run the public website download with real scoring and validation"""
+    """Crawl loopback fixtures without requiring Linux user namespaces"""
     async with RunningAsyncServices([TempFileCache()]):
         return (
             await download_jurisdiction_ordinances_from_website_compass_crawl(
                 seed,
                 heuristic=SolarHeuristic(),
                 keyword_points={"zoning": 1, "ordinance": 2},
+                file_loader_kwargs={
+                    "pw_launch_kwargs": {"chromium_sandbox": False}
+                },
                 check_seed=check_seed,
                 timeout_seconds=60,
             )
