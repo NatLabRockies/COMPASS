@@ -417,7 +417,6 @@ class COMPASSCrawler:
                 len(self._out_docs),
             )
 
-    # ruff:ignore[complex-structure]
     # complexipy: ignore
     async def _run(
         self,
