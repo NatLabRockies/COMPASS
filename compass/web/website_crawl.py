@@ -714,7 +714,10 @@ class COMPASSCrawler:
             return []
 
         html_text = await self._try_fetch_html(link.href, depth)
+        return await self._rank_html_links(link, html_text)
 
+    async def _rank_html_links(self, link, html_text):
+        """Rank links from the rendered page"""
         page_links = []
         if html_text:
             page_links = _extract_links_from_html(
