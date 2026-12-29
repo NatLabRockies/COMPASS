@@ -338,6 +338,7 @@ class COMPASSCrawler:
         crawl_timeout_s,
         termination_callback=None,
         on_new_page_visit_hook=None,
+        check_seed=True,
     ):
         """Run the COMPASS website crawler
 
@@ -359,6 +360,9 @@ class COMPASSCrawler:
             argument, which is the page ``Link`` instance.
             If ``None``, no additional processing is done on new pages.
             By default, ``None``.
+        check_seed : bool, default=False
+            Validate the starting page as a candidate document while
+            still following links from HTML. By default, ``True``.
 
         Returns
         -------
@@ -371,7 +375,7 @@ class COMPASSCrawler:
         self._should_stop = termination_callback or _default_found_enough_docs
         with event_step("collect.crawler"):
             await self._run_with_timeout(
-                base_url, crawl_timeout_s, on_new_page_visit_hook
+                base_url, crawl_timeout_s, on_new_page_visit_hook, check_seed
             )
             with event_step("collect.crawler.done"):
                 emit_event(
@@ -387,13 +391,15 @@ class COMPASSCrawler:
         return self._out_docs
 
     async def _run_with_timeout(
-        self, base_url, crawl_timeout_s, on_new_page_visit_hook
+        self, base_url, crawl_timeout_s, on_new_page_visit_hook, check_seed
     ):
         """Crawl until done, the deadline passes, or an error occurs"""
         try:
             async with asyncio.timeout(crawl_timeout_s):
                 await self._run(
-                    base_url, on_new_page_visit_hook=on_new_page_visit_hook
+                    base_url,
+                    on_new_page_visit_hook=on_new_page_visit_hook,
+                    check_seed=check_seed,
                 )
         except TimeoutError:
             logger.exception(
@@ -420,6 +426,7 @@ class COMPASSCrawler:
         depth=0,
         score=0,
         on_new_page_visit_hook=None,
+        check_seed=True,
     ):
         """Recursive web crawl function"""
         if link is None:
@@ -465,20 +472,12 @@ class COMPASSCrawler:
                 score=score,
             )
 
-        is_document = await self._website_link_is_doc(link, depth, score)
-        emit_branch(
-            "collect.crawler.is_document", "yes" if is_document else "no"
+        page_links = await self._visit_page(
+            link, visit, check_seed=check_seed and visit.depth == 0
         )
-        if is_document:
-            visit.is_document = True
-            with event_step("collect.crawler.validate"):
-                emit_event("crawl_document_found", url=link.href, depth=depth)
+        if page_links is None:
             return
 
-        if self.max_depth is not None and depth >= self.max_depth:
-            return
-
-        page_links = await self._rank_page_links(link, depth)
         chosen = list(self._top_scored_links(page_links, link))
         with event_step("collect.crawler.links"):
             emit_event(
