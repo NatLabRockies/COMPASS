@@ -1518,6 +1518,7 @@ async def test_run_sorts_documents_and_resets_state(
         depth=0,
         score=0,
         on_new_page_visit_hook=None,
+        check_seed=False,
     ):
         await asyncio.sleep(0)
         self._out_docs = [pdf_doc, html_doc]
