@@ -342,6 +342,7 @@ async def test_search_results_crawl_uses_first_n_html_candidates_and_settings(
     ]
     forwarded = crawl_calls[0][1]
     assert forwarded["max_depth"] == 5
+    assert forwarded["check_seed"] is False
     assert forwarded["browser_semaphore"] is None
     assert forwarded["url_ignore_substrings"] == ("blocked.example",)
     assert forwarded["file_loader_kwargs"] is not (
@@ -518,18 +519,18 @@ async def test_known_crawl_seeds_keep_distinct_paths_and_merge_documents(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("seed_path", ["ordinance.pdf", "latest-ordinance"])
-async def test_known_crawl_seed_keeps_pdf_without_following_links(
-    mocker, seed_path
+@pytest.mark.parametrize("accepted", [True, False])
+async def test_known_crawl_seed_checks_pdf_without_following_links(
+    mocker, seed_path, accepted
 ):
-    """Keep a direct or redirected PDF without crawling it for links"""
+    """Check a direct or redirected PDF without crawling it for links"""
     workflow = _build_workflow()
     seed = f"https://example.com/{seed_path}"
     pdf_url = "https://example.com/ordinance.pdf"
     workflow.known_crawl_seeds = [seed]
     workflow.runtime.file_loader_kwargs = {}
-    workflow.extractor.build_heuristic = AsyncMock(
-        return_value=Mock(check=Mock(return_value=False))
-    )
+    heuristic = Mock(check=Mock(return_value=accepted))
+    workflow.extractor.build_heuristic = AsyncMock(return_value=heuristic)
     pdf = PDFDocument(["County ordinance"], attrs={"source": pdf_url})
     mocker.patch.object(download_module, "COMPASS_PB")
     redirect = mocker.patch.object(
@@ -538,14 +539,63 @@ async def test_known_crawl_seed_keeps_pdf_without_following_links(
     fetch = mocker.patch.object(
         website_crawl._PDFOnlyLoader, "fetch", return_value=pdf
     )
+    final_fetch = mocker.patch.object(
+        website_crawl.COMPASSWebFileLoader, "fetch", return_value=pdf
+    )
     discover_links = mocker.patch.object(
         website_crawl.COMPASSCrawler, "_rank_page_links", return_value=[]
     )
 
-    assert await KnownCrawlSeedsStep().collect(workflow) == [pdf]
+    docs = await KnownCrawlSeedsStep().collect(workflow)
+    assert docs == ([pdf] if accepted else [])
+    heuristic.check.assert_called_once_with(pdf.text.lower())
+    assert final_fetch.await_count == int(accepted)
     redirect.assert_awaited_once_with(seed, verify=False)
     fetch.assert_awaited_once_with(pdf_url)
     discover_links.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("accepted", [True, False])
+@pytest.mark.parametrize("depth", [0, 1])
+async def test_known_crawl_seed_checks_html_and_follows_links(
+    mocker, accepted, depth
+):
+    """Check HTML even at depth zero and follow links regardless of fit"""
+    workflow = _build_workflow()
+    seed = "https://example.com/zoning"
+    child = "https://example.com/ordinance.pdf"
+    workflow.known_crawl_seeds = [seed]
+    workflow.runtime.file_loader_kwargs = {}
+    workflow.runtime.search_params.search_results_crawl_depth = depth
+    heuristic = Mock(check=Mock(side_effect=[accepted, True]))
+    workflow.extractor.build_heuristic = AsyncMock(return_value=heuristic)
+    html = '<p>County zoning</p><a href="/ordinance.pdf">Ordinance</a>'
+    page = HTMLDocument([html], attrs={"source": seed})
+    pdf = PDFDocument(["County ordinance"], attrs={"source": child})
+    mocker.patch.object(download_module, "COMPASS_PB")
+    mocker.patch.object(website_crawl.TempFileCache, "call", return_value=None)
+    mocker.patch.object(
+        website_crawl, "get_redirected_url", side_effect=lambda url, **_: url
+    )
+    mocker.patch.object(
+        website_crawl._PDFOnlyLoader, "fetch", side_effect=[page, pdf]
+    )
+    mocker.patch.object(
+        website_crawl.COMPASSWebFileLoader,
+        "fetch",
+        side_effect={seed: page, child: pdf}.__getitem__,
+    )
+    render = mocker.patch.object(
+        website_crawl.COMPASSCrawler, "_fetch_html", return_value=html
+    )
+
+    docs = await KnownCrawlSeedsStep().collect(workflow)
+
+    assert heuristic.check.call_args_list[0].args == (page.text.lower(),)
+    assert heuristic.check.call_count == 1 + depth
+    assert docs == ([pdf] if depth else []) + ([page] if accepted else [])
+    render.assert_awaited_once_with(seed, 0)
 
 
 @pytest.mark.asyncio
