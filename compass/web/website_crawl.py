@@ -338,7 +338,7 @@ class COMPASSCrawler:
         crawl_timeout_s,
         termination_callback=None,
         on_new_page_visit_hook=None,
-        check_seed=True,
+        check_seed=False,
     ):
         """Run the COMPASS website crawler
 
@@ -362,7 +362,7 @@ class COMPASSCrawler:
             By default, ``None``.
         check_seed : bool, default=False
             Validate the starting page as a candidate document while
-            still following links from HTML. By default, ``True``.
+            still following links from HTML. By default, ``False``.
 
         Returns
         -------
@@ -425,7 +425,7 @@ class COMPASSCrawler:
         depth=0,
         score=0,
         on_new_page_visit_hook=None,
-        check_seed=True,
+        check_seed=False,
     ):
         """Recursive web crawl function"""
         if link is None:
