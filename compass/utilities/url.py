@@ -23,6 +23,15 @@ _GOOGLE_DRIVE_FILE_PATH = re.compile(r"/file/d/([\w-]+)")
 _DOC_SUFFIXES = (".pdf", ".doc", ".docx", ".rtf")
 """Document extensions worth unwrapping a viewer link for"""
 
+_KNOWN_LEGAL_DB_DOMAINS = {
+    "codelibrary.amlegal.com",
+    "library.municode.com",
+    "dsireusa.org",
+    "windaction.org",
+    "codepublishing.com",
+    "ecode360.com",
+}
+
 
 class URLPartFilter:
     """Match URL parts with whitelist precedence"""
@@ -168,6 +177,29 @@ def normalize_domain(url):
     if domain.startswith("www."):
         return domain[4:]
     return domain
+
+
+def is_legal_library_url(url):
+    """Check whether a URL belongs to a known legal code library
+
+    Parameters
+    ----------
+    url : str or None
+        Source URL of a document or crawl link.
+
+    Returns
+    -------
+    bool
+        Whether the host matches a known library or its subdomains.
+    """
+    if not url:
+        return False
+
+    domain = normalize_domain(url)
+    return any(
+        domain == known or domain.endswith(f".{known}")
+        for known in _KNOWN_LEGAL_DB_DOMAINS
+    )
 
 
 def _normalize_url_parts(parts):
