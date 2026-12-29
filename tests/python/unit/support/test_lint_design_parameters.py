@@ -126,5 +126,96 @@ def test_distinct_method_inputs(lint, capsys):
     assert "CMP010: 0" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(
+    "decorator", ["property", "functools.cached_property"]
+)
+def test_property_backed_state(lint, capsys, decorator):
+    """Treat property values as state rather than callbacks"""
+    status = lint(f"""\
+        class Client:
+            @{decorator}
+            def limit(self): return 5
+
+            def run(self): self.send(self.limit)
+            def send(self, limit): pass
+    """)
+    assert status == 1
+    assert "CMP010 Client.send" in capsys.readouterr().out
+
+
+def test_property_accessors_are_callers(lint, capsys):
+    """Inspect both property bodies without treating either as callable"""
+    status = lint("""\
+        class Client:
+            @property
+            def limit(self): return self.read(self.config)
+
+            @limit.setter
+            def limit(self, value): self.write(self.config, value)
+
+            def run(self): self.send(self.limit)
+            def read(self, config): pass
+            def write(self, config, value): pass
+            def send(self, limit): pass
+    """)
+    assert status == 1
+    output = capsys.readouterr().out
+    for method in ("read", "write", "send"):
+        assert f"CMP010 Client.{method}" in output
+
+
+def test_method_callbacks(lint):
+    """Exclude static and class methods passed as callbacks"""
+    status = lint("""\
+        class Client:
+            def run(self): self.register(self.on_result, self.on_error)
+            def register(self, success, failure): pass
+
+            @staticmethod
+            def on_result(result): pass
+
+            @classmethod
+            def on_error(cls, error): pass
+    """)
+    assert status == 0
+
+
+@pytest.mark.parametrize(
+    ("closure", "expected"),
+    [
+        ("def later(limit): self.send(limit)", 0),
+        ("async def later(limit): self.send(limit)", 0),
+        ("later = lambda limit: self.send(limit)", 0),
+        ("def later(self, limit): self.send(limit)", 1),
+        ("def later(other, limit): self = other; self.send(limit)", 1),
+        ("later = lambda self, limit: self.send(limit)", 1),
+    ],
+)
+def test_closure_calls(lint, closure, expected):
+    """Count varying closure inputs only when self is captured"""
+    status = lint(f"""\
+        class Client:
+            def run(self):
+                self.send(self.limit)
+                {closure}
+
+            def send(self, limit): pass
+    """)
+    assert status == expected
+
+
+@pytest.mark.parametrize(
+    ("argument", "expected"), [("limit=self.limit", 0), ("self.limit", 1)]
+)
+def test_positional_only_parameter(lint, argument, expected):
+    """Do not bind a keyword captured by kwargs to a positional slot"""
+    status = lint(f"""\
+        class Client:
+            def run(self): self.send({argument})
+            def send(self, limit=None, /, **kwargs): pass
+    """)
+    assert status == expected
+
+
 if __name__ == "__main__":
     pytest.main(["-q", "--show-capture=all", Path(__file__), "-rapP"])
