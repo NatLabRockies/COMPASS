@@ -1521,7 +1521,7 @@ async def _merge_candidates(candidates, extraction_context, out_stem):
 
         feature_keys = data_df["feature"].map(_feature_key)
         keep_mask = _non_empty_features_mask(
-            data_df, has_values, merged_features
+            feature_keys, has_values, merged_features
         )
         if not keep_mask.any():
             continue
