@@ -23,7 +23,12 @@ from elm.web.document import HTMLDocument
 from elm.web.file_loader import AsyncWebFileLoader
 from elm.web.website_crawl import ELMLinkScorer, _SCORE_KEY  # ruff:ignore[import-private-name]
 
-from compass.utilities.url import URLPartFilter, normalize_domain, sanitize_url
+from compass.utilities.url import (
+    URLPartFilter,
+    is_legal_library_url,
+    normalize_domain,
+    sanitize_url,
+)
 from compass.services.threaded import TempFileCache
 from compass.web.file_loader import COMPASSWebFileLoader
 from compass.utilities.parsing import is_pdf_doc, poppler_can_open
@@ -147,19 +152,14 @@ class _Link(c4AILink):
 
 
 class _PageVisit:
-    """Track traversal metadata and document identity for a visited URL
+    """Track traversal metadata for a visited URL
 
     Navigation pages may be revisited at a shallower depth when crawling
-    with a depth limit. Documents have no descendants to explore, so
-    they never need a second visit. Document identity is retained even
-    when validation rejects the document, preventing repeated work.
-
-    The source identifies the fetched document, which may differ from
-    the visited URL, and is stored case-folded for matching. Source
-    aliases do not create additional visits.
+    with a depth limit, even when their HTML is also a candidate.
+    PDFs and external pages are terminal regardless of validation.
     """
 
-    def __init__(self, depth, score, is_document=False, source=None):
+    def __init__(self, depth, score):
         """
 
         Parameters
@@ -168,17 +168,10 @@ class _PageVisit:
             Link depth of this visit, with the landing page at zero.
         score : float
             Relevance score assigned to the link for this visit.
-        is_document : bool, optional
-            Whether this visit corresponds to a document rather than a
-            navigation page. By default, ``False``.
-        source : str, optional
-            The source URL of the document, which may differ from the
-            visited URL. By default, ``None``.
         """
         self.depth = depth
         self.score = score
-        self.is_document = is_document
-        self.source = source
+        self.is_terminal = False
 
     def can_revisit(self, depth):
         """Check whether a navigation-page visit is shallower
@@ -193,7 +186,7 @@ class _PageVisit:
         bool
             Whether this is a shallower visit to a navigation page.
         """
-        return not self.is_document and depth < self.depth
+        return not self.is_terminal and depth < self.depth
 
 
 class _PDFOnlyLoader(AsyncWebFileLoader):
@@ -298,7 +291,7 @@ class COMPASSCrawler:
         self.validator = validator
         self.url_scorer = url_scorer
         self.num_scores_to_check_per_page = num_link_scores_to_check_per_page
-        self.checked_previously = already_visited or set()
+        self.checked_in_previous_run = already_visited or set()
         self.max_pages = max_pages
         self.max_same_score_links_per_page = max_same_score_links_per_page
         self.max_depth = max_depth
@@ -329,6 +322,7 @@ class COMPASSCrawler:
 
         self._out_docs = []
         self._already_visited = {}
+        self._document_urls = set()
         self._failed_external_domains = set()
         self._should_stop = None
 
@@ -361,8 +355,9 @@ class COMPASSCrawler:
             If ``None``, no additional processing is done on new pages.
             By default, ``None``.
         check_seed : bool, default=False
-            Validate the starting page as a candidate document while
-            still following links from HTML. By default, ``False``.
+            Also check ordinary starting HTML as a document. PDFs and
+            legal library HTML are always candidates. By default,
+            ``False``.
 
         Returns
         -------
@@ -417,7 +412,6 @@ class COMPASSCrawler:
                 len(self._out_docs),
             )
 
-    # complexipy: ignore
     async def _run(
         self,
         base_url,
@@ -444,16 +438,6 @@ class COMPASSCrawler:
                 )
             return
 
-        if self._document_source_seen(link.href):
-            logger.debug(
-                "Skipping previously collected document URL: %s", link.href
-            )
-            with event_step("collect.crawler.visit"):
-                emit_event(
-                    "crawl_skipped", url=link.href, reason="already_collected"
-                )
-            return
-
         if not self._should_continue_page_crawl(link, depth):
             return
 
@@ -471,12 +455,17 @@ class COMPASSCrawler:
                 score=score,
             )
 
-        page_links = await self._visit_page(
-            link, visit, check_seed=check_seed and visit.depth == 0
-        )
-        if page_links is None:
-            return
+        page_links = await self._visit_page(link, visit, check_seed=check_seed)
+        if page_links is not None:
+            await self._follow_links(
+                link, depth, page_links, on_new_page_visit_hook
+            )
 
+    async def _follow_links(
+        self, link, depth, page_links, on_new_page_visit_hook
+    ):
+        """Follow ranked links until the crawl should stop"""
+        base_url = link.base_domain
         chosen = list(self._top_scored_links(page_links, link))
         with event_step("collect.crawler.links"):
             emit_event(
@@ -493,7 +482,6 @@ class COMPASSCrawler:
                 ],
             )
         for next_link in chosen:
-            prev_len = len(self._out_docs)
             next_href = await get_redirected_url(
                 next_link["href"], verify=False
             )
@@ -509,15 +497,6 @@ class COMPASSCrawler:
                 on_new_page_visit_hook=on_new_page_visit_hook,
             )
 
-            doc_was_just_found = (  # fmt: off
-                len(self._out_docs) == (prev_len + 1)
-                and (
-                    self._out_docs[-1].attrs.get(_DEPTH_KEY, -1) == (depth + 1)
-                )
-            )
-            if doc_was_just_found:
-                await self._validate_last_doc(next_link["href"])
-
             stop = await self._should_terminate_crawl()
             emit_branch(
                 "collect.crawler.stop", "stop" if stop else "keep going"
@@ -525,65 +504,87 @@ class COMPASSCrawler:
             if stop:
                 break
 
-        return
-
-    async def _visit_page(self, link, visit, check_seed):
-        """Check for documents and return any links to explore"""
-        depth, score = visit.depth, visit.score
-        is_document = await self._website_link_is_doc(link, depth, score)
-        emit_branch(
-            "collect.crawler.is_document", "yes" if is_document else "no"
+    async def _visit_page(self, link, visit, *, check_seed):
+        """Validate a new document and return any links to explore"""
+        checked = link.href.casefold() in self._document_urls or (
+            link.consistent_domain and link in self.checked_in_previous_run
         )
-        seed_html = None
-        if check_seed and not is_document:
-            seed_html = await self._website_link_as_html_doc(
-                link, depth, score
-            )
+        if checked and not check_seed:
+            return await self._links_to_explore(link, visit, html=None)
 
-        if is_document or check_seed:
-            visit.is_document = True
-            with event_step("collect.crawler.validate"):
-                emit_event("crawl_document_found", url=link.href, depth=depth)
-
-        if check_seed:
-            await self._validate_last_doc(link.href)
-
-        if is_document or (
-            self.max_depth is not None and depth >= self.max_depth
+        doc = None if checked else await self._pdf_candidate(link)
+        html = None
+        if doc is not None:
+            visit.is_terminal = True
+        elif (
+            check_seed
+            or not link.consistent_domain
+            or is_legal_library_url(link.href)
         ):
-            return None
+            doc, html = await self._html_candidate(link, visit.depth)
+            visit.is_terminal = not link.consistent_domain
 
-        if seed_html is not None:
-            return await self._rank_html_links(link, seed_html)
+        await self._check_candidate(link, visit, doc)
+        return await self._links_to_explore(link, visit, html)
 
-        return await self._rank_page_links(link, depth)
+    async def _check_candidate(self, link, visit, doc):
+        """Validate each new candidate once and keep it if accepted"""
+        if doc is None or not self._record_document(link, doc):
+            emit_branch("collect.crawler.is_document", "no")
+            return
 
-    async def _validate_last_doc(self, link):
-        """Keep the document just found only if it is valid"""
+        doc.attrs[_DEPTH_KEY] = visit.depth
+        doc.attrs[_SCORE_KEY] = visit.score
+        emit_branch("collect.crawler.is_document", "yes")
         with event_step("collect.crawler.validate"):
-            passed = await self.validator(self._out_docs[-1])
+            emit_event(
+                "crawl_document_found", url=link.href, depth=visit.depth
+            )
+            passed = await self.validator(doc)
             emit_event(
                 "crawl_document_validated",
-                url=self._out_docs[-1].attrs.get("source"),
+                url=doc.attrs.get("source"),
                 passed=bool(passed),
             )
             if passed:
                 logger.debug("    - Document passed validation check!")
-                await self._load_last_doc_with_final_afl(link)
-            else:
-                self._out_docs = self._out_docs[:-1]
+                try:
+                    final_doc = await self._load_final_doc(doc, link.href)
+                except asyncio.CancelledError:
+                    self._out_docs.append(doc)
+                    raise
+                self._out_docs.append(final_doc)
         emit_branch("collect.crawler.validate", "yes" if passed else "no")
 
-    async def _load_last_doc_with_final_afl(self, link):
-        """Load the last document with the final file loader"""
-        old_doc = self._out_docs[-1]
+    def _record_document(self, link, doc):
+        """Remember both URLs even when validation rejects the doc"""
+        source = doc.attrs.get("source", link.href).casefold()
+        is_new = source not in self._document_urls
+        self._document_urls.update((link.href.casefold(), source))
+        return is_new
+
+    async def _links_to_explore(self, link, visit, html):
+        """Rank links within crawl limits, reusing any rendered HTML"""
+        if visit.is_terminal or (
+            self.max_depth is not None and visit.depth >= self.max_depth
+        ):
+            return None
+
+        if html is None:
+            return await self._rank_page_links(link, visit.depth)
+        if await self._should_terminate_crawl():
+            return None
+        return await self._rank_html_links(link, html)
+
+    async def _load_final_doc(self, old_doc, link):
+        """Reload an accepted candidate, falling back to the original"""
         link = old_doc.attrs.get("source", link)
         try:
             doc = await self.final_afl.fetch(link)
             doc.attrs[_DEPTH_KEY] = old_doc.attrs[_DEPTH_KEY]
             doc.attrs[_SCORE_KEY] = old_doc.attrs[_SCORE_KEY]
             if not doc.empty:
-                self._out_docs[-1] = doc
+                return doc
         except KeyboardInterrupt:
             raise
         except Exception as e:
@@ -593,11 +594,13 @@ class COMPASSCrawler:
             )
             err_type = type(e)
             logger.exception(msg, err_type, link)
+        return old_doc
 
     async def _reset_crawl(self, base_url):
         """Reset crawl state and initialize crawling link"""
         self._out_docs = []
         self._already_visited = {}
+        self._document_urls = set()
         self._failed_external_domains = set()
         base_url = sanitize_url(base_url)
         base_url = await get_redirected_url(base_url, verify=False)
@@ -607,39 +610,19 @@ class COMPASSCrawler:
             base_domain=base_url,
         )
 
-    async def _website_link_is_doc(self, link, depth, score):
-        """Check if website link contains doc"""
-        if link in self.checked_previously and link.consistent_domain:
-            # Don't re-check pages on main website
-            return False
-
-        if await self._website_link_is_pdf(link, depth, score):
-            return True
-
-        # at this point the page is NOT a PDF. However, it could still
-        # just be a normal webpage on the main domain that we haven't
-        # visited before. In that case, just return False
-        if link.consistent_domain:
-            return False
-
-        # now we are on an external page that we either have not visited
-        # before or that we have seen but determined is NOT a PDF file
-        await self._website_link_as_html_doc(link, depth, score)
-        return True
-
-    async def _website_link_is_pdf(self, link, depth, score):
-        """Fetch page content; keep only PDFs"""
+    async def _pdf_candidate(self, link):
+        """Return the PDF at an eligible URL, if any"""
         if not link.consistent_domain and not link.resembles_pdf:
             logger.debug(
                 "Skipping external non-PDF candidate: %s",
                 link.href,
             )
-            return False
+            return None
 
         parsed = urlsplit(link.href)
         if parsed.scheme not in {"http", "https"}:
             logger.debug("Skipping non-http URL: %s", link.href)
-            return False
+            return None
 
         if (
             not link.consistent_domain
@@ -649,13 +632,13 @@ class COMPASSCrawler:
                 "Skipping external domain after previous fetch failure: %s",
                 parsed.netloc,
             )
-            return False
+            return None
 
         logger.debug("Loading Link: %s", link)
-        return await self._loaded_link_is_pdf(link, depth, score, parsed)
+        return await self._fetch_pdf(link, parsed)
 
-    async def _loaded_link_is_pdf(self, link, depth, score, parsed):
-        """Check if the loaded link is a PDF document"""
+    async def _fetch_pdf(self, link, parsed):
+        """Fetch a PDF and remember failed external domains"""
         try:
             doc = await self.fast_afl.fetch(link.href)
         except KeyboardInterrupt:
@@ -669,73 +652,47 @@ class COMPASSCrawler:
             logger.exception(msg, err_type, link)
             if not link.consistent_domain and parsed.netloc:
                 self._failed_external_domains.add(parsed.netloc.casefold())
-            return False
+            return None
 
         if is_pdf_doc(doc):
             logger.debug("    - Found PDF!")
-            doc.attrs[_DEPTH_KEY] = depth
-            doc.attrs[_SCORE_KEY] = score
-            source = doc.attrs.get("source", link.href).casefold()
-            if self._record_document(link, depth, score, source):
-                self._out_docs.append(doc)
-            return True
+            return doc
 
-        return False
+        return None
 
-    async def _website_link_as_html_doc(self, link, depth, score):
-        """Record an HTML candidate and return its rendered markup"""
+    async def _html_candidate(self, link, depth):
+        """Return an HTML document and its markup for link discovery"""
         logger.debug("Loading Link as HTML: %s", link)
 
         html_text = await self._try_fetch_html(link.href, depth)
 
-        attrs = {_DEPTH_KEY: depth, _SCORE_KEY: score, "source": link.href}
-        doc = HTMLDocument([html_text], attrs=attrs)
+        doc = HTMLDocument([html_text], attrs={"source": link.href})
 
         cache_fn = await TempFileCache.call(doc, doc.text)
         if cache_fn is not None:
             doc.attrs["cache_fn"] = cache_fn
 
-        if self._record_document(link, depth, score, link.href):
-            self._out_docs.append(doc)
-        return html_text
+        return doc, html_text
 
     def _should_continue_page_crawl(self, link, depth):
         """Determine whether the crawler should continue crawling"""
         previous_visit = self._already_visited.get(link)
-        if previous_visit is None:
+        if (
+            previous_visit is not None
+            and self.max_depth is not None
+            and previous_visit.can_revisit(depth)
+        ):
             return True
 
-        if self.max_depth is None:
-            # We visited this page with no depth restriction, so we've
-            # already seen all other possible links - no need to recheck
+        if link.href.casefold() in self._document_urls:
+            logger.debug("Skipping previously checked document: %s", link.href)
+            with event_step("collect.crawler.visit"):
+                emit_event(
+                    "crawl_skipped", url=link.href, reason="already_collected"
+                )
             return False
 
-        # We visited this page but potentially didn't check links on it
-        # due to depth restriction, so see if we are now visiting it
-        # with a shallower depth, which allows further exploration
-        return previous_visit.can_revisit(depth)
-
-    def _document_source_seen(self, source):
-        """Check known document URLs and reported sources"""
-        source_key = str(source).casefold()
-        return any(
-            visit.is_document
-            and (
-                link.href.casefold() == source_key
-                or visit.source == source_key
-            )
-            for link, visit in self._already_visited.items()
-        )
-
-    def _record_document(self, link, depth, score, source):
-        """Record a document and return whether its source is new"""
-        is_new = not self._document_source_seen(source)
-        visit = self._already_visited.setdefault(
-            link, _PageVisit(depth, score)
-        )
-        visit.is_document = True
-        visit.source = str(source).casefold()
-        return is_new
+        return previous_visit is None
 
     async def _rank_page_links(self, link, depth):
         """Get all links from a page sorted by relevance score"""
