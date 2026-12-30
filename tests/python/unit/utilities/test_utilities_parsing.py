@@ -16,9 +16,32 @@ from compass.utilities.parsing import (
     merge_overlapping_texts,
     num_ordinances_dataframe,
     ordinances_bool_index,
+    poppler_can_open,
     raw_pages_from_doc,
 )
 from elm.web.document import MDDocument, PDFDocument
+
+
+def test_poppler_can_open_skips_parser_for_standard_header(mocker):
+    """A standard PDF header requires no parser call"""
+    open_pdf = mocker.patch("compass.utilities.parsing.pdftotext.PDF")
+
+    assert poppler_can_open(b"%PDF-1.7\n")
+    open_pdf.assert_not_called()
+
+
+@pytest.mark.parametrize("header", [b"archive copy\n%PDF-", b"xxxxx"])
+def test_poppler_can_open_recovers_pdf(test_data_files_dir, header):
+    """A displaced or missing header need not invalidate a readable PDF"""
+    raw = (test_data_files_dir / "Caneadea New York.pdf").read_bytes()
+
+    assert poppler_can_open(raw.replace(b"%PDF-", header, 1))
+
+
+@pytest.mark.parametrize("raw", [b"", b"<html>Not a PDF</html>"])
+def test_poppler_can_open_rejects_non_pdf(raw):
+    """Unrecognizable bytes return False rather than a parser error"""
+    assert poppler_can_open(raw) is False
 
 
 @pytest.mark.parametrize(

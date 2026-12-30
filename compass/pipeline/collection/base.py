@@ -18,6 +18,7 @@ from compass.pipeline.targets import shard_failures
 from compass.pipeline.collection.steps import (
     CompassWebsiteCrawlStep,
     ElmWebsiteCrawlStep,
+    KnownCrawlSeedsStep,
     KnownLocalDocumentsStep,
     KnownUrlDocumentsStep,
     SearchEngineDocumentsStep,
@@ -63,6 +64,7 @@ class DocumentCollection:
         self._collection_info = {}
         self._completed_steps = set()
 
+    # complexipy: ignore
     @cached_property
     def steps(self):
         """Collection steps in the order they should be executed"""
@@ -81,6 +83,14 @@ class DocumentCollection:
         else:
             logger.debug(
                 "%r processing has no known URLs configured",
+                self.workflow.jurisdiction.full_name,
+            )
+
+        if self.workflow.known_crawl_seeds:
+            steps.append(KnownCrawlSeedsStep())
+        else:
+            logger.debug(
+                "%r processing has no known crawl seeds configured",
                 self.workflow.jurisdiction.full_name,
             )
 
@@ -117,10 +127,11 @@ class DocumentCollection:
 
             1. Process any/all known local documents
             2. Process any/all known document URLs
-            3. Search engine-based search for ordinance documents
-            4. Crawl HTML pages among the ranked search results, when
+            3. Crawl user-provided seed URLs
+            4. Search engine-based search for ordinance documents
+            5. Crawl HTML pages among the ranked search results, when
                configured
-            5. Jurisdiction website crawl-based search for ordinance
+            6. Jurisdiction website crawl-based search for ordinance
                documents
 
         Users can disable any of these steps via the workflow

@@ -119,9 +119,20 @@ jobs:
         cache-write: ${{ github.ref == 'refs/heads/main' }}
         environments: pdev
 
+    - &restore-onnxruntime-intel-macos
+      name: Restore ONNX Runtime for Intel macOS
+      id: restore-onnxruntime
+      if: runner.os == 'macOS' && runner.arch == 'X64'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with: &onnxruntime-cache
+        path: &onnxruntime-cache-dir ${{ runner.temp }}/pixi-onnxruntime
+        key: onnxruntime-${{ runner.os }}-${{ runner.arch }}-1.22.2-v1
+
     - &install-onnxruntime-intel-macos
       name: Install ONNX Runtime for Intel macOS
       if: runner.os == 'macOS' && runner.arch == 'X64'
+      env:
+        PIXI_CACHE_DIR: *onnxruntime-cache-dir
       shell: bash
       run: |
         ort_lib="$(pixi exec -s 'onnxruntime-cpp==1.22.2' -- printenv CONDA_PREFIX)/lib"
@@ -129,6 +140,14 @@ jobs:
         echo "ORT_LIB_LOCATION=$ort_lib" >> "$GITHUB_ENV"
         echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
         echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
+
+    - name: Save ONNX Runtime for Intel macOS only on main
+      if: >-
+        runner.os == 'macOS' && runner.arch == 'X64' &&
+        github.ref == 'refs/heads/main' &&
+        steps.restore-onnxruntime.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with: *onnxruntime-cache
 
     - name: Install project and Docling
       run: |
@@ -170,11 +189,12 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        os: [ubuntu-latest, macos-latest, macos-26-intel, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04, macos-latest, macos-26-intel, windows-latest]
 
     steps:
     - *checkout-repo
     - *setup-pixi-read-only
+    - *restore-onnxruntime-intel-macos
     - *install-onnxruntime-intel-macos
 
     - name: Prepare Docling models
@@ -182,6 +202,10 @@ jobs:
         pixi reinstall -e pdev --locked INFRA-COMPASS
         pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=2.127.0,<3" "docling-core>=2.110.0,<3"
         pixi run -e pdev --locked python -c "import docling_core; from docling_rs import download_models; download_models()"
+
+    - name: Install Chromium for website crawl tests
+      if: matrix.os != 'ubuntu-latest'
+      run: pixi run -e pdev --locked python -m rebrowser_playwright install chromium
 
     - name: Run integration tests
       run: pixi run -e pdev tests-i
@@ -256,6 +280,7 @@ jobs:
         pixi-version: v0.81.0
         run-install: false
 
+    - *restore-onnxruntime-intel-macos
     - *install-onnxruntime-intel-macos
 
     - name: Install prebuilt Poppler for Intel macOS
@@ -278,9 +303,9 @@ jobs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .tox/
-        key: ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-tox-v3-${{ hashFiles('**/pyproject.toml', 'tox.ini') }}
+        key: &tox-cache-key ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-tox-v3${{ env.ORT_LIB_LOCATION }}-${{ hashFiles('**/pyproject.toml', 'tox.ini') }}
         restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-tox-v3-
+          ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-tox-v3${{ env.ORT_LIB_LOCATION }}-
 
     - name: Test with tox
       run: tox -e ${{ matrix.python-version == '3.12' && 'msv' || 'latest' }}
@@ -292,4 +317,4 @@ jobs:
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .tox/
-        key: ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-tox-v3-${{ hashFiles('**/pyproject.toml', 'tox.ini') }}
+        key: *tox-cache-key
