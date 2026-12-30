@@ -15,6 +15,7 @@ from compass.pb import COMPASS_PB
 from compass.extraction.context import ExtractionContext
 from compass.pipeline.extraction.base import DocumentExtraction
 from compass.plugin.ordinance import (
+    _ROW_COUNT_FLAG,
     BaseTextCollector,
     BaseTextExtractor,
     BaseParser,
@@ -45,6 +46,33 @@ from compass.services.threaded import (
     _compute_sha256,
 )
 from compass.utilities.event_log import EventLog, use_event_log
+
+
+class SingleDocPlugin(OrdinanceExtractionPlugin):
+    """Plugin whose documents yield preset data, one at a time"""
+
+    TEXT_COLLECTORS = []
+    TEXT_EXTRACTORS = []
+    PARSERS = []
+
+    IDENTIFIER = "test"
+    WEBSITE_KEYWORDS = ["test"]
+    QUERY_TEMPLATES = ["test"]
+    HEURISTIC = None
+    OUTPUT_COLUMNS = []
+
+    async def parse_for_structured_data(self, source):
+        await asyncio.sleep(0)
+        return source.attrs.get("structured_data")
+
+
+def _branch_events(log):
+    events = [json.loads(x) for x in log.path.read_text().splitlines()]
+    return [
+        (e["tags"].get("document"), e["tags"]["step"], e["outcome"])
+        for e in events
+        if e["type"] == "branch"
+    ]
 
 
 class MergePlugin(OrdinanceExtractionPlugin):
@@ -940,9 +968,9 @@ def test_prioritize_candidates_prefers_latest_year_then_row_count():
     """Priority helper should sort by year when every candidate has one"""
 
     candidates = [
-        {"year": 2021, "row_count": 5},
-        {"year": 2024, "row_count": 1},
-        {"year": 2024, "row_count": 3},
+        {"year": 2021, _ROW_COUNT_FLAG: 5},
+        {"year": 2024, _ROW_COUNT_FLAG: 1},
+        {"year": 2024, _ROW_COUNT_FLAG: 3},
     ]
 
     prioritized = _prioritize_candidates(candidates)
@@ -954,9 +982,9 @@ def test_prioritize_candidates_falls_back_to_row_count_without_years():
     """Priority helper should ignore year sorting when any year is unknown"""
 
     candidates = [
-        {"year": 2024, "row_count": 1},
-        {"year": None, "row_count": 3},
-        {"year": 2021, "row_count": 2},
+        {"year": 2024, _ROW_COUNT_FLAG: 1},
+        {"year": None, _ROW_COUNT_FLAG: 3},
+        {"year": 2021, _ROW_COUNT_FLAG: 2},
     ]
 
     prioritized = _prioritize_candidates(candidates)
@@ -1007,6 +1035,40 @@ async def test_merge_candidates_keeps_first_feature_and_marks_sources():
 async def test_merge_candidates_fills_features_missing_from_newer_doc():
     """Unfilled feature rows should not block values from older docs"""
 
+    context = FakeExtractionContext([FakeDoc("newer"), FakeDoc("older")])
+    candidates = [
+        {
+            "data_df": _data_df(
+                {"feature": "setback", "value": 200, "source": "newer"},
+                {"feature": "noise", "value": None, "source": "newer"},
+            ),
+            "doc": context[0],
+            "doc_ind": 3,
+        },
+        {
+            "data_df": _data_df(
+                {"feature": "setback", "value": 100, "source": "older"},
+                {"feature": "noise", "value": 45, "source": "older"},
+            ),
+            "doc": context[1],
+            "doc_ind": 4,
+        },
+    ]
+
+    merged = await _merge_candidates(candidates, context, "County")
+
+    values = dict(zip(merged["feature"], merged["value"], strict=True))
+    assert values == {"setback": 200, "noise": 45}
+    assert context.marked_sources == [
+        ("newer", "County_3"),
+        ("older", "County_4"),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_merge_candidates_fills_from_newer_doc_flipped_context():
+    """Unfilled feature rows should not block values from older docs"""
+
     context = FakeExtractionContext([FakeDoc("older"), FakeDoc("newer")])
     candidates = [
         {
@@ -1038,10 +1100,49 @@ async def test_merge_candidates_fills_features_missing_from_newer_doc():
 
 
 @pytest.mark.asyncio
+async def test_merge_candidates_fills_from_newer_doc_using_year():
+    """Unfilled feature rows should not block values from older docs"""
+
+    context = FakeExtractionContext([FakeDoc("older"), FakeDoc("newer")])
+    candidates = [
+        {
+            "data_df": _data_df(
+                {"feature": "setback", "value": 100, "source": "older"},
+                {"feature": "noise", "value": 45, "source": "older"},
+            ),
+            "doc": context[0],
+            "doc_ind": 1,
+            "year": 2000,
+            _ROW_COUNT_FLAG: 2,
+        },
+        {
+            "data_df": _data_df(
+                {"feature": "setback", "value": 200, "source": "newer"},
+                {"feature": "noise", "value": None, "source": "newer"},
+            ),
+            "doc": context[1],
+            "doc_ind": 2,
+            "year": 2020,
+            _ROW_COUNT_FLAG: 1,
+        },
+    ]
+
+    candidates = _prioritize_candidates(candidates)
+    merged = await _merge_candidates(candidates, context, "County")
+
+    values = dict(zip(merged["feature"], merged["value"], strict=True))
+    assert values == {"setback": 200, "noise": 45}
+    assert context.marked_sources == [
+        ("newer", "County_2"),
+        ("older", "County_1"),
+    ]
+
+
+@pytest.mark.asyncio
 async def test_merge_candidates_unfilled_row_does_not_shadow_filled_row():
     """An unfilled row should not hide a filled row in the same doc"""
 
-    context = FakeExtractionContext([FakeDoc("older"), FakeDoc("newer")])
+    context = FakeExtractionContext([FakeDoc("newer"), FakeDoc("older")])
     newer_df = pd.concat(
         [
             _data_df({"feature": "noise", "value": None, "source": "newer"}),
@@ -1049,14 +1150,14 @@ async def test_merge_candidates_unfilled_row_does_not_shadow_filled_row():
         ]
     )
     candidates = [
-        {"data_df": newer_df, "doc": context[1], "doc_ind": 2},
+        {"data_df": newer_df, "doc": context[0], "doc_ind": 1},
         {
             "data_df": _data_df(
                 {"feature": "noise", "value": 30, "source": "older"},
                 {"feature": "height", "value": None, "source": "older"},
             ),
-            "doc": context[0],
-            "doc_ind": 1,
+            "doc": context[1],
+            "doc_ind": 2,
         },
     ]
 
@@ -1064,64 +1165,33 @@ async def test_merge_candidates_unfilled_row_does_not_shadow_filled_row():
 
     assert merged["feature"].tolist() == ["noise"]
     assert merged["value"].tolist() == [45]
-    assert context.marked_sources == [("newer", "County_2")]
+    assert context.marked_sources == [("newer", "County_1")]
 
 
 @pytest.mark.asyncio
 async def test_merge_candidates_skips_candidate_without_value_columns():
     """Candidates lacking every value column should contribute nothing"""
 
-    context = FakeExtractionContext([FakeDoc("older"), FakeDoc("newer")])
+    context = FakeExtractionContext([FakeDoc("newer"), FakeDoc("older")])
     candidates = [
         {
             "data_df": _data_df({"feature": "noise", "units": "dBA"}),
-            "doc": context[1],
-            "doc_ind": 2,
+            "doc": context[0],
+            "doc_ind": 1,
         },
         {
             "data_df": _data_df(
                 {"feature": "noise", "value": 45, "source": "older"}
             ),
-            "doc": context[0],
-            "doc_ind": 1,
+            "doc": context[1],
+            "doc_ind": 2,
         },
     ]
 
     merged = await _merge_candidates(candidates, context, "County")
 
     assert merged["value"].tolist() == [45]
-    assert context.marked_sources == [("older", "County_1")]
-
-
-if __name__ == "__main__":
-    pytest.main(["-q", "--show-capture=all", Path(__file__), "-rapP"])
-
-
-class SingleDocPlugin(OrdinanceExtractionPlugin):
-    """Plugin whose documents yield preset data, one at a time"""
-
-    TEXT_COLLECTORS = []
-    TEXT_EXTRACTORS = []
-    PARSERS = []
-
-    IDENTIFIER = "test"
-    WEBSITE_KEYWORDS = ["test"]
-    QUERY_TEMPLATES = ["test"]
-    HEURISTIC = None
-    OUTPUT_COLUMNS = []
-
-    async def parse_for_structured_data(self, source):
-        await asyncio.sleep(0)
-        return source.attrs.get("structured_data")
-
-
-def _branch_events(log):
-    events = [json.loads(x) for x in log.path.read_text().splitlines()]
-    return [
-        (e["tags"].get("document"), e["tags"]["step"], e["outcome"])
-        for e in events
-        if e["type"] == "branch"
-    ]
+    assert context.marked_sources == [("older", "County_2")]
 
 
 @pytest.mark.asyncio
@@ -1178,3 +1248,7 @@ def test_definitions_alone_do_not_make_an_ordinance():
     assert count(data) == 0
     data.loc[2, "value"] = "55 dBA"
     assert count(data) == 1
+
+
+if __name__ == "__main__":
+    pytest.main(["-q", "--show-capture=all", Path(__file__), "-rapP"])
