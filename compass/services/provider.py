@@ -13,6 +13,7 @@ from compass.exceptions import COMPASSValueError
 
 
 logger = logging.getLogger(__name__)
+_RATE_LIMIT_POLL_SECONDS = 0.1
 
 
 class _RunningProvider:
@@ -48,8 +49,10 @@ class _RunningProvider:
         iteratively and submits them until the ``can_process`` property
         of the service returns ``False``. A call to ``can_process`` is
         submitted between every job pulled from the queue, so enure that
-        method is performant. If the queue is empty, this function does
-        one of two things:
+        method is performant. If the service cannot process and no jobs
+        are running, this function sleeps briefly before returning so
+        that other tasks can run. If the queue is empty, this function
+        does one of two things:
 
             1) If there are no jobs processing, it waits on the queue
                to get more jobs and submits them as they come in
@@ -58,7 +61,12 @@ class _RunningProvider:
                without waiting on more jobs from the queue.
 
         """
-        if not self.service.can_process or self._q_empty_but_still_processing:
+        if not self.service.can_process:
+            if not self.jobs:
+                await asyncio.sleep(_RATE_LIMIT_POLL_SECONDS)
+            return
+
+        if self._q_empty_but_still_processing:
             return
 
         while self.service.can_process and self._can_fit_jobs:

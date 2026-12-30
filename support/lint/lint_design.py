@@ -12,9 +12,9 @@ from pathlib import Path
 from typing import NamedTuple
 
 if __package__:
-    from .lint_design_rules import FUNCTIONS, RULES, body_nodes
+    from .lint_design_rules import CLASS_RULES, FUNCTIONS, RULES, body_nodes
 else:
-    from lint_design_rules import FUNCTIONS, RULES, body_nodes
+    from lint_design_rules import CLASS_RULES, FUNCTIONS, RULES, body_nodes
 
 
 class Finding(NamedTuple):
@@ -88,7 +88,7 @@ def _report(findings, args, extra_rules=()):
             return
     for finding in findings:
         print(finding)
-    rules = [*RULES, *extra_rules]
+    rules = [*RULES, *CLASS_RULES, *extra_rules]
     print(" | ".join(f"{rule}: {counts[rule]}" for rule in rules))
 
 
@@ -197,13 +197,24 @@ def _raise_walk_error(error):
 
 def _scan(path, reviewer=None):
     """Lint a python file"""
-    relative = Path(os.path.relpath(path)).as_posix()
-    text, tree = _load_source(path, relative)
-    functions = list(_functions(tree))
+    try:
+        display_path = Path(os.path.relpath(path)).as_posix()
+    except ValueError:
+        display_path = path.as_posix()
+    text, tree = _load_source(path, display_path)
+    definitions = list(_definitions(tree))
     if reviewer:
-        reviewer.collect(relative, text, functions)
-    for name, function in functions:
-        yield from _check_function(relative, name, function)
+        functions = [
+            (name, node)
+            for name, node in definitions
+            if isinstance(node, FUNCTIONS)
+        ]
+        reviewer.collect(display_path, text, functions)
+    for name, node in definitions:
+        if isinstance(node, ast.ClassDef):
+            yield from _check_class(display_path, name, node)
+        else:
+            yield from _check_function(display_path, name, node)
 
 
 def _load_source(path, relative):
@@ -217,16 +228,31 @@ def _load_source(path, relative):
         raise ValueError(message) from error
 
 
-def _functions(node, prefix=""):
-    """Pick out all of the functions within the AST node"""
+def _definitions(node, prefix=""):
+    """Yield qualified class and function definitions"""
     for child in ast.iter_child_nodes(node):
         scope = prefix
         if isinstance(child, (*FUNCTIONS, ast.ClassDef)):
             name = prefix + child.name
-            if isinstance(child, FUNCTIONS):
-                yield name, child
+            yield name, child
             scope = name + "."
-        yield from _functions(child, scope)
+        yield from _definitions(child, scope)
+
+
+def _check_class(relative, name, cls):
+    """Apply checks that compare methods within a class"""
+    for rule, check in CLASS_RULES.items():
+        for method, node, message, suggestion in check(cls):
+            yield Finding(
+                relative,
+                node.lineno,
+                node.col_offset + 1,
+                rule,
+                f"{name}.{method}",
+                message,
+                suggestion,
+                end_line=node.end_lineno,
+            )
 
 
 def _check_function(relative, name, function):

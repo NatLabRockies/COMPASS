@@ -94,6 +94,7 @@ Use `pixi add --feature python-dev <package>` to add a dependency that is only u
 - **Keep workflows at one level of abstraction (CMP003, CMP005).** If a search workflow pauses to normalize names and assemble several query strings, let `_website_search_queries(jurisdiction)` describe that step. Keep the related string operations together inside the helper.
 - **Make decisions easy to read (CMP002, CMP004).** Keep control flow within three levels of nesting. Prefer guard clauses or `continue` over another nested branch. When several transformations obscure what an `if` tests, name the condition, for example `if _mentions_non_participation(text):`.
 - **Avoid unnecessary helpers (CMP008).** Extract a step when its name makes the caller clearer than the inline code. Keep a simple expression inline if a wrapper would only repeat it. Neither function length nor helper count is the goal.
+- **Use instance state directly (CMP010).** Don't pass an attribute back to a method on the same instance as a redundant parameter. Read it from `self` in the receiving method and keep any conditions there. Keep parameters for inputs that vary by call.
 - **Arrange helpers for top-to-bottom reading.** Place module-level helpers after the public API and helper methods near the end of their class. Within each group, prefer the order in which calls first appear.
 
 ### Function design self-review

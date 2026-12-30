@@ -78,13 +78,15 @@ jobs:
       max-parallel: 8
 
     steps:
-    - name: Checkout Repo
+    - &checkout-repo
+      name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
         fetch-tags: true
 
-    - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+    - &setup-pixi-read-only
+      uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
       with:
         pixi-version: v0.81.0
         locked: true
@@ -107,13 +109,9 @@ jobs:
         os: [ubuntu-latest, macos-latest, macos-26-intel, windows-latest]
 
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        fetch-tags: true
+    - *checkout-repo
 
-    - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+    - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
       with:
         pixi-version: v0.81.0
         locked: true
@@ -121,9 +119,20 @@ jobs:
         cache-write: ${{ github.ref == 'refs/heads/main' }}
         environments: pdev
 
+    - &restore-onnxruntime-intel-macos
+      name: Restore ONNX Runtime for Intel macOS
+      id: restore-onnxruntime
+      if: runner.os == 'macOS' && runner.arch == 'X64'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with: &onnxruntime-cache
+        path: &onnxruntime-cache-dir ${{ runner.temp }}/pixi-onnxruntime
+        key: onnxruntime-${{ runner.os }}-${{ runner.arch }}-1.22.2-v1
+
     - &install-onnxruntime-intel-macos
       name: Install ONNX Runtime for Intel macOS
       if: runner.os == 'macOS' && runner.arch == 'X64'
+      env:
+        PIXI_CACHE_DIR: *onnxruntime-cache-dir
       shell: bash
       run: |
         ort_lib="$(pixi exec -s 'onnxruntime-cpp==1.22.2' -- printenv CONDA_PREFIX)/lib"
@@ -132,10 +141,18 @@ jobs:
         echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
         echo "RUSTFLAGS=${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,$ort_lib" >> "$GITHUB_ENV"
 
+    - name: Save ONNX Runtime for Intel macOS only on main
+      if: >-
+        runner.os == 'macOS' && runner.arch == 'X64' &&
+        github.ref == 'refs/heads/main' &&
+        steps.restore-onnxruntime.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with: *onnxruntime-cache
+
     - name: Install project and Docling
       run: |
         pixi reinstall -e pdev INFRA-COMPASS
-        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=1.104.3,<2" "docling-core>=2.101.1,<3"
+        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=2.127.0,<3" "docling-core>=2.110.0,<3"
         pixi run -e pdev --locked python -c "import docling_core; from docling_rs import download_models; download_models()"
 
     - name: Run unit tests
@@ -147,13 +164,9 @@ jobs:
     runs-on: macos-latest
 
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        fetch-tags: true
+    - *checkout-repo
 
-    - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+    - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
       with:
         pixi-version: v0.81.0
         locked: true
@@ -176,30 +189,23 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        os: [ubuntu-latest, macos-latest, macos-26-intel, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04, macos-latest, macos-26-intel, windows-latest]
 
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        fetch-tags: true
-
-    - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
-      with:
-        pixi-version: v0.81.0
-        locked: true
-        cache: true
-        cache-write: false
-        environments: pdev
-
+    - *checkout-repo
+    - *setup-pixi-read-only
+    - *restore-onnxruntime-intel-macos
     - *install-onnxruntime-intel-macos
 
     - name: Prepare Docling models
       run: |
         pixi reinstall -e pdev --locked INFRA-COMPASS
-        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=1.104.3,<2" "docling-core>=2.101.1,<3"
+        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=2.127.0,<3" "docling-core>=2.110.0,<3"
         pixi run -e pdev --locked python -c "import docling_core; from docling_rs import download_models; download_models()"
+
+    - name: Install Chromium for website crawl tests
+      if: matrix.os != 'ubuntu-latest'
+      run: pixi run -e pdev --locked python -m rebrowser_playwright install chromium
 
     - name: Run integration tests
       run: pixi run -e pdev tests-i
@@ -211,24 +217,13 @@ jobs:
     timeout-minutes: 30
 
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        fetch-tags: true
-
-    - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
-      with:
-        pixi-version: v0.81.0
-        locked: true
-        cache: true
-        cache-write: false
-        environments: pdev
+    - *checkout-repo
+    - *setup-pixi-read-only
 
     - name: Prepare Docling models
       run: |
         pixi reinstall -e pdev --locked INFRA-COMPASS
-        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=1.104.3,<2" "docling-core>=2.101.1,<3"
+        pixi run -e pdev --locked uv pip install --system --python python "docling-rs>=2.127.0,<3" "docling-core>=2.110.0,<3"
         pixi run -e pdev --locked python -c "import docling_core; from docling_rs import download_models; download_models()"
 
     - name: Test production Docling backend
@@ -250,10 +245,7 @@ jobs:
             python-version: '3.13'
 
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        fetch-tags: true
+    - *checkout-repo
 
     - name: Set up Python  ${{ matrix.python-version }} (with cache)
       if: github.ref == 'refs/heads/main'
@@ -283,11 +275,12 @@ jobs:
 
     - name: Set up Pixi for Intel macOS
       if: runner.os == 'macOS' && runner.arch == 'X64'
-      uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+      uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
       with:
         pixi-version: v0.81.0
         run-install: false
 
+    - *restore-onnxruntime-intel-macos
     - *install-onnxruntime-intel-macos
 
     - name: Install prebuilt Poppler for Intel macOS
@@ -310,9 +303,9 @@ jobs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .tox/
-        key: ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-tox-v3-${{ hashFiles('**/pyproject.toml', 'tox.ini') }}
+        key: &tox-cache-key ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-tox-v3${{ env.ORT_LIB_LOCATION }}-${{ hashFiles('**/pyproject.toml', 'tox.ini') }}
         restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-tox-v3-
+          ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-tox-v3${{ env.ORT_LIB_LOCATION }}-
 
     - name: Test with tox
       run: tox -e ${{ matrix.python-version == '3.12' && 'msv' || 'latest' }}
@@ -324,4 +317,4 @@ jobs:
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .tox/
-        key: ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-tox-v3-${{ hashFiles('**/pyproject.toml', 'tox.ini') }}
+        key: *tox-cache-key

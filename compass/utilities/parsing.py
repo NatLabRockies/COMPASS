@@ -4,7 +4,9 @@ import os
 import json
 import logging
 from pathlib import Path
+from io import BytesIO
 
+import pdftotext
 import numpy as np
 from elm.web.document import PDFDocument
 
@@ -40,6 +42,19 @@ def is_pdf_doc(doc):
     """
     doc_type = doc.attrs.get("doc_type") or ""
     return isinstance(doc, PDFDocument) or doc_type.casefold() == "pdf"
+
+
+def poppler_can_open(pdf_bytes):
+    """[NOT PUBLIC API] Check whether PDF via popple open"""
+
+    if pdf_bytes.startswith(b"%PDF-"):
+        return True
+
+    try:
+        pdftotext.PDF(BytesIO(pdf_bytes))
+    except pdftotext.Error:
+        return False
+    return True
 
 
 def clean_backticks_from_llm_response(content):

@@ -75,8 +75,8 @@ The National Laboratories of the Rockies (NLR) typically runs the COMPASS pipeli
 annually and publishes refreshed datasets to OpenEI. The latest published ordinance
 datasets are available here:
 
-- Geothermal Electricity: https://data.openei.org/submissions/8817
-- Geothermal Heat Pumps: https://data.openei.org/submissions/8816
+- Geothermal Electricity: https://gdr.openei.org/submissions/1877
+- Geothermal Heat Pumps: https://gdr.openei.org/submissions/1876
 - Solar: https://data.openei.org/submissions/8602
 - Wind: https://data.openei.org/submissions/8519
 

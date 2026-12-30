@@ -27,6 +27,12 @@ For example::
 * **CMP004** identifies an ``if`` or ``elif`` that performs several
   transformations while making a decision. Consider naming the decision
   with a predicate and keeping the workflow calls in the caller.
+* **CMP010** flags a method parameter when every visible ``self`` call
+  in the class passes the same instance attribute, positionally or by
+  keyword. It also recognizes a same-named flag in a boolean expression
+  such as ``check_seed=self.check_seed and depth == 0``. Read the
+  attribute in the receiving method and preserve the guard there. Check
+  for external callers before removing a public parameter.
 
 For example, a function that searches for a website, checks candidates
 and returns a verified URL may also spell out how to build each query:

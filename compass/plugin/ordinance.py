@@ -33,6 +33,7 @@ from compass.utilities.parsing import (
     clean_backticks_from_llm_response,
     extract_year_from_doc_attrs,
     merge_overlapping_texts,
+    ordinances_bool_index,
 )
 from compass.utilities import num_ordinances_dataframe
 from compass.warn import COMPASSWarning
@@ -63,6 +64,7 @@ EXCLUDE_FROM_ORD_DOC_CHECK = {
     # a definitions chapter defines terms but regulates nothing
     "definition",
 }
+_ROW_COUNT_FLAG = "row_count"
 
 
 class DocSelectionMethod(StrEnum):
@@ -1061,7 +1063,7 @@ class OrdinanceExtractionPlugin(FilteredExtractionPlugin):
                     "data_df": data_df,
                     "doc": doc,
                     "doc_ind": doc_ind,
-                    "row_count": row_count,
+                    _ROW_COUNT_FLAG: row_count,
                     "year": year,
                 }
             )
@@ -1493,13 +1495,13 @@ def _prioritize_candidates(candidates):
     if all(candidate["year"] is not None for candidate in candidates):
         return sorted(
             candidates,
-            key=operator.itemgetter("year", "row_count"),
+            key=operator.itemgetter("year", _ROW_COUNT_FLAG),
             reverse=True,
         )
 
     return sorted(
         candidates,
-        key=operator.itemgetter("row_count"),
+        key=operator.itemgetter(_ROW_COUNT_FLAG),
         reverse=True,
     )
 
@@ -1514,11 +1516,14 @@ async def _merge_candidates(candidates, extraction_context, out_stem):
         if data_df is None or data_df.empty or "feature" not in data_df:
             continue
 
+        has_values = ordinances_bool_index(data_df)
+        if not has_values.any():
+            continue
+
         feature_keys = data_df["feature"].map(_feature_key)
-        keep_mask = feature_keys.notna()
-        if merged_features:
-            keep_mask &= ~feature_keys.isin(merged_features)
-        keep_mask &= ~feature_keys.duplicated()
+        keep_mask = _non_empty_features_mask(
+            feature_keys, has_values, merged_features
+        )
         if not keep_mask.any():
             continue
 
@@ -1537,6 +1542,15 @@ async def _merge_candidates(candidates, extraction_context, out_stem):
         )
 
     return pd.DataFrame(merged_rows).reset_index(drop=True)
+
+
+def _non_empty_features_mask(feature_keys, has_values, merged_features):
+    """Get mask of non-empty features not already merged"""
+    keep_mask = feature_keys.notna() & has_values
+    if merged_features:
+        keep_mask &= ~feature_keys.isin(merged_features)
+    keep_mask &= ~feature_keys.where(keep_mask).duplicated()
+    return keep_mask
 
 
 def _feature_key(feature):

@@ -542,6 +542,9 @@ def _normalize_jurisdiction_name(name):
 
 def fips_to_str(value):
     """[NOT PUBLIC API] Convert FIPS code to string"""
+    if isinstance(value, str):
+        return value
+
     with suppress(ValueError):
         value = int(value)
     return str(value)
