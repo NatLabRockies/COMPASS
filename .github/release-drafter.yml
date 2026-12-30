@@ -1,49 +1,38 @@
 name-template: 'Draft: v$RESOLVED_VERSION'
 tag-template: 'v$RESOLVED_VERSION'
-change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) @$CHANGE_AUTHOR'
 categories:
   - title: 'Breaking Changes'
-    labels:
-      - 'breaking'
+    semver-increment: major
+    when:
+      labels:
+        - 'breaking'
   - title: 'Features'
-    labels:
-      - 'feature'
-      - 'enhancement'
-      - 'new computation'
+    semver-increment: minor
+    when:
+      labels:
+        - 'feature'
+        - 'enhancement'
+        - 'new computation'
   - title: 'Bug Fixes'
-    labels:
-      - 'fix'
-      - 'bug'
-      - 'bugfix'
+    when:
+      labels:
+        - 'fix'
+        - 'bug'
+        - 'bugfix'
   - title: 'Updates'
-    labels:
-      - 'refactor'
-      - 'documentation'
+    when:
+      labels:
+        - 'refactor'
+        - 'documentation'
   - title: 'Chores'
-    labels:
-      - 'dependencies'
-      - 'chore'
-      - 'github_actions'
-version-resolver:
-  major:
-    labels:
-      - 'breaking'
-  minor:
-    labels:
-      - 'feature'
-      - 'enhancement'
-      - 'new computation'
-  patch:
-    labels:
-      - 'fix'
-      - 'bug'
-      - 'bugfix'
-      - 'refactor'
-      - 'documentation'
-      - 'dependencies'
-      - 'chore'
-      - 'github_actions'
-  default: patch
+    when:
+      labels:
+        - 'dependencies'
+        - 'chore'
+        - 'github_actions'
+  - type: 'version-resolver'
+    semver-increment: patch
 template: |
   # What's Changed
 
